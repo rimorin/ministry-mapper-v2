@@ -133,7 +133,12 @@ const PublisherDashboard = ({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => showModal(GetProfile, { user: getUser() })}
+                onClick={() =>
+                  showModal(GetProfile, {
+                    user: getUser(),
+                    notifications: true
+                  })
+                }
               >
                 <UserRound />
                 {t("user.profileAndNotifications", "Profile & notifications")}

@@ -4,6 +4,7 @@ import { springCalm } from "@/lib/motion";
 import type useMyLinks from "../../hooks/useMyLinks";
 import InstallCard from "./install-card";
 import MyLinks from "./my-links";
+import PushPrompt from "./push-prompt";
 
 // The page body for the links given to the signed-in account, under whichever
 // navbar the caller renders: the staff shell's or the publisher's own.
@@ -37,8 +38,13 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
         />
         {/* Glides to its new place when the page goes from centred to a list. */}
         {!isLoading && (
-          <m.div layout="position" transition={{ layout: springCalm }}>
+          <m.div
+            layout="position"
+            transition={{ layout: springCalm }}
+            className="space-y-3"
+          >
             <InstallCard />
+            <PushPrompt />
           </m.div>
         )}
       </div>

@@ -1236,5 +1236,15 @@
     "stepShare": "点按 <share/> <b>共享</b>",
     "stepAdd": "选择 <add/> <b>添加到主屏幕</b>",
     "stepShareHint": "看不到“共享”？请先点按 ⋯。"
+  },
+  "push": {
+    "promptTitle": "分配到地图时接收通知",
+    "promptBody": "即使应用已关闭，也会收到新地图的通知。",
+    "turnOn": "开启",
+    "notNow": "暂不",
+    "installBody": "请先将 Ministry Mapper 添加到主屏幕：点按“共享”，再点“添加到主屏幕”。然后从主屏幕打开并开启通知。",
+    "setting": "分配到地图时在此设备上通知我",
+    "blocked": "此应用的通知已被阻止。请在设备设置中允许后再返回。",
+    "turnedOn": "此设备已开启通知。"
   }
 }

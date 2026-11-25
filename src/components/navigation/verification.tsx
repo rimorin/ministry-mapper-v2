@@ -9,11 +9,8 @@ import AuthLayout from "./authlayout";
 import { userInterface } from "../../utils/interface";
 import useNotification from "../../hooks/useNotification";
 import useOnTabFocus from "../../hooks/useOnTabFocus";
-import {
-  cleanupSession,
-  refreshAuth,
-  verifyEmail
-} from "../../utils/pocketbase";
+import { refreshAuth, verifyEmail } from "../../utils/pocketbase";
+import signOut from "../../utils/signOut";
 
 const VerificationPage = ({ user }: userInterface) => {
   const { t } = useTranslation();
@@ -115,7 +112,7 @@ const VerificationPage = ({ user }: userInterface) => {
               size="lg"
               className="w-full"
               disabled={isBusy}
-              onClick={() => cleanupSession()}
+              onClick={() => void signOut()}
             >
               {t("auth.useAnotherAccount", "Use another account")}
             </Button>

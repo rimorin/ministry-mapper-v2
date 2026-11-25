@@ -1236,5 +1236,15 @@
     "stepShare": "Ketuk <share/> <b>Bagikan</b>",
     "stepAdd": "Pilih <add/> <b>Tambah ke Layar Utama</b>",
     "stepShareHint": "Tidak melihat Bagikan? Ketuk ⋯ terlebih dahulu."
+  },
+  "push": {
+    "promptTitle": "Dapatkan notifikasi saat Anda diberi peta",
+    "promptBody": "Anda akan tahu tentang peta baru meskipun aplikasi ditutup.",
+    "turnOn": "Aktifkan",
+    "notNow": "Nanti saja",
+    "installBody": "Tambahkan Ministry Mapper ke Layar Utama dulu: ketuk Bagikan, lalu Tambah ke Layar Utama. Buka dari sana untuk mengaktifkan notifikasi.",
+    "setting": "Beri tahu saya di perangkat ini saat saya diberi peta",
+    "blocked": "Notifikasi diblokir untuk aplikasi ini. Izinkan di pengaturan perangkat, lalu kembali.",
+    "turnedOn": "Notifikasi aktif di perangkat ini."
   }
 }

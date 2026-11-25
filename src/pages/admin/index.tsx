@@ -51,12 +51,8 @@ import CongListing from "../../components/navigation/conglist";
 import { ReleaseNotifier } from "../../components/statics/releasenotifier";
 import LanguageSelector from "../../i18n/LanguageSelector";
 import { LanguageContext } from "../../i18n/LanguageContext";
-import {
-  cleanupSession,
-  getList,
-  getUser,
-  requestPasswordReset
-} from "../../utils/pocketbase";
+import { getList, getUser, requestPasswordReset } from "../../utils/pocketbase";
+import signOut from "../../utils/signOut";
 import useOnSSEReconnect from "../../hooks/useOnSSEReconnect";
 import useOnTabFocus from "../../hooks/useOnTabFocus";
 
@@ -290,11 +286,11 @@ function Admin({ user }: adminProps) {
     t
   });
 
-  const logoutUser = () => {
+  const logoutUser = async () => {
     sessionStorage.removeItem(PUBLISHER_VIEW_KEY);
+    await signOut();
     // So the next account on this device doesn't inherit these flags.
     void ldClient?.identify(ANONYMOUS_CONTEXT);
-    return cleanupSession();
   };
 
   // Tracks which territory ID had setupMaps fired directly in the event handler,
@@ -568,7 +564,8 @@ function Admin({ user }: adminProps) {
 
   const handleShowProfile = () => {
     showModal(GetProfile, {
-      user: getUser()
+      user: getUser(),
+      notifications: isPublisherRoleEnabled || myLinks.links.length > 0
     });
   };
 
