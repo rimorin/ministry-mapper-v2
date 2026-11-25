@@ -164,6 +164,8 @@ export default defineConfig(() => {
           // .webmanifest, .ico) and serving index.html in their place.
           navigateFallbackDenylist: [/\.[a-z]{2,6}$/i],
           inlineWorkboxRuntime: true,
+          // Shows push notifications in browsers without declarative push.
+          importScripts: ["push-sw.js"],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {

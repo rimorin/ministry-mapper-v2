@@ -1066,5 +1066,16 @@
     "instructions": "Lee primero las instrucciones",
     "open": "Abrir",
     "stale": "No se pudo actualizar. Se muestran tus mapas de las {{time}}."
+  },
+  "push": {
+    "promptTitle": "Recibe un aviso cuando te asignen un mapa",
+    "promptBody": "Te enterarás de los mapas nuevos aunque la aplicación esté cerrada.",
+    "turnOn": "Activar",
+    "notNow": "Ahora no",
+    "installTitle": "Recibe avisos en tu iPhone",
+    "installBody": "Primero agrega Ministry Mapper a tu pantalla de inicio: toca Compartir y luego Agregar a inicio. Ábrelo desde ahí para activar los avisos.",
+    "setting": "Avisarme en este dispositivo cuando me asignen un mapa",
+    "blocked": "Los avisos están bloqueados para esta aplicación. Permítelos en los ajustes del dispositivo y vuelve.",
+    "turnedOn": "Los avisos están activados en este dispositivo."
   }
 }

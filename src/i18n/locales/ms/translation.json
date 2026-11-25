@@ -1066,5 +1066,16 @@
     "instructions": "Baca arahan dahulu",
     "open": "Buka",
     "stale": "Tidak dapat dikemas kini. Memaparkan peta anda dari {{time}}."
+  },
+  "push": {
+    "promptTitle": "Dapatkan pemberitahuan apabila anda diberi peta",
+    "promptBody": "Anda akan dimaklumkan tentang peta baharu walaupun aplikasi ditutup.",
+    "turnOn": "Hidupkan",
+    "notNow": "Bukan sekarang",
+    "installTitle": "Dapatkan pemberitahuan di iPhone anda",
+    "installBody": "Tambah Ministry Mapper ke Skrin Utama dahulu: ketik Kongsi, kemudian Tambah ke Skrin Utama. Buka dari situ untuk menghidupkan pemberitahuan.",
+    "setting": "Maklumkan saya di peranti ini apabila saya diberi peta",
+    "blocked": "Pemberitahuan disekat untuk aplikasi ini. Benarkan dalam tetapan peranti, kemudian kembali.",
+    "turnedOn": "Pemberitahuan dihidupkan untuk peranti ini."
   }
 }

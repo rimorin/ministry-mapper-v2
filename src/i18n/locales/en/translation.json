@@ -1066,5 +1066,16 @@
     "instructions": "Read the instructions first",
     "open": "Open",
     "stale": "Couldn't refresh. Showing your maps from {{time}}."
+  },
+  "push": {
+    "promptTitle": "Get notified when you're given a map",
+    "promptBody": "You'll hear about new maps even when the app is closed.",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "installTitle": "Get notified on your iPhone",
+    "installBody": "Add Ministry Mapper to your Home Screen first: tap Share, then Add to Home Screen. Open it from there to turn on notifications.",
+    "setting": "Notify me on this device when I'm given a map",
+    "blocked": "Notifications are blocked for this app. Allow them in your device's settings, then come back.",
+    "turnedOn": "Notifications are on for this device."
   }
 }

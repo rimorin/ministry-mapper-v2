@@ -41,12 +41,8 @@ import SuspenseComponent from "../../components/utils/suspense";
 import CongListing from "../../components/navigation/conglist";
 import LanguageSelector from "../../i18n/LanguageSelector";
 import { LanguageContext } from "../../i18n/LanguageContext";
-import {
-  cleanupSession,
-  getList,
-  getUser,
-  requestPasswordReset
-} from "../../utils/pocketbase";
+import { getList, getUser, requestPasswordReset } from "../../utils/pocketbase";
+import signOut from "../../utils/signOut";
 import useOnSSEReconnect from "../../hooks/useOnSSEReconnect";
 import useOnTabFocus from "../../hooks/useOnTabFocus";
 
@@ -268,7 +264,7 @@ function Admin({ user }: adminProps) {
 
   const logoutUser = () => {
     sessionStorage.removeItem(PUBLISHER_VIEW_KEY);
-    return cleanupSession();
+    return signOut();
   };
 
   // Tracks which territory ID had setupMaps fired directly in the event handler,
@@ -539,7 +535,8 @@ function Admin({ user }: adminProps) {
 
   const handleShowProfile = () => {
     showModal(GetProfile, {
-      user: getUser()
+      user: getUser(),
+      notifications: isPublisherRoleEnabled || myLinks.links.length > 0
     });
   };
 

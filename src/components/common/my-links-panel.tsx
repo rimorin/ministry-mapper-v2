@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import type useMyLinks from "../../hooks/useMyLinks";
 import MyLinks from "./my-links";
+import PushPrompt from "./push-prompt";
 
 // The page body for the links given to the signed-in account, under whichever
 // navbar the caller renders: the staff shell's or the publisher's own.
@@ -28,6 +29,7 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
           isEmpty && "flex min-h-full flex-col justify-center pb-[20%]"
         )}
       >
+        <PushPrompt />
         {hasLinks && (
           <p className="text-sm text-muted-foreground">
             {t("myLinks.description", "Tap a map to start working.")}
