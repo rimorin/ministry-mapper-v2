@@ -649,10 +649,6 @@ const MainTable = ({
 
   const handleUnitDeleteEvent = (event: React.MouseEvent<HTMLElement>) => {
     const { unitno } = event.currentTarget.dataset;
-    if (addressesRef.current.size === 1) {
-      notifyWarning(t("unit.requireOneUnitValidation"));
-      return;
-    }
     handleUnitDelete(unitno || "");
   };
   if (floorList.length === 0) {
