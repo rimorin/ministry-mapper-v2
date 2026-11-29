@@ -172,6 +172,9 @@ const PublicTerritoryTable = ({
   const { t } = useTranslation();
   const moreThanOneFloor = floors.length > 1;
   const floorDetails = floors[0];
+  const moreThanOneUnit =
+    new Set(floors.flatMap((floor) => floor.units.map((unit) => unit.number)))
+      .size > 1;
   const aggregatesValue =
     addressDetails.aggregates?.value || DEFAULT_AGGREGATES.value;
   const isFiltered = countAddressFilters(filter) > 0;
@@ -216,7 +219,7 @@ const PublicTerritoryTable = ({
                     animate="show"
                   >
                     <div className="inline-flex items-center">
-                      {handleUnitDelete && (
+                      {moreThanOneUnit && handleUnitDelete && (
                         <ComponentAuthorizer
                           requiredPermission={
                             USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE

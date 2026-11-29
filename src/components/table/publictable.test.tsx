@@ -141,10 +141,10 @@ describe("PublicTerritoryTable layout controls", () => {
     undefined,
     USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE
   );
-  const renderFor = (withHandlers: boolean) =>
+  const renderFor = (withHandlers: boolean, mapFloors = floors()) =>
     render(
       <PublicTerritoryTable
-        floors={floors()}
+        floors={mapFloors}
         filter={EMPTY_ADDRESS_FILTER}
         addressDetails={addressDetails(6)}
         policy={servant}
@@ -169,6 +169,23 @@ describe("PublicTerritoryTable layout controls", () => {
     ).toHaveLength(2);
     expect(screen.getAllByRole("button", { name: "Delete unit" })).toHaveLength(
       2
+    );
+  });
+
+  it("counts unit numbers across every floor", () => {
+    renderFor(true, [
+      { floor: 2, units: [unit("a")] },
+      { floor: 1, units: [unit("a"), unit("b")] }
+    ]);
+    expect(screen.getAllByRole("button", { name: "Delete unit" })).toHaveLength(
+      1
+    );
+  });
+
+  it("offers no delete for a map's last floor or last unit", () => {
+    renderFor(true, [{ floor: 1, units: [unit("a")] }]);
+    expect(screen.queryAllByRole("button", { name: /delete/i })).toHaveLength(
+      0
     );
   });
 });
