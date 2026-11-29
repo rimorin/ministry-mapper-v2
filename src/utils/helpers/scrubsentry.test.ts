@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ErrorEvent } from "@sentry/react";
-import { scrubBreadcrumb, scrubEvent, scrubUrl } from "./scrubsentry";
+import { ClientResponseError } from "pocketbase";
+import {
+  isExpectedAuthError,
+  scrubBreadcrumb,
+  scrubEvent,
+  scrubUrl
+} from "./scrubsentry";
 
 const LINK = "abc123def456ghi";
 
@@ -84,5 +90,28 @@ describe("scrubEvent", () => {
         "User-Agent": "test"
       }
     });
+  });
+});
+
+describe("isExpectedAuthError", () => {
+  const refusal = (status: number, message: string) =>
+    new ClientResponseError({ status, response: { message } });
+
+  it("treats an ended session and a request without credentials as expected", () => {
+    expect(
+      isExpectedAuthError(refusal(401, "Missing or invalid authentication."))
+    ).toBe(true);
+    expect(isExpectedAuthError(refusal(403, "Auth required."))).toBe(true);
+  });
+
+  it("still reports any other refusal, a share link's included", () => {
+    expect(isExpectedAuthError(refusal(403, "Unauthorized."))).toBe(false);
+    expect(
+      isExpectedAuthError(refusal(400, "Cannot delete the last address code."))
+    ).toBe(false);
+    expect(isExpectedAuthError(refusal(500, "Something went wrong."))).toBe(
+      false
+    );
+    expect(isExpectedAuthError(new Error("Auth required"))).toBe(false);
   });
 });

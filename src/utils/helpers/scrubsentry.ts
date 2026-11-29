@@ -1,4 +1,12 @@
 import type { Breadcrumb, ErrorEvent } from "@sentry/react";
+import { ClientResponseError } from "pocketbase";
+
+// An ended session (401) or a request without credentials is not a bug; any
+// other refusal is.
+export const isExpectedAuthError = (error: unknown): boolean =>
+  error instanceof ClientResponseError &&
+  (error.status === 401 ||
+    (error.status === 403 && error.message.startsWith("Auth required")));
 
 // A share link's id is in /map/:id and in its assignment record's path.
 const LINK_ID_IN_PATH = /(\/map\/|\/assignments\/records\/)[a-z0-9]{15}\b/g;
