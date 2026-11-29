@@ -9,7 +9,11 @@
 import * as Sentry from "@sentry/react";
 import { ClientResponseError } from "pocketbase";
 import { isReloadingForNewDeploy } from "./src/utils/reloadForNewDeploy";
-import { scrubBreadcrumb, scrubEvent } from "./src/utils/helpers/scrubsentry";
+import {
+  isExpectedAuthError,
+  scrubBreadcrumb,
+  scrubEvent
+} from "./src/utils/helpers/scrubsentry";
 
 // Sentry's own denylist for identifying headers (IP, forwarding, user), as
 // applied in v10 when sendDefaultPii was off.
@@ -67,6 +71,9 @@ Sentry.init({
     // "Load failed" is only on the linked cause.
     const error = hint.originalException;
     if (error instanceof ClientResponseError && error.status === 0) {
+      return null;
+    }
+    if (isExpectedAuthError(error)) {
       return null;
     }
     if (isReloadingForNewDeploy()) {
