@@ -3,7 +3,7 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import resourcesToBackend from "i18next-resources-to-backend";
 
-// A stale lang="en" makes browsers translate the page, which breaks React's DOM.
+// For screen readers, and so a browser never offers to translate the page.
 i18n.on("languageChanged", (language) => {
   document.documentElement.lang = i18n.resolvedLanguage ?? language;
 });
