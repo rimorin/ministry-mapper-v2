@@ -199,13 +199,22 @@ export const AssistantChat = ({
         }
       ]
     : [];
-  const shownStarters = [
-    ...viewStarters,
-    ...starters.map(({ key, fallback }) => ({
-      key,
-      text: t(`assistant.suggestion.${key}`, fallback)
-    }))
-  ].slice(0, starters.length);
+  const shownStarters =
+    starters.length === 0
+      ? []
+      : [
+          ...[
+            ...viewStarters,
+            ...starters.map(({ key, fallback }) => ({
+              key,
+              text: t(`assistant.suggestion.${key}`, fallback)
+            }))
+          ].slice(0, starters.length - 1),
+          {
+            key: "whatCanYouDo",
+            text: t("assistant.suggestion.whatCanYouDo", "What can you do?")
+          }
+        ];
   const assistant = useAssistant(congregation, onSettingsChange);
   const {
     turns,

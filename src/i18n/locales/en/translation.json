@@ -674,6 +674,7 @@
       "generic": "Something went wrong. Please try again."
     },
     "suggestion": {
+      "whatCanYouDo": "What can you do?",
       "notCompleted": "Which territories have not been completed in 6 months?",
       "whoCameOut": "Who came out today?",
       "freeMaps": "Which maps are free to assign?",
@@ -706,6 +707,7 @@
       "emailReport": "Email me the report"
     },
     "tool": {
+      "assistant_guide": "Looked up what I can do",
       "find_places": "Looked up places",
       "territory_overview": "Checked territories",
       "map_overview": "Checked maps",

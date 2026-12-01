@@ -674,6 +674,7 @@
       "generic": "문제가 발생했습니다. 다시 시도하세요."
     },
     "suggestion": {
+      "whatCanYouDo": "무엇을 할 수 있나요?",
       "notCompleted": "6개월 동안 완료되지 않은 구역은 어디인가요?",
       "whoCameOut": "오늘 봉사에 참여한 사람은 누구인가요?",
       "freeMaps": "배정할 수 있는 지도는 어느 것인가요?",
@@ -706,6 +707,7 @@
       "emailReport": "보고서를 이메일로 보내 줘"
     },
     "tool": {
+      "assistant_guide": "할 수 있는 일을 확인함",
       "find_places": "장소 찾기",
       "territory_overview": "구역 확인",
       "map_overview": "지도 확인",

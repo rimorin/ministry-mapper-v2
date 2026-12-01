@@ -136,10 +136,38 @@ describe("AssistantModal", () => {
     ).getAllByRole("button");
     expect(starters).toHaveLength(4);
     const readOnly = STARTER_QUESTIONS.filter((q) => q.role === "read_only");
-    for (const starter of starters) {
+    for (const starter of starters.slice(0, 3)) {
       expect(readOnly.map((q) => q.fallback)).toContain(starter.textContent);
     }
     expect(starters[0]).toHaveTextContent(readOnly[1].fallback);
+    expect(starters[3]).toHaveTextContent("What can you do?");
+  });
+
+  it("asks what it can do and shows the guide as a line, not a table", async () => {
+    callFunctionMock.mockResolvedValue({
+      answer: "I can answer questions about your territories.",
+      grounded: true,
+      context: "I can answer questions about your territories.",
+      people: {},
+      steps: [{ tool: "assistant_guide" }],
+      suggestions: ["Which maps are free to assign?"]
+    });
+    await open();
+    await userEvent.click(
+      screen.getByRole("button", { name: "What can you do?" })
+    );
+
+    await visible(
+      screen.findByText("I can answer questions about your territories.")
+    );
+    expect(callFunctionMock.mock.calls[0][1].body.question).toBe(
+      "What can you do?"
+    );
+    expect(screen.getByText("Looked up what I can do")).toBeVisible();
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Which maps are free to assign?" })
+    ).toBeVisible();
   });
 
   it("answers a suggested question and shows what it looked at", async () => {
