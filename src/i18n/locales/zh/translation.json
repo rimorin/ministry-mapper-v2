@@ -528,7 +528,9 @@
     "noneChosen": "尚未选择任何人",
     "whoRequired": "请选择成员或输入姓名。",
     "hasAccount": "{{name}} 有账户。",
-    "useAccount": "发送到他们的账户"
+    "useAccount": "发送到他们的账户",
+    "membersLoading": "正在加载成员…",
+    "membersFailed": "无法加载成员。"
   },
   "password": {
     "number": "密码必须包含数字。",

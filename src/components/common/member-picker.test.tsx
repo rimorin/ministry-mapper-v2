@@ -300,6 +300,36 @@ describe("MemberPicker", () => {
       expect(within(panel).getByText("No one chosen yet")).toBeInTheDocument();
     });
 
+    it("says the members are loading, or could not be loaded", async () => {
+      const { rerender } = render(
+        <MemberPicker
+          members={[]}
+          value={[]}
+          onValueChange={vi.fn()}
+          status="loading"
+        />
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: /Search members/i })
+      );
+      const panel = await screen.findByRole("dialog");
+      expect(
+        await within(panel).findByText("Loading members…")
+      ).toBeInTheDocument();
+
+      rerender(
+        <MemberPicker
+          members={[]}
+          value={[]}
+          onValueChange={vi.fn()}
+          status="failed"
+        />
+      );
+      expect(
+        await within(panel).findByText("Members could not be loaded.")
+      ).toBeInTheDocument();
+    });
+
     it("leaves the keyboard down when a tap opens the panel", async () => {
       render(
         <MemberPicker members={members} value={[]} onValueChange={vi.fn()} />

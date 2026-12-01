@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Drawer,
   DrawerContent,
@@ -65,6 +66,9 @@ interface MemberPickerProps {
   // each person's email, no map status or group chips, and the form lists
   // the people picked itself.
   roster?: boolean;
+  // The members are still on their way, or never came: the list says so
+  // in place of "No results".
+  status?: "loading" | "failed";
 }
 
 const ALL_GROUPS = "";
@@ -221,8 +225,25 @@ const GroupChips = ({
   );
 };
 
-const NoMatch = ({ groups }: { groups: GroupFilter }) => {
+const NoMatch = ({
+  groups,
+  status
+}: {
+  groups: GroupFilter;
+  status?: MemberPickerProps["status"];
+}) => {
   const { t, i18n } = useTranslation();
+  if (status === "loading") {
+    return (
+      <span className="flex items-center justify-center gap-2">
+        <Spinner aria-hidden="true" />
+        {t("slip.membersLoading", "Loading members…")}
+      </span>
+    );
+  }
+  if (status === "failed") {
+    return t("slip.membersFailed", "Members could not be loaded.");
+  }
   if (!groups.elsewhere) return t("common.noResults", "No results found.");
   return (
     <span className="flex flex-col items-center gap-3">
@@ -397,7 +418,7 @@ const MemberPopup = (props: MemberPickerProps) => {
           </div>
         )}
         <ComboboxEmpty className="py-4 text-center">
-          <NoMatch groups={groups} />
+          <NoMatch groups={groups} status={props.status} />
         </ComboboxEmpty>
         <MemberList
           members={members}
@@ -535,7 +556,7 @@ const MemberSheet = (props: MemberPickerProps) => {
               )}
             </div>
             <ComboboxEmpty className="py-10 text-center text-sm">
-              <NoMatch groups={groups} />
+              <NoMatch groups={groups} status={props.status} />
             </ComboboxEmpty>
             <MemberList
               members={members}

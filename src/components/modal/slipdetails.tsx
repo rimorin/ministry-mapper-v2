@@ -18,7 +18,6 @@ import { Calendar } from "@/components/ui/calendar";
 import MemberPicker from "@/components/common/member-picker";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { USER_ACCESS_LEVELS, LINK_TYPES } from "../../utils/constants";
 import GenericInputField from "../form/input";
 import { ConfirmSlipDetailsModalProps } from "../../utils/interface";
@@ -28,7 +27,7 @@ import assignmentMessage from "../../utils/helpers/assignmentmsg";
 import LinkTypeDescription from "../../utils/helpers/linkdesc";
 import LinkDateFormatter from "../../utils/helpers/linkdateformatter";
 import addHours from "../../utils/helpers/addhours";
-import { createData } from "../../utils/pocketbase";
+import { createData, isAbortError } from "../../utils/pocketbase";
 import ComponentAuthorizer from "../navigation/authorizer";
 import {
   CongregationMember,
@@ -81,26 +80,29 @@ const ConfirmSlipDetails = NiceModal.create(
     };
 
     const isPublisherRoleEnabled = usePublisherRoleEnabled();
-    // The boxes for who works the map wait for the roster. Shown before it,
-    // the box for typed names took focus, keyboard and all, then changed its
-    // label as the picker arrived above it. Worked out on each render, so a
-    // flag that turns on late waits too.
-    const [membersLoaded, setMembersLoaded] = useState(false);
-    const loadingMembers =
-      Boolean(policy.congregation) && isPublisherRoleEnabled && !membersLoaded;
+    // The layout follows the flag as it is on opening, so it is final at once:
+    // a flag that turns on later does not rebuild it under the person typing.
+    // Only the picker waits for the roster, and says so.
+    const [offersMembers] = useState(
+      () => Boolean(policy.congregation) && isPublisherRoleEnabled
+    );
+    const [roster, setRoster] = useState<"loading" | "ready" | "failed">(
+      "loading"
+    );
 
-    // Giving the link to members is optional, so a roster that fails to load
-    // only leaves the picker out, as the role being switched off does.
     useEffect(() => {
-      if (!policy.congregation || !isPublisherRoleEnabled) return;
-      loadCongregationMembers(policy.congregation)
+      if (!offersMembers) return;
+      // Its own request key, so another screen's roster load cannot cancel it.
+      loadCongregationMembers(policy.congregation, "-slip")
         .then((loaded) => {
           setMembers(loaded.members);
           if (loaded.linksLoaded) setSeenLinks(heldLinks(loaded.members));
+          setRoster("ready");
         })
-        .catch(() => {})
-        .finally(() => setMembersLoaded(true));
-    }, [policy.congregation, isPublisherRoleEnabled]);
+        .catch((error) => {
+          if (!isAbortError(error)) setRoster("failed");
+        });
+    }, [offersMembers, policy.congregation]);
     const [createdLink, setCreatedLink] = useState<{
       linkId: string;
       message: string;
@@ -169,7 +171,7 @@ const ConfirmSlipDetails = NiceModal.create(
       }
       // With the picker the name box is not required, so whether anyone is
       // on the link is checked here, in words that cover both boxes.
-      if (members.length > 0 && peopleCount === 0) {
+      if (offersMembers && peopleCount === 0) {
         setAskWho(true);
         return;
       }
@@ -420,102 +422,91 @@ const ConfirmSlipDetails = NiceModal.create(
                       className="mb-1 w-full rounded-md border [--cell-size:--spacing(10)]"
                     />
                   )}
-                  {loadingMembers ? (
-                    <Skeleton className="h-48" />
-                  ) : (
+                  {offersMembers && (
                     <>
-                      {members.length > 0 && (
-                        <>
-                          <p className="mb-3 text-sm font-medium">
-                            {t("slip.whoHint", "Who is working this map?")}
-                          </p>
-                          <div className="mb-3 space-y-1.5">
-                            <Label>{t("slip.memberLabel", "Members")}</Label>
-                            <MemberPicker
-                              members={members}
-                              value={assignees}
-                              onValueChange={chooseAssignees}
-                              onMap={{ map: mapId }}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                              {t(
-                                "slip.memberHint",
-                                "They will find this map under My Maps."
-                              )}
-                            </p>
-                          </div>
-                        </>
-                      )}
-                      {/* With accounts on offer the two kinds of people get a
-                          box each, so nothing has to be worked out from what
-                          is typed. */}
-                      <GenericInputField
-                        label={
-                          members.length > 0
-                            ? t("slip.othersLabel", "People without an account")
-                            : t("slip.publisherNameLabel")
-                        }
-                        name="name"
-                        handleChange={(event) => {
-                          const { value } = event.target as HTMLInputElement;
-                          setName(value);
-                          setAskWho(false);
-                        }}
-                        placeholder={
-                          members.length > 0
-                            ? t(
-                                "slip.othersPlaceholder",
-                                "Names, separated by commas"
-                              )
-                            : t("slip.publisherNamePlaceholder")
-                        }
-                        changeValue={name}
-                        focus={members.length === 0}
-                        // Without the picker the name is all there is to fill.
-                        required={members.length === 0}
-                      />
-                      {members.length > 0 && (
-                        <p className="mt-1.5 text-xs text-muted-foreground">
+                      <p className="mb-3 text-sm font-medium">
+                        {t("slip.whoHint", "Who is working this map?")}
+                      </p>
+                      <div className="mb-3 space-y-1.5">
+                        <Label>{t("slip.memberLabel", "Members")}</Label>
+                        <MemberPicker
+                          members={members}
+                          value={assignees}
+                          onValueChange={chooseAssignees}
+                          onMap={{ map: mapId }}
+                          status={roster === "ready" ? undefined : roster}
+                        />
+                        <p className="text-xs text-muted-foreground">
                           {t(
-                            "slip.othersHint",
-                            "You will be given a link to send them."
+                            "slip.memberHint",
+                            "They will find this map under My Maps."
                           )}
                         </p>
-                      )}
-                      {askWho && (
-                        <p
-                          role="alert"
-                          className="mt-1.5 text-xs text-destructive"
-                        >
-                          {t(
-                            "slip.whoRequired",
-                            "Choose a member or type a name."
-                          )}
-                        </p>
-                      )}
-                      {typedMembers.map((member) => (
-                        <div
-                          key={member.id}
-                          className="mt-1.5 flex items-center justify-between gap-2 rounded-md border border-info/30 bg-info/10 p-2 text-xs"
-                        >
-                          <span className="min-w-0">
-                            {t("slip.hasAccount", "{{name}} has an account.", {
-                              name: member.name
-                            })}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="shrink-0"
-                            onClick={() => sendToAccount(member)}
-                          >
-                            {t("slip.useAccount", "Send to their account")}
-                          </Button>
-                        </div>
-                      ))}
+                      </div>
                     </>
                   )}
+                  {/* With accounts on offer the two kinds of people get a
+                      box each, so nothing has to be worked out from what is
+                      typed. */}
+                  <GenericInputField
+                    label={
+                      offersMembers
+                        ? t("slip.othersLabel", "People without an account")
+                        : t("slip.publisherNameLabel")
+                    }
+                    name="name"
+                    handleChange={(event) => {
+                      const { value } = event.target as HTMLInputElement;
+                      setName(value);
+                      setAskWho(false);
+                    }}
+                    placeholder={
+                      offersMembers
+                        ? t(
+                            "slip.othersPlaceholder",
+                            "Names, separated by commas"
+                          )
+                        : t("slip.publisherNamePlaceholder")
+                    }
+                    changeValue={name}
+                    focus={!offersMembers}
+                    // Without the picker the name is all there is to fill.
+                    required={!offersMembers}
+                  />
+                  {offersMembers && (
+                    <p className="mt-1.5 text-xs text-muted-foreground">
+                      {t(
+                        "slip.othersHint",
+                        "You will be given a link to send them."
+                      )}
+                    </p>
+                  )}
+                  {askWho && (
+                    <p role="alert" className="mt-1.5 text-xs text-destructive">
+                      {t("slip.whoRequired", "Choose a member or type a name.")}
+                    </p>
+                  )}
+                  {typedMembers.map((member) => (
+                    <div
+                      key={member.id}
+                      className="mt-1.5 flex items-center justify-between gap-2 rounded-md border border-info/30 bg-info/10 p-2 text-xs"
+                    >
+                      <span className="min-w-0">
+                        {t("slip.hasAccount", "{{name}} has an account.", {
+                          name: member.name
+                        })}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => sendToAccount(member)}
+                      >
+                        {t("slip.useAccount", "Send to their account")}
+                      </Button>
+                    </div>
+                  ))}
                 </div>
                 {assignees.length > 0 && existingWarning}
                 {justGiven.length > 0 && (
@@ -561,9 +552,11 @@ const ConfirmSlipDetails = NiceModal.create(
                     requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
                     userPermission={policy.userRole}
                   >
+                    {/* Not before the roster: a typed name that is a member's
+                        is offered their account first. */}
                     <SubmitButton
                       pending={isCreating}
-                      disabled={loadingMembers}
+                      disabled={offersMembers && roster === "loading"}
                     >
                       {justGiven.some(({ id }) =>
                         assignees.some((member) => member.id === id)

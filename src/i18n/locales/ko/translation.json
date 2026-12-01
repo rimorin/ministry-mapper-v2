@@ -528,7 +528,9 @@
     "noneChosen": "아직 선택된 사람이 없습니다",
     "whoRequired": "멤버를 선택하거나 이름을 입력하세요.",
     "hasAccount": "{{name}} 님은 계정이 있습니다.",
-    "useAccount": "계정으로 보내기"
+    "useAccount": "계정으로 보내기",
+    "membersLoading": "구성원을 불러오는 중…",
+    "membersFailed": "구성원을 불러올 수 없습니다."
   },
   "password": {
     "number": "비밀번호에는 숫자가 포함되어야 합니다.",
