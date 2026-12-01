@@ -284,8 +284,8 @@
     "manageUsers": "Manage Members",
     "people": "People",
     "members": "Members",
-    "inviteUser": "Invite Member",
-    "accessLevel": "Access Level",
+    "inviteUser": "Add member",
+    "accessLevel": "Access level",
     "profile": "Profile",
     "account": "Account",
     "roles": {
@@ -298,14 +298,13 @@
       "conductorHint": "Can update maps and give them out to publishers.",
       "administratorHint": "Can manage everything: territories, maps, members and settings."
     },
-    "invite": "Invite",
-    "dontInviteSelf": "Please do not invite yourself.",
+    "invite": "Add",
     "selectUserRequired": "Choose someone from the results.",
     "accessGranted": "Granted {{role}} access.",
     "removeFromCongregation": "Remove from congregation",
     "removeTitle": "Remove {{name}}?",
     "removeMessage": "They lose access to this congregation and come off its maps and groups.",
-    "inviteDescription": "Search for someone and choose their access level.",
+    "inviteDescription": "Find someone who has signed in to Ministry Mapper, then choose their access level.",
     "searchByNameOrEmail": "Search by name or email",
     "allRoles": "All",
     "filterByRole": "Filter by role",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "Choose this member's access level.",
     "updateMemberDescription": "Choose this member's access level and groups.",
     "alreadyInCongregation": "They're already a member of this congregation.",
-    "profileAndNotifications": "Profile & notifications"
+    "profileAndNotifications": "Profile & notifications",
+    "searchMinLength": "Type at least 3 characters.",
+    "alreadyMember": "Already a member"
   },
   "groups": {
     "title": "Groups",
@@ -322,7 +323,7 @@
     "emptyDescription": "Add your field service groups, a language group or visitors supporting the congregation.",
     "noneYet": "No groups yet. Make them on the Groups tab.",
     "new": "New group",
-    "namePlaceholder": "Group 3",
+    "namePlaceholder": "e.g. Group 3",
     "nameRequired": "Give the group a name.",
     "nameTaken": "There's already a group called {{name}}.",
     "members": "Members",
@@ -339,7 +340,9 @@
     "deleteMessage": "Only the group goes. Its members and their maps stay as they are.",
     "filter": "Filter by group",
     "noneInGroup": "No one in {{group}} matches.",
-    "searchAll": "Search all groups"
+    "searchAll": "Search all groups",
+    "edit": "Edit group",
+    "none": "No group"
   },
   "congregation": {
     "congregation": "Congregation",

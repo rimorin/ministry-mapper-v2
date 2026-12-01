@@ -9,7 +9,7 @@ describe("UserRoleBadge", () => {
 
       const badge = screen.getByText(/read/i);
       expect(badge).toHaveAttribute("data-slot", "badge");
-      expect(badge).toHaveClass("bg-secondary");
+      expect(badge).toHaveClass("text-muted-foreground");
     });
 
     it("should display publisher badge", () => {
@@ -25,7 +25,9 @@ describe("UserRoleBadge", () => {
       render(<UserRoleBadge role="conductor" />);
 
       const badge = screen.getByText(/conductor/i);
-      expect(badge).toHaveClass("bg-success", "text-success-foreground");
+      expect(badge).toHaveClass("bg-secondary");
+      // A role is not a result, so no feedback colour.
+      expect(badge).not.toHaveClass("bg-success");
     });
 
     it("should display administrator badge for administrator role", () => {
@@ -66,10 +68,10 @@ describe("UserRoleBadge", () => {
 
     it("should use correct variant colors", () => {
       const { rerender } = render(<UserRoleBadge role="read_only" />);
-      expect(screen.getByText(/read/i)).toHaveClass("bg-secondary");
+      expect(screen.getByText(/read/i)).not.toHaveClass("bg-secondary");
 
       rerender(<UserRoleBadge role="conductor" />);
-      expect(screen.getByText(/conductor/i)).toHaveClass("bg-success");
+      expect(screen.getByText(/conductor/i)).toHaveClass("bg-secondary");
 
       rerender(<UserRoleBadge role="administrator" />);
       expect(screen.getByText(/admin/i)).toHaveClass("bg-primary");

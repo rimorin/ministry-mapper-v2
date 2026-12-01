@@ -48,7 +48,7 @@ describe("GroupList", () => {
   });
 
   it("lists each group with who is in it, and who is in none", async () => {
-    render(<GroupList congregation="cong1" />);
+    render(<GroupList congregation="cong1" onShowUngrouped={vi.fn()} />);
 
     expect(await screen.findByText("Group 3")).toBeInTheDocument();
     expect(screen.getByText("3 people")).toBeInTheDocument();
@@ -56,10 +56,24 @@ describe("GroupList", () => {
     expect(screen.getByText("1 person isn't in a group")).toBeInTheDocument();
   });
 
+  it("shows who is in no group from its count", async () => {
+    const user = userEvent.setup();
+    const onShowUngrouped = vi.fn();
+    render(
+      <GroupList congregation="cong1" onShowUngrouped={onShowUngrouped} />
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "1 person isn't in a group" })
+    );
+
+    expect(onShowUngrouped).toHaveBeenCalled();
+  });
+
   it("opens a group, and reads the groups again once it changed", async () => {
     const user = userEvent.setup();
     pb.showModal.mockResolvedValue(true);
-    render(<GroupList congregation="cong1" />);
+    render(<GroupList congregation="cong1" onShowUngrouped={vi.fn()} />);
 
     await user.click(await screen.findByText("Group 3"));
 
@@ -72,7 +86,7 @@ describe("GroupList", () => {
 
   it("starts a new group with the others' names taken", async () => {
     const user = userEvent.setup();
-    render(<GroupList congregation="cong1" />);
+    render(<GroupList congregation="cong1" onShowUngrouped={vi.fn()} />);
     await screen.findByText("Group 3");
 
     await user.click(screen.getByRole("button", { name: "New group" }));
@@ -88,7 +102,7 @@ describe("GroupList", () => {
 
   it("says when there are no groups yet", async () => {
     pb.groups.mockResolvedValue([]);
-    render(<GroupList congregation="cong1" />);
+    render(<GroupList congregation="cong1" onShowUngrouped={vi.fn()} />);
 
     expect(await screen.findByText("No groups yet")).toBeInTheDocument();
   });

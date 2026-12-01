@@ -144,7 +144,7 @@ const UpdateUser = NiceModal.create(
                 name="role"
                 render={({ field }) => (
                   <div className="space-y-1.5">
-                    <Label>{t("user.accessLevel", "Access Level")}</Label>
+                    <Label>{t("user.accessLevel", "Access level")}</Label>
                     <UserRoleField
                       role={field.value}
                       handleRoleChange={field.onChange}

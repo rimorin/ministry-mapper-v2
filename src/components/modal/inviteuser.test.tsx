@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import NiceModal from "@ebay/nice-modal-react";
-import { render, screen, userEvent } from "../../utils/test";
+import { render, screen, userEvent, waitFor } from "../../utils/test";
 import InviteUser from "./inviteuser";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 
@@ -8,10 +8,27 @@ const pb = vi.hoisted(() => ({
   createData: vi.fn(),
   updateDataById: vi.fn(),
   getFirstItemOfList: vi.fn(),
-  getPaginatedList: vi.fn(),
+  callFunction: vi.fn(),
   groups: vi.fn(),
+  notifySuccess: vi.fn(),
+  notifyWarning: vi.fn(),
+  notifyError: vi.fn(),
   publisherRole: { on: true }
 }));
+
+vi.mock("../../hooks/useNotification", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../../hooks/useNotification")>();
+  return {
+    ...actual,
+    default: () => ({
+      ...actual.default(),
+      notifySuccess: pb.notifySuccess,
+      notifyWarning: pb.notifyWarning,
+      notifyError: pb.notifyError
+    })
+  };
+});
 
 vi.mock("../../hooks/usePublisherRoleEnabled", () => ({
   default: () => pb.publisherRole.on
@@ -32,7 +49,7 @@ vi.mock("../../utils/pocketbase", async (importOriginal) => ({
   createData: pb.createData,
   updateDataById: pb.updateDataById,
   getFirstItemOfList: pb.getFirstItemOfList,
-  getPaginatedList: pb.getPaginatedList
+  callFunction: pb.callFunction
 }));
 
 const open = () => {
@@ -45,9 +62,10 @@ const pickMei = async (user: ReturnType<typeof userEvent.setup>) => {
     await screen.findByPlaceholderText("Search by name or email"),
     "mei"
   );
-  await user.click(
-    await screen.findByRole("option", { name: "Mei Ling · mei@example.com" })
-  );
+  const mei = await screen.findByRole("option", { name: /Mei Ling/ });
+  // Not a member here, so the email is masked.
+  expect(mei).toHaveTextContent("Mei Ling · me•••@example.com");
+  await user.click(mei);
 };
 
 describe("InviteUser", () => {
@@ -57,8 +75,21 @@ describe("InviteUser", () => {
     pb.createData.mockResolvedValue({});
     pb.updateDataById.mockResolvedValue({});
     pb.getFirstItemOfList.mockResolvedValue(null);
-    pb.getPaginatedList.mockResolvedValue({
-      items: [{ id: "u9", name: "Mei Ling", email: "mei@example.com" }]
+    pb.callFunction.mockResolvedValue({
+      users: [
+        {
+          id: "u9",
+          name: "Mei Ling",
+          email: "me•••@example.com",
+          member: false
+        },
+        {
+          id: "u8",
+          name: "Mei Tan",
+          email: "mei.tan@example.com",
+          member: true
+        }
+      ]
     });
     pb.groups.mockResolvedValue([
       { id: "g1", name: "Group 2", members: [] },
@@ -72,7 +103,7 @@ describe("InviteUser", () => {
 
     await pickMei(user);
     await user.click(await screen.findByRole("button", { name: "Group 4" }));
-    await user.click(screen.getByRole("button", { name: "Invite" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     await expect(done).resolves.toBe(true);
     expect(pb.createData).toHaveBeenCalledWith(
@@ -100,17 +131,87 @@ describe("InviteUser", () => {
 
     await pickMei(user);
     await user.click(await screen.findByRole("button", { name: "Group 2" }));
-    await user.click(screen.getByRole("button", { name: "Invite" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     await expect(done).resolves.toBe(true);
     expect(pb.createData).toHaveBeenCalled();
+  });
+
+  it("searches this congregation's candidates through the account search", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await pickMei(user);
+
+    expect(pb.callFunction).toHaveBeenCalledWith(
+      "/user/search",
+      expect.objectContaining({
+        method: "POST",
+        body: { congregation: "cong1", query: "mei" }
+      })
+    );
+  });
+
+  it("waits for three characters before searching", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Search by name or email"),
+      "me"
+    );
+
+    expect(
+      await screen.findByText("Type at least 3 characters.")
+    ).toBeInTheDocument();
+    expect(pb.callFunction).not.toHaveBeenCalled();
+  });
+
+  it("says so when the search fails, rather than that nobody matched", async () => {
+    const failure = new Error("offline");
+    pb.callFunction.mockRejectedValue(failure);
+    const user = userEvent.setup();
+    void open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Search by name or email"),
+      "mei"
+    );
+
+    await waitFor(() => expect(pb.notifyError).toHaveBeenCalledWith(failure));
+  });
+
+  it("marks a member already here, and does not offer them", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Search by name or email"),
+      "mei"
+    );
+    const member = await screen.findByRole("option", { name: /Mei Tan/ });
+
+    expect(member).toHaveTextContent("Already a member");
+    expect(member).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("says it worked once the member is added", async () => {
+    const user = userEvent.setup();
+    const done = open();
+
+    await pickMei(user);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    await expect(done).resolves.toBe(true);
+    expect(pb.notifySuccess).toHaveBeenCalledWith("Granted Publisher access.");
+    expect(pb.notifyWarning).not.toHaveBeenCalled();
   });
 
   it("offers no groups when the congregation has none", async () => {
     pb.groups.mockResolvedValue([]);
     void open();
 
-    await screen.findByRole("heading", { name: "Invite Member" });
+    await screen.findByRole("heading", { name: "Add member" });
 
     expect(pb.groups).toHaveBeenCalledWith("cong1");
     expect(screen.queryByText("Groups")).not.toBeInTheDocument();
@@ -120,7 +221,7 @@ describe("InviteUser", () => {
     pb.publisherRole.on = false;
     void open();
 
-    await screen.findByRole("heading", { name: "Invite Member" });
+    await screen.findByRole("heading", { name: "Add member" });
 
     expect(pb.groups).not.toHaveBeenCalled();
     expect(screen.queryByText("Groups")).not.toBeInTheDocument();

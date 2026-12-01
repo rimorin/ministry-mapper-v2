@@ -257,7 +257,7 @@
     "manageUsers": "Kelola Anggota",
     "people": "Orang",
     "members": "Anggota",
-    "inviteUser": "Undang Anggota",
+    "inviteUser": "Tambah anggota",
     "roles": {
       "readOnly": "Hanya Baca",
       "conductor": "Pengurus",
@@ -270,16 +270,15 @@
     },
     "profile": "Profil",
     "account": "Akun",
-    "invite": "Undang",
-    "dontInviteSelf": "Mohon jangan mengundang diri sendiri.",
+    "invite": "Tambah",
     "selectUserRequired": "Pilih seseorang dari hasil pencarian.",
     "accessGranted": "Akses {{role}} diberikan.",
     "removeFromCongregation": "Keluarkan dari sidang",
     "removeTitle": "Keluarkan {{name}}?",
     "removeMessage": "Mereka kehilangan akses ke sidang ini dan dikeluarkan dari peta serta kelompoknya.",
     "user": "Anggota",
-    "accessLevel": "Tingkat Akses",
-    "inviteDescription": "Cari seseorang dan pilih tingkat aksesnya.",
+    "accessLevel": "Tingkat akses",
+    "inviteDescription": "Cari seseorang yang sudah pernah masuk ke Ministry Mapper, lalu pilih tingkat aksesnya.",
     "searchByNameOrEmail": "Cari berdasarkan nama atau email",
     "allRoles": "Semua",
     "filterByRole": "Filter berdasarkan peran",
@@ -287,7 +286,9 @@
     "updateRoleDescription": "Pilih tingkat akses anggota ini.",
     "updateMemberDescription": "Pilih tingkat akses dan kelompok anggota ini.",
     "alreadyInCongregation": "Orang ini sudah menjadi anggota sidang ini.",
-    "profileAndNotifications": "Profil & notifikasi"
+    "profileAndNotifications": "Profil & notifikasi",
+    "searchMinLength": "Ketik minimal 3 karakter.",
+    "alreadyMember": "Sudah menjadi anggota"
   },
   "groups": {
     "title": "Kelompok",
@@ -296,7 +297,7 @@
     "emptyDescription": "Tambahkan kelompok dinas, kelompok bahasa, atau orang yang mendukung sidang.",
     "noneYet": "Belum ada kelompok. Buat di tab Kelompok.",
     "new": "Kelompok baru",
-    "namePlaceholder": "Kelompok 3",
+    "namePlaceholder": "mis. Kelompok 3",
     "nameRequired": "Beri nama kelompok ini.",
     "nameTaken": "Sudah ada kelompok bernama {{name}}.",
     "members": "Anggota",
@@ -313,7 +314,9 @@
     "deleteMessage": "Hanya kelompoknya yang dihapus. Anggota dan peta mereka tetap sama.",
     "filter": "Filter berdasarkan kelompok",
     "noneInGroup": "Tidak ada yang cocok di {{group}}.",
-    "searchAll": "Cari di semua kelompok"
+    "searchAll": "Cari di semua kelompok",
+    "edit": "Ubah kelompok",
+    "none": "Tanpa kelompok"
   },
   "congregation": {
     "congregation": "Sidang",

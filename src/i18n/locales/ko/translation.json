@@ -283,7 +283,7 @@
     "manageUsers": "구성원 관리",
     "people": "구성원 관리",
     "members": "구성원",
-    "inviteUser": "구성원 초대",
+    "inviteUser": "구성원 추가",
     "profile": "프로필",
     "account": "계정",
     "roles": {
@@ -296,8 +296,7 @@
       "conductorHint": "지도를 업데이트하고 출판자에게 배정할 수 있습니다.",
       "administratorHint": "구역, 지도, 구성원, 설정을 모두 관리할 수 있습니다."
     },
-    "invite": "초대",
-    "dontInviteSelf": "자신을 초대하지 마세요.",
+    "invite": "추가",
     "selectUserRequired": "검색 결과에서 선택하세요.",
     "accessGranted": "{{role}} 접근 권한을 부여했습니다.",
     "removeFromCongregation": "회중에서 제외",
@@ -305,7 +304,7 @@
     "removeMessage": "이 회중에 대한 접근 권한을 잃고 지도와 그룹에서도 빠집니다.",
     "user": "구성원",
     "accessLevel": "접근 수준",
-    "inviteDescription": "사람을 검색하고 접근 수준을 선택하세요.",
+    "inviteDescription": "Ministry Mapper에 로그인한 적이 있는 사람을 찾아 접근 수준을 선택하세요.",
     "searchByNameOrEmail": "이름 또는 이메일로 검색",
     "allRoles": "전체",
     "filterByRole": "역할별 필터",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "이 구성원의 접근 수준을 선택하세요.",
     "updateMemberDescription": "이 구성원의 접근 수준과 그룹을 선택하세요.",
     "alreadyInCongregation": "이미 이 회중의 구성원입니다.",
-    "profileAndNotifications": "프로필 및 알림"
+    "profileAndNotifications": "프로필 및 알림",
+    "searchMinLength": "3자 이상 입력하세요.",
+    "alreadyMember": "이미 구성원"
   },
   "groups": {
     "title": "그룹",
@@ -322,7 +323,7 @@
     "emptyDescription": "봉사 집단, 언어 그룹, 회중을 지원하는 사람들을 추가하세요.",
     "noneYet": "아직 그룹이 없습니다. 그룹 탭에서 만드세요.",
     "new": "새 그룹",
-    "namePlaceholder": "그룹 3",
+    "namePlaceholder": "예: 그룹 3",
     "nameRequired": "그룹 이름을 입력하세요.",
     "nameTaken": "{{name}}(이)라는 그룹이 이미 있습니다.",
     "members": "구성원",
@@ -339,7 +340,9 @@
     "deleteMessage": "그룹만 삭제됩니다. 구성원과 지도는 그대로입니다.",
     "filter": "그룹별 필터",
     "noneInGroup": "{{group}}에 일치하는 사람이 없습니다.",
-    "searchAll": "모든 그룹에서 검색"
+    "searchAll": "모든 그룹에서 검색",
+    "edit": "그룹 편집",
+    "none": "그룹 없음"
   },
   "congregation": {
     "congregation": "회중",

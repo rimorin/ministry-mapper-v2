@@ -284,8 +284,8 @@
     "manageUsers": "Urus Ahli",
     "people": "Orang",
     "members": "Ahli",
-    "inviteUser": "Jemput Ahli",
-    "accessLevel": "Tahap Akses",
+    "inviteUser": "Tambah ahli",
+    "accessLevel": "Tahap akses",
     "profile": "Profil",
     "account": "Akaun",
     "roles": {
@@ -298,14 +298,13 @@
       "conductorHint": "Boleh mengemas kini peta dan memberikannya kepada penerbit.",
       "administratorHint": "Boleh mengurus semuanya: kawasan, peta, ahli dan tetapan."
     },
-    "invite": "Jemput",
-    "dontInviteSelf": "Sila jangan jemput diri sendiri.",
+    "invite": "Tambah",
     "selectUserRequired": "Pilih seseorang daripada hasil carian.",
     "accessGranted": "Akses {{role}} diberi.",
     "removeFromCongregation": "Keluarkan dari sidang",
     "removeTitle": "Keluarkan {{name}}?",
     "removeMessage": "Mereka hilang akses kepada sidang ini dan dikeluarkan daripada peta serta kumpulannya.",
-    "inviteDescription": "Cari seseorang dan pilih tahap akses mereka.",
+    "inviteDescription": "Cari seseorang yang pernah log masuk ke Ministry Mapper, kemudian pilih tahap akses mereka.",
     "searchByNameOrEmail": "Cari mengikut nama atau e-mel",
     "allRoles": "Semua",
     "filterByRole": "Tapis mengikut peranan",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "Pilih tahap akses untuk ahli ini.",
     "updateMemberDescription": "Pilih tahap akses dan kumpulan ahli ini.",
     "alreadyInCongregation": "Orang ini sudah menjadi ahli sidang ini.",
-    "profileAndNotifications": "Profil & pemberitahuan"
+    "profileAndNotifications": "Profil & pemberitahuan",
+    "searchMinLength": "Taip sekurang-kurangnya 3 aksara.",
+    "alreadyMember": "Sudah menjadi ahli"
   },
   "groups": {
     "title": "Kumpulan",
@@ -322,7 +323,7 @@
     "emptyDescription": "Tambah kumpulan dinas, kumpulan bahasa atau mereka yang menyokong sidang.",
     "noneYet": "Belum ada kumpulan. Buat di tab Kumpulan.",
     "new": "Kumpulan baharu",
-    "namePlaceholder": "Kumpulan 3",
+    "namePlaceholder": "cth. Kumpulan 3",
     "nameRequired": "Beri nama kumpulan ini.",
     "nameTaken": "Sudah ada kumpulan bernama {{name}}.",
     "members": "Ahli",
@@ -339,7 +340,9 @@
     "deleteMessage": "Hanya kumpulan itu dipadam. Ahli dan peta mereka kekal.",
     "filter": "Tapis mengikut kumpulan",
     "noneInGroup": "Tiada yang sepadan dalam {{group}}.",
-    "searchAll": "Cari dalam semua kumpulan"
+    "searchAll": "Cari dalam semua kumpulan",
+    "edit": "Sunting kumpulan",
+    "none": "Tiada kumpulan"
   },
   "congregation": {
     "congregation": "Sidang",

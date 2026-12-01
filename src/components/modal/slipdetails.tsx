@@ -83,10 +83,11 @@ const ConfirmSlipDetails = NiceModal.create(
     const isPublisherRoleEnabled = usePublisherRoleEnabled();
     // The boxes for who works the map wait for the roster. Shown before it,
     // the box for typed names took focus, keyboard and all, then changed its
-    // label as the picker arrived above it.
-    const [loadingMembers, setLoadingMembers] = useState(
-      () => Boolean(policy.congregation) && isPublisherRoleEnabled
-    );
+    // label as the picker arrived above it. Worked out on each render, so a
+    // flag that turns on late waits too.
+    const [membersLoaded, setMembersLoaded] = useState(false);
+    const loadingMembers =
+      Boolean(policy.congregation) && isPublisherRoleEnabled && !membersLoaded;
 
     // Giving the link to members is optional, so a roster that fails to load
     // only leaves the picker out, as the role being switched off does.
@@ -98,7 +99,7 @@ const ConfirmSlipDetails = NiceModal.create(
           if (loaded.linksLoaded) setSeenLinks(heldLinks(loaded.members));
         })
         .catch(() => {})
-        .finally(() => setLoadingMembers(false));
+        .finally(() => setMembersLoaded(true));
     }, [policy.congregation, isPublisherRoleEnabled]);
     const [createdLink, setCreatedLink] = useState<{
       linkId: string;

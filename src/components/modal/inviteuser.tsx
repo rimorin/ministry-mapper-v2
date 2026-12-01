@@ -15,7 +15,6 @@ import {
   ComboboxTrigger
 } from "@/components/ui/combobox";
 import { useTranslation } from "react-i18next";
-import { RecordModel } from "pocketbase";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,20 +25,21 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import SubmitButton from "../common/submit-button";
-import { USER_ACCESS_LEVELS, PB_FIELDS } from "../../utils/constants";
+import { USER_ACCESS_LEVELS } from "../../utils/constants";
 import useNotification from "../../hooks/useNotification";
-import { UserModalProps, SelectProps } from "../../utils/interface";
+import { UserModalProps } from "../../utils/interface";
 import UserRoleField from "../form/role";
 import GroupsField from "../form/groups";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
 import {
+  callFunction,
   createData,
   getFirstItemOfList,
-  getPaginatedList,
+  isAbortError,
   updateDataById
 } from "../../utils/pocketbase";
 import {
@@ -48,9 +48,21 @@ import {
 } from "../../utils/helpers/getcongregationmembers";
 import { ANALYTICS_EVENTS, trackEvent } from "../../utils/analytics";
 
-const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
+// What /user/search returns: an email is masked unless the person is a member
+// already or their whole address was typed.
+interface FoundUser {
+  id: string;
+  name: string;
+  email: string;
+  member: boolean;
+}
+
+const MIN_SEARCH_LENGTH = 3;
+
+const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const { t } = useTranslation();
-  const { notifyError, notifyWarning, runAction } = useNotification();
+  const { notifyError, notifySuccess, notifyWarning, runAction } =
+    useNotification();
   // Most invites are publishers where the role is on, and it gives the least.
   const isPublisherRoleEnabled = usePublisherRoleEnabled();
   const [userRole, setUserRole] = useState(
@@ -60,12 +72,13 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
   );
   const [groups, setGroups] = useState<CongregationGroup[]>([]);
   const [chosenGroups, setChosenGroups] = useState<string[]>([]);
-  const [userId, setUserId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [searchResults, setSearchResults] = React.useState<SelectProps[]>([]);
-  const [selectedUser, setSelectedUser] = React.useState<SelectProps | null>(
+  const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = React.useState<FoundUser[]>([]);
+  const [selectedUser, setSelectedUser] = React.useState<FoundUser | null>(
     null
   );
+  const userId = selectedUser?.id ?? "";
   const [isSearching, setIsSearching] = React.useState(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const searchDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -91,7 +104,7 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
 
   const comboboxItems = React.useMemo(() => {
     if (!selectedUser) return searchResults;
-    const found = searchResults.some((r) => r.value === selectedUser.value);
+    const found = searchResults.some((r) => r.id === selectedUser.id);
     return found ? searchResults : [...searchResults, selectedUser];
   }, [searchResults, selectedUser]);
 
@@ -115,12 +128,6 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
         if (!userId) {
           notifyWarning(
             t("user.selectUserRequired", "Choose someone from the results.")
-          );
-          return;
-        }
-        if (userId === uid) {
-          notifyWarning(
-            t("user.dontInviteSelf", "Please do not invite yourself.")
           );
           return;
         }
@@ -168,7 +175,7 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
         ).catch(notifyError);
 
         const roleName = getRoleDisplayName(userRole);
-        notifyWarning(
+        notifySuccess(
           t("user.accessGranted", "Granted {{role}} access.", {
             role: roleName
           })
@@ -186,22 +193,19 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
     setIsSearching(true);
 
     try {
-      const users = await getPaginatedList("users", 1, 10, {
-        filter: `(email~"${inputValue}%" || name~"${inputValue}%")`,
-        fields: PB_FIELDS.USERS,
+      const { users } = await callFunction("/user/search", {
+        method: "POST",
+        body: { congregation, query: inputValue },
         // Stable key: a newer search auto-cancels the in-flight one. A
         // per-keystroke key would let every request run to completion.
         requestKey: "invite-user-search"
       });
       if (controller.signal.aborted) return;
-      const options: SelectProps[] = users.items.map((user: RecordModel) => ({
-        label:
-          user.name && user.email ? `${user.name} · ${user.email}` : user.name,
-        value: user.id
-      }));
-      setSearchResults(options);
-    } catch {
-      if (controller.signal.aborted) return;
+      setSearchResults(users as FoundUser[]);
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error)) return;
+      // Not "No results found": the search failed, which is not the same.
+      notifyError(error);
     } finally {
       if (!controller.signal.aborted) setIsSearching(false);
     }
@@ -218,8 +222,11 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
       clearTimeout(searchDebounceRef.current);
     }
 
-    if (!inputValue.trim()) {
+    setQuery(inputValue);
+    // The search refuses fewer characters, so nobody can list everyone.
+    if (inputValue.trim().length < MIN_SEARCH_LENGTH) {
       setSearchResults([]);
+      setIsSearching(false);
       return;
     }
 
@@ -234,30 +241,24 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
     <Dialog {...dialogProps}>
       <DialogContent {...contentProps}>
         <DialogHeader>
-          <DialogTitle>{t("user.inviteUser", "Invite Member")}</DialogTitle>
+          <DialogTitle>{t("user.inviteUser", "Add member")}</DialogTitle>
           <DialogDescription>
             {t(
               "user.inviteDescription",
-              "Search for someone and choose their access level."
+              "Find someone who has signed in to Ministry Mapper, then choose their access level."
             )}
           </DialogDescription>
         </DialogHeader>
-        <Separator />
         <form onSubmit={handleUserDetails} className="space-y-4">
           <div className="space-y-1.5">
             <Label>{t("user.user", "Member")}</Label>
             <Combobox
               filter={null}
               items={comboboxItems}
-              itemToStringLabel={(item: SelectProps) => item.label}
-              isItemEqualToValue={(a: SelectProps, b: SelectProps) =>
-                a.value === b.value
-              }
+              itemToStringLabel={(item: FoundUser) => item.name}
+              isItemEqualToValue={(a: FoundUser, b: FoundUser) => a.id === b.id}
               onInputValueChange={handleInputChange}
-              onValueChange={(item: SelectProps | null) => {
-                setSelectedUser(item);
-                setUserId(item?.value ?? "");
-              }}
+              onValueChange={(item: FoundUser | null) => setSelectedUser(item)}
               onOpenChangeComplete={(open: boolean) => {
                 if (!open && selectedUser) setSearchResults([selectedUser]);
               }}
@@ -280,15 +281,35 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
               </ComboboxInputGroup>
               <ComboboxContent>
                 <ComboboxStatus>
-                  {isSearching && t("common.searching", "Searching...")}
+                  {isSearching
+                    ? t("common.searching", "Searching...")
+                    : query.trim().length < MIN_SEARCH_LENGTH &&
+                      t("user.searchMinLength", "Type at least 3 characters.")}
                 </ComboboxStatus>
-                <ComboboxEmpty>
-                  {t("common.noResults", "No results found.")}
-                </ComboboxEmpty>
+                {query.trim().length >= MIN_SEARCH_LENGTH && !isSearching && (
+                  <ComboboxEmpty>
+                    {t("common.noResults", "No results found.")}
+                  </ComboboxEmpty>
+                )}
                 <ComboboxList>
-                  {(item: SelectProps) => (
-                    <ComboboxItem key={item.value} value={item}>
-                      {item.label}
+                  {(item: FoundUser) => (
+                    <ComboboxItem
+                      key={item.id}
+                      value={item}
+                      disabled={item.member}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.name}
+                        <span className="text-muted-foreground">
+                          {" · "}
+                          {item.email}
+                        </span>
+                      </span>
+                      {item.member && (
+                        <Badge variant="outline" className="shrink-0">
+                          {t("user.alreadyMember", "Already a member")}
+                        </Badge>
+                      )}
                     </ComboboxItem>
                   )}
                 </ComboboxList>
@@ -296,7 +317,7 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
             </Combobox>
           </div>
           <div className="space-y-1.5">
-            <Label>{t("user.accessLevel", "Access Level")}</Label>
+            <Label>{t("user.accessLevel", "Access level")}</Label>
             <UserRoleField
               role={userRole}
               handleRoleChange={(value) => setUserRole(value)}
@@ -309,13 +330,12 @@ const InviteUser = NiceModal.create(({ uid, congregation }: UserModalProps) => {
               onValueChange={setChosenGroups}
             />
           )}
-          <Separator />
           <DialogFooter className="grid grid-cols-2 sm:flex">
             <Button variant="outline" type="button" onClick={modal.hide}>
               {t("common.cancel", "Cancel")}
             </Button>
             <SubmitButton pending={isSaving}>
-              {t("user.invite", "Invite")}
+              {t("user.invite", "Add")}
             </SubmitButton>
           </DialogFooter>
         </form>

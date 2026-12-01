@@ -663,7 +663,7 @@ export function AppSidebar({
                                   }
                                 >
                                   <UserPlus className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {t("user.inviteUser", "Invite Member")}
+                                  {t("user.inviteUser", "Add member")}
                                 </SidebarMenuSubButton>
                               </SidebarMenuSubItem>
                             )}

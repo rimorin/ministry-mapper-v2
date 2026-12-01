@@ -45,6 +45,7 @@ import {
 } from "../../utils/pocketbase";
 import {
   byName,
+  sameName,
   type CongregationGroup,
   type CongregationMember
 } from "../../utils/helpers/getcongregationmembers";
@@ -79,6 +80,10 @@ const EditGroup = NiceModal.create(
       members.filter((member) => group.members.includes(member.id))
     );
     const [isSaving, setIsSaving] = useState(false);
+    // An email is shown only to tell two people of one name apart, so more of
+    // the group fits.
+    const isShared = (name: string) =>
+      members.filter((member) => sameName(member.name, name)).length > 1;
 
     const done = () => {
       modal.resolve(true);
@@ -148,7 +153,9 @@ const EditGroup = NiceModal.create(
         <DialogContent {...contentProps}>
           <DialogHeader>
             <DialogTitle>
-              {group.name || t("groups.new", "New group")}
+              {group.id
+                ? t("groups.edit", "Edit group")
+                : t("groups.new", "New group")}
             </DialogTitle>
           </DialogHeader>
           {/* min-w-0: a long email would otherwise widen the dialog's grid. */}
@@ -227,7 +234,7 @@ const EditGroup = NiceModal.create(
                                       {member.name}
                                     </span>
                                   </ItemTitle>
-                                  {member.email && (
+                                  {member.email && isShared(member.name) && (
                                     <ItemDescription className="truncate">
                                       {member.email}
                                     </ItemDescription>
