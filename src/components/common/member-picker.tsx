@@ -42,6 +42,7 @@ import { safeStorage } from "../../utils/safeStorage";
 import { resolveLocalized } from "../../utils/resolveLocalized";
 import {
   byName,
+  sharedNames,
   type CongregationMember
 } from "../../utils/helpers/getcongregationmembers";
 
@@ -256,9 +257,7 @@ const MemberList = ({
 }) => {
   const { t, i18n } = useTranslation();
   // An email is shown only to tell two people of one name apart.
-  const names = members.map((member) => member.name);
-  const isShared = (name: string) =>
-    names.indexOf(name) !== names.lastIndexOf(name);
+  const isShared = sharedNames(members);
 
   return (
     <ComboboxList className={className}>

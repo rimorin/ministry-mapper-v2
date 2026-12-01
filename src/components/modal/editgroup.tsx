@@ -45,7 +45,7 @@ import {
 } from "../../utils/pocketbase";
 import {
   byName,
-  sameName,
+  sharedNames,
   type CongregationGroup,
   type CongregationMember
 } from "../../utils/helpers/getcongregationmembers";
@@ -82,8 +82,7 @@ const EditGroup = NiceModal.create(
     const [isSaving, setIsSaving] = useState(false);
     // An email is shown only to tell two people of one name apart, so more of
     // the group fits.
-    const isShared = (name: string) =>
-      members.filter((member) => sameName(member.name, name)).length > 1;
+    const isShared = sharedNames(members);
 
     const done = () => {
       modal.resolve(true);

@@ -21,6 +21,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import { useModalManagement } from "../../hooks/useModalManagement";
+import type { userDetails } from "../../utils/interface";
 import getCongregationMembers, {
   getCongregationGroups,
   namesOf,
@@ -35,9 +36,13 @@ const NEW_GROUP: CongregationGroup = { id: "", name: "", members: [] };
 // The Groups tab of People: the congregation's groups, each opened to change.
 const GroupList = ({
   congregation,
+  listed,
   onShowUngrouped
 }: {
   congregation: string;
+  // The Members tab's people, so the count of those in no group matches what
+  // onShowUngrouped then shows there.
+  listed: userDetails[];
   // Shows the people in no group, on the Members tab.
   onShowUngrouped: () => void;
 }) => {
@@ -61,8 +66,11 @@ const GroupList = ({
   }, [congregation, version]);
 
   const roster = members ?? [];
-  const ungrouped = roster.filter(
-    (member) => !groups?.some((group) => group.members.includes(member.id))
+  // Only those a group can take, so adding them brings the count to zero.
+  const ungrouped = listed.filter(
+    (person) =>
+      roster.some((member) => member.id === person.userId) &&
+      !groups?.some((group) => group.members.includes(person.userId))
   );
 
   const edit = async (group: CongregationGroup) => {

@@ -246,7 +246,8 @@ describe("MemberPicker", () => {
     it("shows an email only for people who share a name", async () => {
       const panel = await openPanel([
         ...members,
-        member("m3", "Mei Ling Tan", "other@example.test")
+        // The same name however it was typed.
+        member("m3", "mei ling  tan", "other@example.test")
       ]);
 
       expect(
