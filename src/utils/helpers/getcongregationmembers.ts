@@ -75,7 +75,7 @@ export const newlyHeld = (
 export const namesOf = (members: Array<{ name: string }>) =>
   members.map((member) => member.name).join(", ");
 
-const sameName = (a: string, b: string) =>
+export const sameName = (a: string, b: string) =>
   a.trim().replace(/\s+/g, " ").toLowerCase() ===
   b.trim().replace(/\s+/g, " ").toLowerCase();
 

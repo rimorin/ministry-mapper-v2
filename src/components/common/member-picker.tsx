@@ -21,7 +21,12 @@ import {
 } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger
+} from "@/components/ui/drawer";
 import {
   Item,
   ItemActions,
@@ -424,16 +429,15 @@ const MemberSheet = (props: MemberPickerProps) => {
   const [open, setOpen] = useState(false);
   const shown = roster ? [] : value;
   const inputRef = useRef<HTMLInputElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const { combobox, groups } = useMemberCombobox(props);
   const label = t("slip.memberPlaceholder", "Search members");
 
   return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
+    <Drawer open={open} onOpenChange={setOpen}>
+      {/* Base UI's trigger, so the panel knows a tap opened it. */}
+      <DrawerTrigger
         aria-label={label}
-        onClick={() => setOpen(true)}
         className="flex min-h-11 w-full items-center gap-1 rounded-md border border-input bg-transparent py-1.5 pr-3 pl-2 text-left text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="flex min-w-0 flex-1 flex-wrap gap-1">
@@ -454,85 +458,103 @@ const MemberSheet = (props: MemberPickerProps) => {
           className="size-4 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
-      </button>
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerPrimitive.VirtualKeyboardProvider>
-          <DrawerContent initialFocus={inputRef} className="h-dvh">
-            {/* Bound to the panel's open state so the search resets on close. */}
-            {/* On a phone a highlighted first row reads as already chosen. */}
-            <Combobox {...combobox} autoHighlight={false} inline open={open}>
-              <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4">
-                <DrawerTitle className="text-lg font-semibold">
-                  {title ?? t("slip.memberLabel", "Send to their account")}
-                </DrawerTitle>
-                {/* Not "Done": the form it returns to still has to be sent. */}
-                <Button type="button" onClick={() => setOpen(false)}>
-                  {t("common.continue", "Continue")}
-                  {value.length > 0 && ` (${value.length})`}
-                </Button>
-              </div>
-              <div className="shrink-0 space-y-2 px-4 py-3">
-                <ComboboxInputGroup className="h-11">
-                  <Search
-                    className="ml-3 size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <ComboboxInput
-                    ref={inputRef}
-                    aria-label={label}
-                    placeholder={label}
-                    autoComplete="off"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    enterKeyHint="search"
-                    className="pr-3 pl-2 text-base"
-                  />
-                </ComboboxInputGroup>
-                {groups.chips.length > 0 && (
-                  <GroupChips groups={groups} className="-mx-4 px-4" />
-                )}
-                {/* Labelled, so it does not read as a second row of filters. */}
-                {shown.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                      {t("slip.chosen", "Chosen")}
+      </DrawerTrigger>
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        {/* Opened by a tap, the panel takes focus rather than the search:
+            most picks are a group chip and a few taps, and the keyboard
+            would cover half the list. A tap on the search brings it up. */}
+        <DrawerContent
+          ref={popupRef}
+          initialFocus={(openType) =>
+            openType === "touch" ? popupRef.current : inputRef.current
+          }
+          className="h-dvh"
+        >
+          {/* Bound to the panel's open state so the search resets on close. */}
+          {/* On a phone a highlighted first row reads as already chosen. */}
+          <Combobox {...combobox} autoHighlight={false} inline open={open}>
+            <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4">
+              <DrawerTitle className="text-lg font-semibold">
+                {title ?? t("slip.memberSheetTitle", "Choose members")}
+              </DrawerTitle>
+              {/* Not "Done": the form it returns to still has to be sent. */}
+              <Button type="button" onClick={() => setOpen(false)}>
+                {t("common.continue", "Continue")}
+                {value.length > 0 && ` (${value.length})`}
+              </Button>
+            </div>
+            <div className="shrink-0 space-y-2 px-4 py-3">
+              <ComboboxInputGroup className="h-11">
+                <Search
+                  className="ml-3 size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <ComboboxInput
+                  ref={inputRef}
+                  aria-label={label}
+                  placeholder={label}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                  className="pr-3 pl-2 text-base"
+                />
+              </ComboboxInputGroup>
+              {groups.chips.length > 0 && (
+                <GroupChips groups={groups} className="-mx-4 px-4" />
+              )}
+              {/* Labelled, so it does not read as a second row of filters,
+                    and there from the start, so the first pick does not push
+                    the list down under the next tap. */}
+              {!roster && (
+                <div className="flex min-h-8 items-center gap-2">
+                  {shown.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">
+                      {t("slip.noneChosen", "No one chosen yet")}
                     </span>
-                    <ComboboxChips className="min-w-0 flex-1 flex-nowrap overflow-x-auto p-0">
-                      {shown.map((member) => (
-                        <ComboboxChip
-                          key={member.id}
-                          aria-label={member.name}
-                          className="h-8 max-w-none shrink-0 rounded-md text-sm"
-                        >
-                          {member.name}
-                        </ComboboxChip>
-                      ))}
-                    </ComboboxChips>
-                  </div>
-                )}
-              </div>
-              <ComboboxEmpty className="py-10 text-center text-sm">
-                <NoMatch groups={groups} />
-              </ComboboxEmpty>
-              <MemberList
-                members={members}
-                onMap={onMap}
-                roster={roster}
-                roomy
-                className={cn(
-                  "min-h-0 flex-1 overflow-y-auto overscroll-contain border-t pb-4",
-                  // The list ends at the keyboard's top. Run on behind it, a
-                  // row picked there counts as in view, and iOS Safari pans
-                  // the whole page up to show it, taking the search with it.
-                  "mb-[var(--drawer-keyboard-inset,0px)]"
-                )}
-              />
-            </Combobox>
-          </DrawerContent>
-        </DrawerPrimitive.VirtualKeyboardProvider>
-      </Drawer>
-    </>
+                  ) : (
+                    <>
+                      <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                        {t("slip.chosen", "Chosen")} ({shown.length})
+                      </span>
+                      {/* The fade says the row runs on past the edge. */}
+                      <ComboboxChips className="min-w-0 flex-1 flex-nowrap overflow-x-auto p-0 pr-6 mask-r-from-[calc(100%-1.5rem)]">
+                        {shown.map((member) => (
+                          <ComboboxChip
+                            key={member.id}
+                            aria-label={member.name}
+                            className="h-8 max-w-none shrink-0 rounded-md text-sm"
+                          >
+                            {member.name}
+                          </ComboboxChip>
+                        ))}
+                      </ComboboxChips>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+            <ComboboxEmpty className="py-10 text-center text-sm">
+              <NoMatch groups={groups} />
+            </ComboboxEmpty>
+            <MemberList
+              members={members}
+              onMap={onMap}
+              roster={roster}
+              roomy
+              className={cn(
+                "min-h-0 flex-1 overflow-y-auto overscroll-contain border-t pb-4",
+                // The list ends at the keyboard's top. Run on behind it, a
+                // row picked there counts as in view, and iOS Safari pans
+                // the whole page up to show it, taking the search with it.
+                "mb-[var(--drawer-keyboard-inset,0px)]"
+              )}
+            />
+          </Combobox>
+        </DrawerContent>
+      </DrawerPrimitive.VirtualKeyboardProvider>
+    </Drawer>
   );
 };
 
