@@ -315,7 +315,8 @@
     "alreadyMember": "すでにメンバー",
     "noAccountFound": "見つかりませんでした。綴りを確認するか、メールアドレス全体を入力してください。Ministry Mapperに一度サインインしている必要があります。",
     "added": "{{name}}さんを{{role}}として追加しました。メールが届きます。",
-    "person": "対象者"
+    "person": "対象者",
+    "searchFailed": "検索できませんでした。しばらくしてからもう一度お試しください。"
   },
   "groups": {
     "title": "グループ",

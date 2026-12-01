@@ -315,7 +315,8 @@
     "alreadyMember": "已是成员",
     "noAccountFound": "未找到任何人。请检查拼写或输入完整的电子邮件地址。对方需要至少登录过一次 Ministry Mapper。",
     "added": "已将 {{name}} 添加为{{role}}。对方会收到一封电子邮件。",
-    "person": "人员"
+    "person": "人员",
+    "searchFailed": "搜索未成功。请稍后再试。"
   },
   "groups": {
     "title": "小组",

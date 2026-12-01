@@ -315,7 +315,8 @@
     "alreadyMember": "Sudah menjadi ahli",
     "noAccountFound": "Tiada sesiapa ditemui. Semak ejaan atau taip e-mel penuh mereka. Mereka perlu pernah log masuk ke Ministry Mapper.",
     "added": "{{name}} ditambah sebagai {{role}}. Mereka akan menerima e-mel.",
-    "person": "Orang"
+    "person": "Orang",
+    "searchFailed": "Carian tidak berjaya. Cuba lagi sebentar lagi."
   },
   "groups": {
     "title": "Kumpulan",

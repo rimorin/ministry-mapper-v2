@@ -19,7 +19,13 @@ const pb = vi.hoisted(() => ({
   notifySuccess: vi.fn(),
   notifyWarning: vi.fn(),
   notifyError: vi.fn(),
+  captureException: vi.fn(),
   publisherRole: { on: true }
+}));
+
+vi.mock("@sentry/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@sentry/react")>()),
+  captureException: pb.captureException
 }));
 
 vi.mock("../../hooks/useNotification", async (importOriginal) => {
@@ -174,17 +180,42 @@ describe("InviteUser", () => {
   });
 
   it("says so when the search fails, rather than that nobody matched", async () => {
-    const failure = new Error("offline");
-    pb.callFunction.mockRejectedValue(failure);
     const user = userEvent.setup();
     void open();
+    const box = await screen.findByPlaceholderText("Name, or their full email");
+    await user.type(box, "mei");
+    expect(
+      await screen.findByRole("option", { name: /Mei Ling/ })
+    ).toBeInTheDocument();
 
-    await user.type(
-      await screen.findByPlaceholderText("Name, or their full email"),
-      "mei"
-    );
+    const failure = new Error("offline");
+    pb.callFunction.mockRejectedValue(failure);
+    await user.type(box, "l");
 
-    await waitFor(() => expect(pb.notifyError).toHaveBeenCalledWith(failure));
+    expect(
+      await screen.findByText("The search did not work. Try again in a moment.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/No one found/)).toBeNull();
+    // Nothing from the earlier search is left to pick as if it matched.
+    expect(screen.queryByRole("option", { name: /Mei Ling/ })).toBeNull();
+    expect(pb.captureException).toHaveBeenCalledWith(failure);
+  });
+
+  // A list that shrank to "Searching..." and grew back flashed on every letter.
+  it("keeps the last answer on screen while the next search runs", async () => {
+    pb.callFunction.mockResolvedValue({ users: [] });
+    const user = userEvent.setup();
+    void open();
+    const box = await screen.findByPlaceholderText("Name, or their full email");
+    await user.type(box, "zzz");
+    expect(await screen.findByText(/No one found/)).toBeInTheDocument();
+
+    pb.callFunction.mockReturnValue(new Promise(() => {}));
+    await user.type(box, "z");
+    await waitFor(() => expect(pb.callFunction).toHaveBeenCalledTimes(2));
+
+    expect(screen.getByText(/No one found/)).toBeInTheDocument();
+    expect(screen.queryByText("Searching...")).toBeNull();
   });
 
   it("marks a member already here, and does not offer them", async () => {

@@ -15,6 +15,7 @@ import {
   ComboboxTrigger
 } from "@/components/ui/combobox";
 import { useTranslation } from "react-i18next";
+import * as Sentry from "@sentry/react";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,6 +74,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const [chosenGroups, setChosenGroups] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [query, setQuery] = useState("");
+  // A search has answered since the box reached the minimum. Until then
+  // there is no result to keep on screen while the next one runs.
+  const [searched, setSearched] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [searchResults, setSearchResults] = React.useState<FoundUser[]>([]);
   const [selectedUser, setSelectedUser] = React.useState<FoundUser | null>(
     null
@@ -194,6 +199,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     const controller = new AbortController();
     abortControllerRef.current = controller;
     setIsSearching(true);
+    setSearchFailed(false);
 
     try {
       const { users } = await callFunction("/user/search", {
@@ -205,10 +211,15 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
       });
       if (controller.signal.aborted) return;
       setSearchResults(users as FoundUser[]);
+      setSearched(true);
+      setSearchFailed(false);
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error)) return;
-      // Not "No results found": the search failed, which is not the same.
-      notifyError(error);
+      // Said in the list, beside the search, and still reported. Not "No one
+      // found", and no earlier results left to pick as if they matched.
+      setSearchFailed(true);
+      setSearchResults([]);
+      Sentry.captureException(error);
     } finally {
       if (!controller.signal.aborted) setIsSearching(false);
     }
@@ -232,6 +243,8 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     // The search refuses fewer characters, so nobody can list everyone.
     if (inputValue.trim().length < MIN_SEARCH_LENGTH) {
       setSearchResults([]);
+      setSearched(false);
+      setSearchFailed(false);
       setIsSearching(false);
       return;
     }
@@ -290,20 +303,30 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 </ComboboxActions>
               </ComboboxInputGroup>
               <ComboboxContent>
+                {/* The last answer stays while the next search runs (the
+                    spinner in the box shows it), so the list does not
+                    shrink and grow with every letter. */}
                 <ComboboxStatus>
-                  {isSearching
-                    ? t("common.searching", "Searching...")
-                    : query.trim().length < MIN_SEARCH_LENGTH &&
-                      t("user.searchMinLength", "Type at least 3 characters.")}
+                  {query.trim().length < MIN_SEARCH_LENGTH
+                    ? t("user.searchMinLength", "Type at least 3 characters.")
+                    : searchFailed
+                      ? t(
+                          "user.searchFailed",
+                          "The search did not work. Try again in a moment."
+                        )
+                      : !searched && t("common.searching", "Searching...")}
                 </ComboboxStatus>
-                {query.trim().length >= MIN_SEARCH_LENGTH && !isSearching && (
-                  <ComboboxEmpty>
-                    {t(
+                {/* Always mounted, as Base UI needs for its announcement;
+                    empty:hidden drops the padding while it has nothing to say. */}
+                <ComboboxEmpty className="empty:hidden">
+                  {query.trim().length >= MIN_SEARCH_LENGTH &&
+                    searched &&
+                    !searchFailed &&
+                    t(
                       "user.noAccountFound",
                       "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
                     )}
-                  </ComboboxEmpty>
-                )}
+                </ComboboxEmpty>
                 <ComboboxList>
                   {(item: FoundUser) => (
                     <ComboboxItem
