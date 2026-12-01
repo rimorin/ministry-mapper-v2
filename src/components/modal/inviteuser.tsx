@@ -61,8 +61,7 @@ const MIN_SEARCH_LENGTH = 3;
 
 const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const { t } = useTranslation();
-  const { notifyError, notifySuccess, notifyWarning, runAction } =
-    useNotification();
+  const { notifyError, notifySuccess, runAction } = useNotification();
   // Most invites are publishers where the role is on, and it gives the least.
   const isPublisherRoleEnabled = usePublisherRoleEnabled();
   const [userRole, setUserRole] = useState(
@@ -79,6 +78,8 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     null
   );
   const userId = selectedUser?.id ?? "";
+  // Said under the search, beside what it is about.
+  const [personError, setPersonError] = useState("");
   const [isSearching, setIsSearching] = React.useState(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const searchDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -125,8 +126,8 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     event.preventDefault();
     await runAction(
       async () => {
-        if (!userId) {
-          notifyWarning(
+        if (!selectedUser) {
+          setPersonError(
             t("user.selectUserRequired", "Choose someone from the results.")
           );
           return;
@@ -141,7 +142,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
             }
           )
         ) {
-          notifyWarning(
+          setPersonError(
             t(
               "user.alreadyInCongregation",
               "They're already a member of this congregation."
@@ -174,10 +175,12 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
           )
         ).catch(notifyError);
 
-        const roleName = getRoleDisplayName(userRole);
+        // The backend emails them: nothing else tells them to sign in.
         notifySuccess(
-          t("user.accessGranted", "Granted {{role}} access.", {
-            role: roleName
+          t("user.added", "{{name}} added as {{role}}. They'll get an email.", {
+            // An account may have no name; its email then stands in.
+            name: selectedUser.name || selectedUser.email,
+            role: getRoleDisplayName(userRole)
           })
         );
         modal.resolve(true);
@@ -216,6 +219,8 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     { reason }: { reason: string }
   ) => {
     if (reason === "item-press") return;
+    // Typed over, the box no longer names who was picked, so nobody is.
+    if (selectedUser && inputValue !== selectedUser.name) setSelectedUser(null);
 
     abortControllerRef.current?.abort();
     if (searchDebounceRef.current !== null) {
@@ -223,6 +228,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     }
 
     setQuery(inputValue);
+    setPersonError("");
     // The search refuses fewer characters, so nobody can list everyone.
     if (inputValue.trim().length < MIN_SEARCH_LENGTH) {
       setSearchResults([]);
@@ -251,25 +257,29 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
         </DialogHeader>
         <form onSubmit={handleUserDetails} className="space-y-4">
           <div className="space-y-1.5">
-            <Label>{t("user.user", "Member")}</Label>
+            <Label>{t("user.person", "Person")}</Label>
             <Combobox
               filter={null}
               items={comboboxItems}
               itemToStringLabel={(item: FoundUser) => item.name}
               isItemEqualToValue={(a: FoundUser, b: FoundUser) => a.id === b.id}
               onInputValueChange={handleInputChange}
-              onValueChange={(item: FoundUser | null) => setSelectedUser(item)}
+              value={selectedUser}
+              onValueChange={(item: FoundUser | null) => {
+                setSelectedUser(item);
+                setPersonError("");
+              }}
               onOpenChangeComplete={(open: boolean) => {
                 if (!open && selectedUser) setSearchResults([selectedUser]);
               }}
             >
               <ComboboxInputGroup>
+                {/* Not required: Add says what is missing, under the box. */}
                 <ComboboxInput
                   placeholder={t(
                     "user.searchByNameOrEmail",
-                    "Search by name or email"
+                    "Name, or their full email"
                   )}
-                  required
                 />
                 <ComboboxActions>
                   {isSearching && (
@@ -288,7 +298,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 </ComboboxStatus>
                 {query.trim().length >= MIN_SEARCH_LENGTH && !isSearching && (
                   <ComboboxEmpty>
-                    {t("common.noResults", "No results found.")}
+                    {t(
+                      "user.noAccountFound",
+                      "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
+                    )}
                   </ComboboxEmpty>
                 )}
                 <ComboboxList>
@@ -315,6 +328,18 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 </ComboboxList>
               </ComboboxContent>
             </Combobox>
+            {/* The box keeps only the name; the email tells apart two people
+                who share it. */}
+            {selectedUser && (
+              <p className="text-xs text-muted-foreground">
+                {selectedUser.email}
+              </p>
+            )}
+            {personError && (
+              <p role="alert" className="text-xs text-destructive">
+                {personError}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label>{t("user.accessLevel", "Access level")}</Label>

@@ -298,14 +298,12 @@
     },
     "invite": "添加",
     "selectUserRequired": "请从搜索结果中选择一人。",
-    "accessGranted": "已授予 {{role}} 权限。",
     "removeFromCongregation": "移出会众",
     "removeTitle": "移出{{name}}？",
     "removeMessage": "此人将失去对该会众的访问权限，并从其地图和小组中移除。",
-    "user": "成员",
     "accessLevel": "访问级别",
     "inviteDescription": "搜索已登录过 Ministry Mapper 的人，然后选择其访问级别。",
-    "searchByNameOrEmail": "按姓名或电子邮箱搜索",
+    "searchByNameOrEmail": "姓名，或完整的电子邮件地址",
     "allRoles": "全部",
     "filterByRole": "按角色筛选",
     "searchNameOrEmail": "搜索姓名或邮箱",
@@ -314,7 +312,10 @@
     "alreadyInCongregation": "此人已是该会众的成员。",
     "profileAndNotifications": "个人资料与通知",
     "searchMinLength": "请至少输入 3 个字符。",
-    "alreadyMember": "已是成员"
+    "alreadyMember": "已是成员",
+    "noAccountFound": "未找到任何人。请检查拼写或输入完整的电子邮件地址。对方需要至少登录过一次 Ministry Mapper。",
+    "added": "已将 {{name}} 添加为{{role}}。对方会收到一封电子邮件。",
+    "person": "人员"
   },
   "groups": {
     "title": "小组",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "仅显示待设置位置的地图",
       "useAllFound": "全部使用找到的 {{count}} 个",
       "creatingMaps": "已创建 {{count}} 张地图中的 {{made}} 张…",
-      "warnFileRows": "文件中有 {{rows}} 行包含数字，但只根据它准备了 {{count}} 张地图。请检查是否有遗漏。"
+      "warnFileRows": "文件中有 {{rows}} 行包含数字，但只根据它准备了 {{count}} 张地图。请检查是否有遗漏。",
+      "roleEmailHint": "获得角色的人会收到电子邮件。撤销会收回角色，但不会撤回邮件。"
     },
     "suggestedQuestions": "建议的问题",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "这是您本人，因此没有变化。",
       "sameAccount": "与上面某个名字是同一账户。",
       "disabled": "其账户已停用，无法登录，因此不会有任何变化。",
-      "more": "还有更多账户匹配。请写出更完整的名字或电子邮件。"
+      "more": "还有更多账户匹配。请多写一些姓名，或输入完整的电子邮件地址。"
     },
     "attach": "附加照片或文件",
     "file": {

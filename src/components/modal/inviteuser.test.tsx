@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import NiceModal from "@ebay/nice-modal-react";
-import { render, screen, userEvent, waitFor } from "../../utils/test";
+import {
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+  waitFor
+} from "../../utils/test";
 import InviteUser from "./inviteuser";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 
@@ -59,7 +65,7 @@ const open = () => {
 
 const pickMei = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.type(
-    await screen.findByPlaceholderText("Search by name or email"),
+    await screen.findByPlaceholderText("Name, or their full email"),
     "mei"
   );
   const mei = await screen.findByRole("option", { name: /Mei Ling/ });
@@ -157,7 +163,7 @@ describe("InviteUser", () => {
     void open();
 
     await user.type(
-      await screen.findByPlaceholderText("Search by name or email"),
+      await screen.findByPlaceholderText("Name, or their full email"),
       "me"
     );
 
@@ -174,7 +180,7 @@ describe("InviteUser", () => {
     void open();
 
     await user.type(
-      await screen.findByPlaceholderText("Search by name or email"),
+      await screen.findByPlaceholderText("Name, or their full email"),
       "mei"
     );
 
@@ -186,7 +192,7 @@ describe("InviteUser", () => {
     void open();
 
     await user.type(
-      await screen.findByPlaceholderText("Search by name or email"),
+      await screen.findByPlaceholderText("Name, or their full email"),
       "mei"
     );
     const member = await screen.findByRole("option", { name: /Mei Tan/ });
@@ -203,8 +209,103 @@ describe("InviteUser", () => {
     await user.click(screen.getByRole("button", { name: "Add" }));
 
     await expect(done).resolves.toBe(true);
-    expect(pb.notifySuccess).toHaveBeenCalledWith("Granted Publisher access.");
+    expect(pb.notifySuccess).toHaveBeenCalledWith(
+      "Mei Ling added as Publisher. They'll get an email."
+    );
     expect(pb.notifyWarning).not.toHaveBeenCalled();
+  });
+
+  it("shows the email of the person picked, to tell apart two of one name", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await pickMei(user);
+
+    expect(screen.getByText("me•••@example.com")).toBeInTheDocument();
+  });
+
+  it("forgets the pick once the box is typed over", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await pickMei(user);
+    // Edited, never emptied: emptying the box clears the pick by itself.
+    await user.type(
+      screen.getByPlaceholderText("Name, or their full email"),
+      "{Backspace}{Backspace}{Backspace}{Backspace}Tan"
+    );
+    expect(screen.queryByText("me•••@example.com")).toBeNull();
+    // fireEvent and hidden: the search's list may be open over the dialog,
+    // hiding its buttons, and waiting on it would race the debounce.
+    fireEvent.click(screen.getByRole("button", { name: "Add", hidden: true }));
+
+    expect(
+      await screen.findByRole("alert", { hidden: true })
+    ).toHaveTextContent("Choose someone from the results.");
+    expect(pb.createData).not.toHaveBeenCalled();
+  });
+
+  it("names someone without a name by their email", async () => {
+    pb.callFunction.mockResolvedValue({
+      users: [{ id: "u7", name: "", email: "nina@example.com", member: false }]
+    });
+    const user = userEvent.setup();
+    const done = open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Name, or their full email"),
+      "nina@example.com"
+    );
+    await user.click(
+      await screen.findByRole("option", { name: /nina@example\.com/ })
+    );
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    await expect(done).resolves.toBe(true);
+    expect(pb.notifySuccess).toHaveBeenCalledWith(
+      "nina@example.com added as Publisher. They'll get an email."
+    );
+  });
+
+  it("asks for someone under the box when nobody was picked", async () => {
+    const user = userEvent.setup();
+    void open();
+
+    await user.click(await screen.findByRole("button", { name: "Add" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Choose someone from the results."
+    );
+    expect(pb.createData).not.toHaveBeenCalled();
+  });
+
+  it("says under the box when they joined since the search", async () => {
+    pb.getFirstItemOfList.mockResolvedValue({ id: "r1" });
+    const user = userEvent.setup();
+    void open();
+
+    await pickMei(user);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "They're already a member of this congregation."
+    );
+    expect(pb.createData).not.toHaveBeenCalled();
+  });
+
+  it("says why nobody may be found", async () => {
+    pb.callFunction.mockResolvedValue({ users: [] });
+    const user = userEvent.setup();
+    void open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Name, or their full email"),
+      "zzz"
+    );
+
+    expect(
+      await screen.findByText(/type their full email/)
+    ).toBeInTheDocument();
   });
 
   it("offers no groups when the congregation has none", async () => {

@@ -280,7 +280,6 @@
   },
   "user": {
     "selectUser": "Pilih Ahli",
-    "user": "Ahli",
     "manageUsers": "Urus Ahli",
     "people": "Orang",
     "members": "Ahli",
@@ -300,12 +299,11 @@
     },
     "invite": "Tambah",
     "selectUserRequired": "Pilih seseorang daripada hasil carian.",
-    "accessGranted": "Akses {{role}} diberi.",
     "removeFromCongregation": "Keluarkan dari sidang",
     "removeTitle": "Keluarkan {{name}}?",
     "removeMessage": "Mereka hilang akses kepada sidang ini dan dikeluarkan daripada peta serta kumpulannya.",
     "inviteDescription": "Cari seseorang yang pernah log masuk ke Ministry Mapper, kemudian pilih tahap akses mereka.",
-    "searchByNameOrEmail": "Cari mengikut nama atau e-mel",
+    "searchByNameOrEmail": "Nama, atau e-mel penuh mereka",
     "allRoles": "Semua",
     "filterByRole": "Tapis mengikut peranan",
     "searchNameOrEmail": "Cari nama atau e-mel",
@@ -314,7 +312,10 @@
     "alreadyInCongregation": "Orang ini sudah menjadi ahli sidang ini.",
     "profileAndNotifications": "Profil & pemberitahuan",
     "searchMinLength": "Taip sekurang-kurangnya 3 aksara.",
-    "alreadyMember": "Sudah menjadi ahli"
+    "alreadyMember": "Sudah menjadi ahli",
+    "noAccountFound": "Tiada sesiapa ditemui. Semak ejaan atau taip e-mel penuh mereka. Mereka perlu pernah log masuk ke Ministry Mapper.",
+    "added": "{{name}} ditambah sebagai {{role}}. Mereka akan menerima e-mel.",
+    "person": "Orang"
   },
   "groups": {
     "title": "Kumpulan",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "Hanya peta belum diletakkan",
       "useAllFound": "Gunakan semua {{count}} yang ditemui",
       "creatingMaps": "{{made}} daripada {{count}} peta dibuat…",
-      "warnFileRows": "Fail mempunyai {{rows}} baris bernombor, tetapi hanya {{count}} peta disediakan daripadanya. Semak supaya tiada yang tertinggal."
+      "warnFileRows": "Fail mempunyai {{rows}} baris bernombor, tetapi hanya {{count}} peta disediakan daripadanya. Semak supaya tiada yang tertinggal.",
+      "roleEmailHint": "Mereka yang diberi peranan akan menerima e-mel. Buat asal menarik balik peranan, bukan e-mel."
     },
     "suggestedQuestions": "Soalan dicadangkan",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "Itu anda, jadi tiada perubahan.",
       "sameAccount": "Akaun yang sama dengan nama di atas.",
       "disabled": "Akaunnya dinyahdayakan, jadi tidak boleh log masuk dan tiada perubahan untuknya.",
-      "more": "Lebih banyak akaun sepadan. Tulis nama dengan lebih lengkap, atau e-melnya."
+      "more": "Lebih banyak akaun sepadan. Tulis lebih banyak nama, atau e-mel penuh mereka."
     },
     "attach": "Lampirkan foto atau fail",
     "file": {

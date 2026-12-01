@@ -1021,6 +1021,14 @@ const AssistantProposalCard = ({
               proposal.kind === "role_grant" ? "" : roleLabel(role.from),
               roleLabel(proposal.to)
             )}
+            {proposal.kind === "role_grant" && status === "idle" && (
+              <p className="text-muted-foreground">
+                {t(
+                  "assistant.action.roleEmailHint",
+                  "Those given a role are emailed. Undo takes the role back, not the email."
+                )}
+              </p>
+            )}
           </>
         );
     }

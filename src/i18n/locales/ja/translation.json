@@ -298,14 +298,12 @@
     },
     "invite": "追加",
     "selectUserRequired": "検索結果から選択してください。",
-    "accessGranted": "{{role}}アクセスを付与しました。",
     "removeFromCongregation": "会衆から外す",
     "removeTitle": "{{name}}を外しますか？",
     "removeMessage": "この会衆へのアクセスがなくなり、地図とグループからも外れます。",
-    "user": "メンバー",
     "accessLevel": "アクセスレベル",
     "inviteDescription": "Ministry Mapperにサインインしたことのある人を検索して、アクセスレベルを選択します。",
-    "searchByNameOrEmail": "名前またはメールアドレスで検索",
+    "searchByNameOrEmail": "名前、またはメールアドレス全体",
     "allRoles": "すべて",
     "filterByRole": "役割で絞り込む",
     "searchNameOrEmail": "名前またはメールで検索",
@@ -314,7 +312,10 @@
     "alreadyInCongregation": "この人はすでにこの会衆のメンバーです。",
     "profileAndNotifications": "プロフィールと通知",
     "searchMinLength": "3文字以上入力してください。",
-    "alreadyMember": "すでにメンバー"
+    "alreadyMember": "すでにメンバー",
+    "noAccountFound": "見つかりませんでした。綴りを確認するか、メールアドレス全体を入力してください。Ministry Mapperに一度サインインしている必要があります。",
+    "added": "{{name}}さんを{{role}}として追加しました。メールが届きます。",
+    "person": "対象者"
   },
   "groups": {
     "title": "グループ",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "場所未設定の地図のみ",
       "useAllFound": "見つかった {{count}} 件をすべて使用",
       "creatingMaps": "{{count}} 件中 {{made}} 件の地図を作成…",
-      "warnFileRows": "ファイルには数字を含む行が {{rows}} 行ありますが、作成準備された地図は {{count}} 件です。漏れがないか確認してください。"
+      "warnFileRows": "ファイルには数字を含む行が {{rows}} 行ありますが、作成準備された地図は {{count}} 件です。漏れがないか確認してください。",
+      "roleEmailHint": "役割を付与された人にはメールが届きます。元に戻すと役割は取り消されますが、メールは取り消されません。"
     },
     "suggestedQuestions": "質問の例",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "ご自身なので、変更はありません。",
       "sameAccount": "上の名前と同じアカウントです。",
       "disabled": "アカウントが無効になっているためサインインできず、変更はありません。",
-      "more": "ほかにも一致するアカウントがあります。名前をもっと詳しく、またはメールアドレスを入力してください。"
+      "more": "他にも一致するアカウントがあります。名前をもっと入力するか、メールアドレス全体を入力してください。"
     },
     "attach": "写真またはファイルを添付",
     "file": {

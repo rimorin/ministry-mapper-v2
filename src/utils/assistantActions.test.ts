@@ -878,6 +878,31 @@ describe("assistant onboarding", () => {
     expect(undone.status).not.toBe("undone");
   });
 
+  it("puts a removed role back as a restore, so no welcome email goes out", async () => {
+    pb.getFirstItemOfList.mockResolvedValue(null);
+    pb.createData.mockResolvedValue({ id: "r9" });
+    const lee = { userId: "u1", roleId: "r1", name: "Bro Lee", email: "" };
+    const undone = await undoProposal(
+      {
+        ...base,
+        id: "p9",
+        kind: "role_revoke",
+        candidates: [lee],
+        from: "conductor"
+      },
+      { status: "done", candidate: lee, roleId: "r1" },
+      "c1",
+      "changed"
+    );
+
+    expect(undone.status).toBe("undone");
+    expect(pb.createData).toHaveBeenCalledWith(
+      "roles",
+      { user: "u1", congregation: "c1", role: "conductor" },
+      expect.objectContaining({ query: { restore: "true" } })
+    );
+  });
+
   it("leaves a role changed since by another admin", async () => {
     pb.getFirstItemOfList.mockResolvedValue({ id: "r1", role: "conductor" });
     const undone = await undoProposal(

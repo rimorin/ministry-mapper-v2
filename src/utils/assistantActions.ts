@@ -1880,10 +1880,12 @@ const undoRole: Undo = async (ctx, state, left) => {
     if (await roleNow(ctx, `user="${candidate.userId}"`, "role-check")) {
       return left;
     }
+    // restore: the person never left, so the backend sends no "you were
+    // added" email.
     const restored = await createData(
       "roles",
       { user: candidate.userId, congregation, role: from },
-      { requestKey: ctx.key("role") }
+      { requestKey: ctx.key("role"), query: { restore: "true" } }
     );
     return { status: "undone", roleId: restored.id };
   }

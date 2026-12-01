@@ -272,14 +272,12 @@
     "account": "Akun",
     "invite": "Tambah",
     "selectUserRequired": "Pilih seseorang dari hasil pencarian.",
-    "accessGranted": "Akses {{role}} diberikan.",
     "removeFromCongregation": "Keluarkan dari sidang",
     "removeTitle": "Keluarkan {{name}}?",
     "removeMessage": "Mereka kehilangan akses ke sidang ini dan dikeluarkan dari peta serta kelompoknya.",
-    "user": "Anggota",
     "accessLevel": "Tingkat akses",
     "inviteDescription": "Cari seseorang yang sudah pernah masuk ke Ministry Mapper, lalu pilih tingkat aksesnya.",
-    "searchByNameOrEmail": "Cari berdasarkan nama atau email",
+    "searchByNameOrEmail": "Nama, atau email lengkapnya",
     "allRoles": "Semua",
     "filterByRole": "Filter berdasarkan peran",
     "searchNameOrEmail": "Cari nama atau email",
@@ -288,7 +286,10 @@
     "alreadyInCongregation": "Orang ini sudah menjadi anggota sidang ini.",
     "profileAndNotifications": "Profil & notifikasi",
     "searchMinLength": "Ketik minimal 3 karakter.",
-    "alreadyMember": "Sudah menjadi anggota"
+    "alreadyMember": "Sudah menjadi anggota",
+    "noAccountFound": "Tidak ada yang ditemukan. Periksa ejaannya atau ketik email lengkapnya. Mereka harus sudah pernah masuk ke Ministry Mapper.",
+    "added": "{{name}} ditambahkan sebagai {{role}}. Mereka akan menerima email.",
+    "person": "Orang"
   },
   "groups": {
     "title": "Kelompok",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "Hanya peta yang belum ditempatkan",
       "useAllFound": "Gunakan semua {{count}} yang ditemukan",
       "creatingMaps": "{{made}} dari {{count}} peta dibuat…",
-      "warnFileRows": "File memiliki {{rows}} baris berisi angka, tetapi hanya {{count}} peta yang disiapkan darinya. Periksa agar tidak ada yang terlewat."
+      "warnFileRows": "File memiliki {{rows}} baris berisi angka, tetapi hanya {{count}} peta yang disiapkan darinya. Periksa agar tidak ada yang terlewat.",
+      "roleEmailHint": "Mereka yang diberi peran akan menerima email. Urungkan mengambil kembali perannya, bukan emailnya."
     },
     "suggestedQuestions": "Pertanyaan yang disarankan",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "Itu Anda, jadi tidak ada yang berubah.",
       "sameAccount": "Akun yang sama dengan nama di atas.",
       "disabled": "Akunnya dinonaktifkan, jadi tidak bisa masuk dan tidak ada yang berubah untuknya.",
-      "more": "Ada lebih banyak akun yang cocok. Tulis nama lebih lengkap, atau emailnya."
+      "more": "Lebih banyak akun yang cocok. Tulis lebih banyak namanya, atau email lengkapnya."
     },
     "attach": "Lampirkan foto atau file",
     "file": {

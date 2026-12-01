@@ -280,7 +280,6 @@
   },
   "user": {
     "selectUser": "Seleccionar miembro",
-    "user": "Miembro",
     "manageUsers": "Gestionar miembros",
     "people": "Personas",
     "members": "Miembros",
@@ -300,12 +299,11 @@
     },
     "invite": "Añadir",
     "selectUserRequired": "Elige a alguien de los resultados.",
-    "accessGranted": "Se concedió acceso de {{role}}.",
     "removeFromCongregation": "Quitar de la congregación",
     "removeTitle": "¿Quitar a {{name}}?",
     "removeMessage": "Pierde el acceso a esta congregación y deja sus mapas y grupos.",
     "inviteDescription": "Busca a alguien que ya haya iniciado sesión en Ministry Mapper y elige su nivel de acceso.",
-    "searchByNameOrEmail": "Buscar por nombre o correo electrónico",
+    "searchByNameOrEmail": "Nombre o su correo completo",
     "allRoles": "Todos",
     "filterByRole": "Filtrar por rol",
     "searchNameOrEmail": "Buscar nombre o correo",
@@ -314,7 +312,10 @@
     "alreadyInCongregation": "Ya es miembro de esta congregación.",
     "profileAndNotifications": "Perfil y notificaciones",
     "searchMinLength": "Escribe al menos 3 caracteres.",
-    "alreadyMember": "Ya es miembro"
+    "alreadyMember": "Ya es miembro",
+    "noAccountFound": "No se encontró a nadie. Revisa la ortografía o escribe su correo completo. Debe haber iniciado sesión en Ministry Mapper al menos una vez.",
+    "added": "{{name}} se añadió como {{role}}. Recibirá un correo.",
+    "person": "Persona"
   },
   "groups": {
     "title": "Grupos",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "Solo mapas sin ubicar",
       "useAllFound": "Usar los {{count}} encontrados",
       "creatingMaps": "Creados {{made}} de {{count}} mapas…",
-      "warnFileRows": "El archivo tiene {{rows}} filas con números, pero se prepararon {{count}} mapas a partir de él. Comprueba que no falte ninguno."
+      "warnFileRows": "El archivo tiene {{rows}} filas con números, pero se prepararon {{count}} mapas a partir de él. Comprueba que no falte ninguno.",
+      "roleEmailHint": "Quienes reciben un rol reciben un correo. Deshacer quita el rol, no el correo."
     },
     "suggestedQuestions": "Preguntas sugeridas",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "Eres tú, así que no cambia nada.",
       "sameAccount": "La misma cuenta que un nombre de arriba.",
       "disabled": "Su cuenta está desactivada, así que no puede iniciar sesión y no cambia nada para esta persona.",
-      "more": "Coinciden más cuentas. Escribe más del nombre o el correo."
+      "more": "Coinciden más cuentas. Escribe más del nombre o su correo completo."
     },
     "attach": "Adjuntar una foto o un archivo",
     "file": {
