@@ -289,7 +289,8 @@
     "alreadyMember": "Sudah menjadi anggota",
     "noAccountFound": "Tidak ada yang ditemukan. Periksa ejaannya atau ketik email lengkapnya. Mereka harus sudah pernah masuk ke Ministry Mapper.",
     "added": "{{name}} ditambahkan sebagai {{role}}. Mereka akan menerima email.",
-    "person": "Orang"
+    "person": "Orang",
+    "searchFailed": "Pencarian tidak berhasil. Coba lagi sebentar lagi."
   },
   "groups": {
     "title": "Kelompok",

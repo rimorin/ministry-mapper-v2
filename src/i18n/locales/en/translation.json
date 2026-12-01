@@ -315,7 +315,8 @@
     "alreadyMember": "Already a member",
     "noAccountFound": "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once.",
     "added": "{{name}} added as {{role}}. They'll get an email.",
-    "person": "Person"
+    "person": "Person",
+    "searchFailed": "The search did not work. Try again in a moment."
   },
   "groups": {
     "title": "Groups",

@@ -315,7 +315,8 @@
     "alreadyMember": "Ya es miembro",
     "noAccountFound": "No se encontró a nadie. Revisa la ortografía o escribe su correo completo. Debe haber iniciado sesión en Ministry Mapper al menos una vez.",
     "added": "{{name}} se añadió como {{role}}. Recibirá un correo.",
-    "person": "Persona"
+    "person": "Persona",
+    "searchFailed": "La búsqueda no funcionó. Inténtalo de nuevo en un momento."
   },
   "groups": {
     "title": "Grupos",
