@@ -85,7 +85,9 @@ const show = (overrides: Record<string, unknown> = {}) =>
     ...overrides
   });
 
+// The plain flow, with no accounts to give the map to.
 const openAndCreateLink = async (overrides: Record<string, unknown> = {}) => {
+  flag.publisherRole = false;
   const view = render(<></>);
   show(overrides);
   await waitFor(() =>
@@ -448,27 +450,53 @@ describe("ConfirmSlipDetails", () => {
 
   // Shown before the roster, the name box took focus and the keyboard, then
   // was relabelled as the picker arrived above it.
-  it("waits for the roster before showing who works the map", async () => {
+  // Laid out by the flag alone, so nothing moves when the roster arrives.
+  it("shows who works the map at once, the picker saying members are loading", async () => {
     let resolve: (value: typeof roster) => void = () => {};
     membersMock.mockReturnValueOnce(
       new Promise((done) => {
         resolve = done;
       })
     );
+    const user = userEvent.setup();
     render(<></>);
     show();
 
-    await screen.findByText("Confirm slip details for Sunset Towers");
-    expect(screen.queryByLabelText("Publishers Name")).toBeNull();
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
-
-    resolve(roster);
     const others = await screen.findByLabelText("People without an account");
     expect(others).not.toHaveFocus();
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
+    // Not before the roster, which checks typed names for an account.
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByText("Loading members…")).toBeInTheDocument();
+
+    resolve(roster);
+    expect(
+      await screen.findByRole("option", { name: /Rita Reader/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Confirm", hidden: true })
+    ).toBeEnabled();
   });
 
-  it("puts the cursor in the name box when there is nobody to pick", async () => {
+  it("keeps the layout it opened with when the flag turns on later", async () => {
+    flag.publisherRole = false;
+    membersMock.mockResolvedValue(roster);
+    const user = userEvent.setup();
+    render(<></>);
+    show();
+
+    const box = await screen.findByLabelText("Publishers Name");
+    flag.publisherRole = true;
+    // Typing re-renders the dialog, which reads the flag again.
+    await user.type(box, "Sis Ong");
+
+    expect(screen.getByLabelText("Publishers Name")).toHaveValue("Sis Ong");
+    expect(screen.queryByText("Who is working this map?")).toBeNull();
+    expect(membersMock).not.toHaveBeenCalled();
+  });
+
+  it("puts the cursor in the name box where members cannot be picked", async () => {
+    flag.publisherRole = false;
     render(<></>);
     show();
 
@@ -557,10 +585,24 @@ describe("ConfirmSlipDetails", () => {
     expect(screen.queryByText(/sam@alpha\.test/)).not.toBeInTheDocument();
   });
 
-  it("leaves the member picker out and sends no assignees without a roster", async () => {
-    await openAndCreateLink();
+  it("says when members could not be loaded, and still takes typed names", async () => {
+    membersMock.mockRejectedValueOnce(new Error("offline"));
+    const user = userEvent.setup();
+    render(<></>);
+    show();
 
-    expect(screen.queryByPlaceholderText("Search members")).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Open" }));
+    expect(
+      await screen.findByText("Members could not be loaded.")
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.type(
+      screen.getByLabelText("People without an account"),
+      "Sis Ong"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+
+    expect(await screen.findByText("Map link is ready")).toBeInTheDocument();
     expect(createDataMock).toHaveBeenCalledWith(
       "assignments",
       expect.not.objectContaining({ assignees: expect.anything() }),

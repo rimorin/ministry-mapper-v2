@@ -528,7 +528,9 @@
     "noneChosen": "まだ誰も選択されていません",
     "whoRequired": "メンバーを選ぶか、名前を入力してください。",
     "hasAccount": "{{name}}さんにはアカウントがあります。",
-    "useAccount": "アカウントに送る"
+    "useAccount": "アカウントに送る",
+    "membersLoading": "メンバーを読み込み中…",
+    "membersFailed": "メンバーを読み込めませんでした。"
   },
   "password": {
     "number": "パスワードには数字を含める必要があります。",

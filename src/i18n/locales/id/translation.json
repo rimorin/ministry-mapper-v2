@@ -528,7 +528,9 @@
     "noneChosen": "Belum ada yang dipilih",
     "whoRequired": "Pilih anggota atau ketik nama.",
     "hasAccount": "{{name}} punya akun.",
-    "useAccount": "Kirim ke akun mereka"
+    "useAccount": "Kirim ke akun mereka",
+    "membersLoading": "Memuat anggota…",
+    "membersFailed": "Anggota tidak dapat dimuat."
   },
   "password": {
     "number": "Kata sandi harus mengandung angka.",

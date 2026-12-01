@@ -528,7 +528,9 @@
     "noneChosen": "Aún no has elegido a nadie",
     "whoRequired": "Elige un miembro o escribe un nombre.",
     "hasAccount": "{{name}} tiene una cuenta.",
-    "useAccount": "Enviar a su cuenta"
+    "useAccount": "Enviar a su cuenta",
+    "membersLoading": "Cargando miembros…",
+    "membersFailed": "No se pudieron cargar los miembros."
   },
   "password": {
     "number": "La contraseña debe contener números.",

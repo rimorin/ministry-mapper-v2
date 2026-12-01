@@ -528,7 +528,9 @@
     "noneChosen": "Belum ada yang dipilih",
     "whoRequired": "Pilih ahli atau taip nama.",
     "hasAccount": "{{name}} mempunyai akaun.",
-    "useAccount": "Hantar ke akaun mereka"
+    "useAccount": "Hantar ke akaun mereka",
+    "membersLoading": "Memuatkan ahli…",
+    "membersFailed": "Ahli tidak dapat dimuatkan."
   },
   "password": {
     "number": "Kata laluan mesti mengandungi nombor.",
