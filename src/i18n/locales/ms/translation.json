@@ -670,6 +670,7 @@
       "disabled": "Pembantu belum diaktifkan untuk sidang anda.",
       "limit": "Had soalan hari ini telah dicapai. Cuba lagi esok.",
       "unavailable": "Pembantu tidak tersedia buat masa ini.",
+      "connection": "Sambungan terputus sebelum jawapan selesai. Cuba lagi.",
       "generic": "Berlaku ralat. Sila cuba lagi."
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "Menyediakan set semula",
       "calculate": "Mengira angka",
       "territory_rounds": "Menyemak rekod liputan",
-      "read_image": "Membaca foto"
+      "read_image": "Membaca foto",
+      "read_file": "Membaca fail"
     },
     "column": {
       "action": "Tindakan",
@@ -834,7 +836,9 @@
       "completed_rounds": "Pusingan selesai",
       "average_days": "Purata hari",
       "open_since": "Dibuka sejak",
-      "units": "Unit"
+      "units": "Unit",
+      "file": "Fail",
+      "rows": "Baris"
     },
     "reading": "Membaca soalan anda…",
     "showMore": "Tunjukkan {{count}} lagi",
@@ -855,6 +859,7 @@
     },
     "copied": "Disalin",
     "retry": "Cuba lagi",
+    "retryQuestion": "Cuba lagi: {{question}}",
     "scrollToLatest": "Lompat ke yang terkini",
     "emptyTitle": "Apa yang anda ingin tahu?",
     "emptyTitleChange": "Apa yang boleh saya bantu?",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}} tidak lagi menjadi pentadbir.",
       "warnRevoke": "{{name}} tidak lagi dapat membuka sidang ini.",
       "blockedLastAdmin": "Sidang ini mesti mempunyai pentadbir, jadi perubahan ini tidak boleh dibuat.",
-      "confirm": "Sahkan",
       "confirmAll": "Sahkan semua ({{count}})",
       "sureTitle": "Adakah anda pasti?",
       "sureYes": "Ya, buat perubahan",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "Kawasan baharu {{code}}, {{name}}",
       "titleMapsCreate": "Peta baharu di {{code}}",
       "newMapBuilding": "Bangunan, tingkat {{lowest}} hingga {{top}}, {{units}} unit setingkat",
+      "newMapBuildingSkips": "Bangunan, tingkat {{lowest}} hingga {{top}} tanpa {{skipped}}, {{units}} unit setingkat",
+      "fromFile": "{{latitude}}, {{longitude}} daripada fail",
+      "doRename": "Namakan semula",
+      "doMove": "Pindahkan",
+      "doSaveOrder": "Simpan susunan",
+      "doPin": "Pinkan",
+      "doSend": "Hantar",
+      "doMarkRead": "Tanda dibaca",
+      "doUnpin": "Nyahpin",
+      "doSetLocation": "Tetapkan lokasi",
+      "doSetLocations": "Tetapkan lokasi",
+      "doMakeLink": "Buat pautan",
+      "doReturn": "Kembalikan rumah",
+      "doAddFloors": "Tambah tingkat",
+      "titleEditFloorAdd": "Tambah tingkat kepada {{count}} peta",
+      "titleEditUnitAdd": "Tambah unit kepada {{count}} peta",
+      "titleEditMove": "Pindahkan {{count}} peta ke {{code}}",
+      "titleEditRename": "Namakan semula {{count}} peta",
+      "titleEditLocation": "Tetapkan lokasi {{count}} peta",
+      "warnSomeUnchanged": "{{maps}} sudah ada dan ditinggalkan.",
+      "warnReplacesLocation": "Sebahagian peta ini sudah ada lokasi; lokasi yang anda tetapkan menggantikannya.",
+      "changingMaps": "{{made}} daripada {{count}} peta diubah…",
+      "skippedMaps": "{{count}} peta telah berubah sejak itu dan dibiarkan.",
+      "hasLocation": "Sudah ada lokasi",
+      "unitsAndMore": "{{units}} dan {{count}} lagi",
+      "editFloorAdd": "Tingkat {{floors}}, dengan unit {{units}}",
+      "editUnitAdd": "{{units}}, pada setiap {{count}} tingkat",
+      "editMoveFrom": "Dari {{code}}",
       "newMapHouses": "Rumah",
       "homes_one": "{{count}} rumah",
       "homes_other": "{{count}} rumah",
@@ -994,7 +1026,30 @@
       "pickOnMap": "Pilih pada peta",
       "noMapsYet": "Belum ada peta; minta tambah selepas kawasan wujud.",
       "homesInAll_one": "Jumlah {{count}} rumah",
-      "homesInAll_other": "Jumlah {{count}} rumah"
+      "homesInAll_other": "Jumlah {{count}} rumah",
+      "titleGroupEdit": "Ubah kumpulan",
+      "titleLinkMembers": "Ubah siapa yang memegang peta",
+      "titleGroupLinks": "Peta di {{code}}",
+      "titleTerritoryCode": "Ubah kod kawasan",
+      "titleMapOrder": "Susun semula peta di {{code}}",
+      "titleUnitOrder": "Susun semula unit",
+      "titleUnitRename": "Tukar nombor unit",
+      "warnDeletesMembers": "Kumpulan yang ada ahli dipadam. Buat asal akan memulihkannya bersama ahlinya.",
+      "noAccounts": "Tiada akaun",
+      "takenOff": "Dikeluarkan: {{names}}",
+      "notOnLink": "{{names}} tiada dalam pautan ini, jadi tiada perubahan.",
+      "newOrder": "Susunan baharu",
+      "unitRenameKeeps": "Di setiap tingkat, status dan nota setiap rumah kekal.",
+      "titleOnboard": "Tambah orang",
+      "warnGrantsAdmin": "Mereka menjadi pentadbir, dengan akses penuh kepada sidang ini.",
+      "hideUnits": "Sembunyikan unit",
+      "showUnits": "Tunjukkan unit",
+      "placedCount": "{{placed}} daripada {{count}} peta mempunyai lokasi",
+      "showAllMaps": "Tunjukkan semua peta",
+      "onlyUnplaced": "Hanya peta belum diletakkan",
+      "useAllFound": "Gunakan semua {{count}} yang ditemui",
+      "creatingMaps": "{{made}} daripada {{count}} peta dibuat…",
+      "warnFileRows": "Fail mempunyai {{rows}} baris bernombor, tetapi hanya {{count}} peta disediakan daripadanya. Semak supaya tiada yang tertinggal."
     },
     "suggestedQuestions": "Soalan dicadangkan",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "Salin jadual",
     "downloadCsv": "Muat turun sebagai CSV",
     "photo": {
-      "attach": "Lampirkan foto",
       "remove": "Buang foto",
       "failed": "Foto itu tidak dapat digunakan. Cuba JPEG atau PNG.",
       "alt": "Foto yang anda lampirkan"
+    },
+    "group": {
+      "puttingIn": "Dimasukkan",
+      "takingOut": "Dikeluarkan",
+      "noAccount": "Tiada ahli ditemui untuk {{names}}, jadi tidak dimasukkan.",
+      "notInGroup": "{{names}} tiada dalam kumpulan ini, jadi tiada perubahan.",
+      "renamed": "{{from}} → {{to}}",
+      "new": "kumpulan baharu",
+      "deleteBody_one": "Kumpulan dipadam. {{count}} ahlinya kekal dalam sidang.",
+      "deleteBody_other": "Kumpulan dipadam. {{count}} ahlinya kekal dalam sidang."
+    },
+    "batch": {
+      "takeOff": "Keluarkan {{name}}",
+      "noAccount": "Tiada akaun: kongsi pautan ini sendiri."
+    },
+    "onboard": {
+      "summary": "Mendapat peranan {{role}}.",
+      "summaryGroups": "Mendapat peranan {{role}} dan menyertai {{groups}}.",
+      "noAccount": "Akaun tidak ditemui. Mereka perlu mendaftar dalam aplikasi dahulu.",
+      "alreadyGroups": "Sudah menjadi {{role}} di sini, jadi peranannya kekal dan hanya menyertai kumpulan.",
+      "already": "Sudah menjadi {{role}} di sini, jadi tiada perubahan.",
+      "notPicked": "Belum ada yang dipilih.",
+      "self": "Itu anda, jadi tiada perubahan.",
+      "sameAccount": "Akaun yang sama dengan nama di atas.",
+      "disabled": "Akaunnya dinyahdayakan, jadi tidak boleh log masuk dan tiada perubahan untuknya.",
+      "more": "Lebih banyak akaun sepadan. Tulis nama dengan lebih lengkap, atau e-melnya."
+    },
+    "attach": "Lampirkan foto atau fail",
+    "file": {
+      "remove": "Buang fail",
+      "failed": "Fail itu tidak dapat digunakan. Lampirkan fail CSV, TSV, TXT atau JSON sehingga 300 KB."
     }
   },
   "myLinks": {

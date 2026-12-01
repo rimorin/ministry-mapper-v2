@@ -670,6 +670,7 @@
       "disabled": "El asistente no está activado para su congregación.",
       "limit": "Se alcanzó el límite de preguntas de hoy. Inténtelo mañana.",
       "unavailable": "El asistente no está disponible en este momento.",
+      "connection": "La conexión se cortó antes de terminar la respuesta. Inténtalo de nuevo.",
       "generic": "Algo salió mal. Inténtelo de nuevo."
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "Preparé un reinicio",
       "calculate": "Calculé una cifra",
       "territory_rounds": "Revisó el registro de cobertura",
-      "read_image": "Leyó la foto"
+      "read_image": "Leyó la foto",
+      "read_file": "Leyó el archivo"
     },
     "column": {
       "action": "Acción",
@@ -834,7 +836,9 @@
       "completed_rounds": "Rondas completadas",
       "average_days": "Días promedio",
       "open_since": "Abierta desde",
-      "units": "Unidades"
+      "units": "Unidades",
+      "file": "Archivo",
+      "rows": "Filas"
     },
     "reading": "Leyendo su pregunta…",
     "showMore": "Mostrar {{count}} más",
@@ -855,6 +859,7 @@
     },
     "copied": "Copiado",
     "retry": "Intentar de nuevo",
+    "retryQuestion": "Intentar de nuevo: {{question}}",
     "scrollToLatest": "Ir a lo más reciente",
     "emptyTitle": "¿Qué le gustaría saber?",
     "emptyTitleChange": "¿En qué le puedo ayudar?",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}} dejará de ser administrador.",
       "warnRevoke": "{{name}} ya no podrá abrir esta congregación.",
       "blockedLastAdmin": "Esta congregación debe tener un administrador, por lo que no se puede hacer este cambio.",
-      "confirm": "Confirmar",
       "confirmAll": "Confirmar los {{count}}",
       "sureTitle": "¿Está seguro?",
       "sureYes": "Sí, hacer el cambio",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "Territorio nuevo {{code}}, {{name}}",
       "titleMapsCreate": "Mapas nuevos en {{code}}",
       "newMapBuilding": "Edificio, pisos {{lowest}} a {{top}}, {{units}} unidades por piso",
+      "newMapBuildingSkips": "Edificio, pisos {{lowest}} a {{top}} sin {{skipped}}, {{units}} unidades por piso",
+      "fromFile": "{{latitude}}, {{longitude}} del archivo",
+      "doRename": "Renombrar",
+      "doMove": "Mover",
+      "doSaveOrder": "Guardar orden",
+      "doPin": "Fijar",
+      "doSend": "Enviar",
+      "doMarkRead": "Marcar como leídos",
+      "doUnpin": "Desfijar",
+      "doSetLocation": "Fijar ubicación",
+      "doSetLocations": "Fijar ubicaciones",
+      "doMakeLink": "Crear enlace",
+      "doReturn": "Devolver viviendas",
+      "doAddFloors": "Añadir pisos",
+      "titleEditFloorAdd": "Añadir pisos a {{count}} mapas",
+      "titleEditUnitAdd": "Añadir unidades a {{count}} mapas",
+      "titleEditMove": "Mover {{count}} mapas a {{code}}",
+      "titleEditRename": "Renombrar {{count}} mapas",
+      "titleEditLocation": "Fijar la ubicación de {{count}} mapas",
+      "warnSomeUnchanged": "{{maps}} ya lo tienen y se dejan fuera.",
+      "warnReplacesLocation": "Algunos de estos mapas ya tienen ubicación; la que fijes la reemplaza.",
+      "changingMaps": "Cambiados {{made}} de {{count}} mapas…",
+      "skippedMaps": "{{count}} mapas habían cambiado desde entonces y se dejaron.",
+      "hasLocation": "Ya tiene ubicación",
+      "unitsAndMore": "{{units}} y {{count}} más",
+      "editFloorAdd": "Pisos {{floors}}, con las unidades {{units}}",
+      "editUnitAdd": "{{units}}, en cada uno de los {{count}} pisos",
+      "editMoveFrom": "Desde {{code}}",
       "newMapHouses": "Casas",
       "homes_one": "{{count}} vivienda",
       "homes_other": "{{count}} viviendas",
@@ -994,7 +1026,30 @@
       "pickOnMap": "Elegir en el mapa",
       "noMapsYet": "Aún no hay mapas; pide añadirlos cuando exista el territorio.",
       "homesInAll_one": "{{count}} vivienda en total",
-      "homesInAll_other": "{{count}} viviendas en total"
+      "homesInAll_other": "{{count}} viviendas en total",
+      "titleGroupEdit": "Cambiar grupos",
+      "titleLinkMembers": "Cambiar quién tiene un mapa",
+      "titleGroupLinks": "Mapas en {{code}}",
+      "titleTerritoryCode": "Cambiar el código del territorio",
+      "titleMapOrder": "Reordenar los mapas de {{code}}",
+      "titleUnitOrder": "Reordenar unidades",
+      "titleUnitRename": "Renumerar unidades",
+      "warnDeletesMembers": "Se elimina un grupo con miembros. Deshacer lo restaura con ellos.",
+      "noAccounts": "Sin cuentas",
+      "takenOff": "Se quita a: {{names}}",
+      "notOnLink": "{{names}} no está en este enlace, así que no cambia nada para esa persona.",
+      "newOrder": "Nuevo orden",
+      "unitRenameKeeps": "En todos los pisos, conservando el estado y las notas de cada vivienda.",
+      "titleOnboard": "Añadir personas",
+      "warnGrantsAdmin": "Pasan a ser administradores, con acceso completo a esta congregación.",
+      "hideUnits": "Ocultar unidades",
+      "showUnits": "Mostrar unidades",
+      "placedCount": "{{placed}} de {{count}} mapas tienen ubicación",
+      "showAllMaps": "Mostrar todos los mapas",
+      "onlyUnplaced": "Solo mapas sin ubicar",
+      "useAllFound": "Usar los {{count}} encontrados",
+      "creatingMaps": "Creados {{made}} de {{count}} mapas…",
+      "warnFileRows": "El archivo tiene {{rows}} filas con números, pero se prepararon {{count}} mapas a partir de él. Comprueba que no falte ninguno."
     },
     "suggestedQuestions": "Preguntas sugeridas",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "Copiar tabla",
     "downloadCsv": "Descargar como CSV",
     "photo": {
-      "attach": "Adjuntar una foto",
       "remove": "Quitar la foto",
       "failed": "No se pudo usar esa foto. Pruebe con un JPEG o PNG.",
       "alt": "La foto que adjuntó"
+    },
+    "group": {
+      "puttingIn": "Se añaden",
+      "takingOut": "Se quitan",
+      "noAccount": "No se encontró a ningún miembro para {{names}}, así que se deja fuera.",
+      "notInGroup": "{{names}} no está en este grupo, así que no cambia nada para esa persona.",
+      "renamed": "{{from}} → {{to}}",
+      "new": "grupo nuevo",
+      "deleteBody_one": "Se elimina el grupo. Su {{count}} miembro sigue en la congregación.",
+      "deleteBody_other": "Se elimina el grupo. Sus {{count}} miembros siguen en la congregación."
+    },
+    "batch": {
+      "takeOff": "Quitar a {{name}}",
+      "noAccount": "Sin cuenta: comparte tú este enlace."
+    },
+    "onboard": {
+      "summary": "Reciben el rol {{role}}.",
+      "summaryGroups": "Reciben el rol {{role}} y se unen a {{groups}}.",
+      "noAccount": "No se encontró ninguna cuenta. Primero deben registrarse en la app.",
+      "alreadyGroups": "Ya es {{role}} aquí, así que lo conserva y solo se une a los grupos.",
+      "already": "Ya es {{role}} aquí, así que no cambia nada para esa persona.",
+      "notPicked": "No se eligió a nadie.",
+      "self": "Eres tú, así que no cambia nada.",
+      "sameAccount": "La misma cuenta que un nombre de arriba.",
+      "disabled": "Su cuenta está desactivada, así que no puede iniciar sesión y no cambia nada para esta persona.",
+      "more": "Coinciden más cuentas. Escribe más del nombre o el correo."
+    },
+    "attach": "Adjuntar una foto o un archivo",
+    "file": {
+      "remove": "Quitar el archivo",
+      "failed": "No se pudo usar ese archivo. Adjunta un archivo CSV, TSV, TXT o JSON de hasta 300 KB."
     }
   },
   "myLinks": {

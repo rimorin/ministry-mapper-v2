@@ -194,7 +194,16 @@ export interface AssistantProposal {
     | "floor_add"
     | "unit_add"
     | "territory_create"
-    | "maps_create";
+    | "maps_create"
+    | "group_edit"
+    | "link_members"
+    | "group_links"
+    | "territory_code"
+    | "map_order"
+    | "unit_order"
+    | "unit_rename"
+    | "onboard"
+    | "maps_edit";
   candidates: ProposalCandidate[];
   from: string;
   to: string;
@@ -258,6 +267,12 @@ export const pairNames = (people: ProposalPerson[], assignees: string[]) => {
   return pairs;
 };
 
+// Cards that pick from the roster wait for it before they can be confirmed.
+export const needsMembers = (proposal: AssistantProposal) =>
+  proposal.kind === "group_edit" ||
+  proposal.kind === "link_members" ||
+  proposal.kind === "group_links";
+
 export const isLinkProposal = (proposal: AssistantProposal) =>
   proposal.kind === "share_link" || proposal.kind === "quick_link";
 
@@ -292,8 +307,13 @@ export interface ProposalState {
   // New maps: where each one is, by its place in the proposal's list, set on
   // the card before confirming.
   locations?: Record<string, SharedLocation>;
+  // Maps done so far while a card of many runs.
+  progress?: number;
   // A share link: the accounts it is given to, set on the card.
   assignees?: string[];
+  // Accounts picked on the card, by part: a group's joiners or leavers, a
+  // batch's link, a link's new holders.
+  choices?: Record<string, string[]>;
   doneAt?: number;
   error?: string;
 }
@@ -318,6 +338,11 @@ export interface AssistantView {
   mapName?: string;
 }
 
+export interface AssistantFile {
+  name: string;
+  text: string;
+}
+
 export interface AssistantTurn {
   id: string;
   question: string;
@@ -326,6 +351,8 @@ export interface AssistantTurn {
   // The photo sent with the question, as a data URL. Kept only in this page's
   // memory, to show beside the question and to ask again with.
   image?: string;
+  // The file sent with the question, kept the same way.
+  file?: AssistantFile;
   // stopped: the admin pressed Stop before the answer arrived.
   status: "pending" | "done" | "error" | "stopped";
   // Checks that finished while the answer is still being written.
@@ -457,7 +484,15 @@ const streamingFetch =
     let buffered = "";
     let result: Response | undefined;
     for (;;) {
-      const { done, value } = await reader.read();
+      let chunk: ReadableStreamReadResult<string>;
+      try {
+        chunk = await reader.read();
+      } catch (error) {
+        // Stopped on purpose; otherwise the network dropped mid-answer.
+        if (config?.signal?.aborted) throw error;
+        return failure(CUT_OFF);
+      }
+      const { done, value } = chunk;
       if (value) buffered += value;
       let newline = buffered.indexOf("\n");
       while (newline >= 0) {
@@ -485,8 +520,11 @@ const streamingFetch =
       }
       if (done) break;
     }
-    return result ?? failure("The answer stopped before it finished.");
+    return result ?? failure(CUT_OFF);
   };
+
+// The stream closed without its "done" or "error" event.
+const CUT_OFF = "The answer stopped before it finished.";
 
 // A failed answer as PocketBase's send() expects an error response.
 const failure = (message: string) =>
@@ -589,7 +627,9 @@ export default function useAssistant(
     members: CongregationMember[];
   }>();
   const needsRoster = turns.some((turn) =>
-    turn.response?.proposals?.some((proposal) => proposal.people?.length)
+    turn.response?.proposals?.some(
+      (proposal) => proposal.people?.length || needsMembers(proposal)
+    )
   );
   useEffect(() => {
     if (!needsRoster) return;
@@ -614,6 +654,13 @@ export default function useAssistant(
           "Today's question limit has been reached. Try again tomorrow."
         );
       }
+      if (error.message === CUT_OFF) {
+        Sentry.captureException(error);
+        return t(
+          "assistant.error.connection",
+          "The connection dropped before the answer finished. Try again."
+        );
+      }
       if (error.status === 503) {
         return t(
           "assistant.error.unavailable",
@@ -631,7 +678,8 @@ export default function useAssistant(
   const ask = async (
     question: string,
     view?: AssistantView,
-    image?: string
+    image?: string,
+    file?: AssistantFile
   ) => {
     const trimmed = question.trim();
     if (!trimmed || busy) return;
@@ -651,7 +699,15 @@ export default function useAssistant(
 
     update(congregation, (previous) => [
       ...previous,
-      { id, question: trimmed, view, image, status: "pending", progress: [] }
+      {
+        id,
+        question: trimmed,
+        view,
+        image,
+        file,
+        status: "pending",
+        progress: []
+      }
     ]);
     // A record id, as conversationIDPattern in the backend expects.
     let conversation = conversationIds.get(congregation);
@@ -682,6 +738,7 @@ export default function useAssistant(
           people,
           memberLinks,
           image,
+          file,
           location: sharedLocations.get(congregation),
           conversation,
           view: view && { territory: view.territoryId, map: view.mapId ?? "" }
@@ -755,7 +812,7 @@ export default function useAssistant(
     update(congregation, (previous) =>
       previous.filter((candidate) => candidate.id !== turnId)
     );
-    void ask(turn.question, turn.view, turn.image);
+    void ask(turn.question, turn.view, turn.image, turn.file);
   };
 
   // Records a rating or a card's outcome on the logged question, for history
@@ -870,7 +927,11 @@ export default function useAssistant(
   ) => {
     const isRole = isRoleProposal(proposal);
     if (isRole && !candidate) return;
-    setAction(turnId, proposal.id, { status: "running", candidate });
+    setAction(turnId, proposal.id, {
+      status: "running",
+      candidate,
+      progress: undefined
+    });
     try {
       const location = sharedLocations.get(congregation);
       if (!location && usesLocation(proposal)) {
@@ -897,7 +958,10 @@ export default function useAssistant(
         location,
         locations: chosen?.locations,
         assignees,
-        group: turnId
+        choices: chosen?.choices,
+        members,
+        group: turnId,
+        onProgress: (made) => setAction(turnId, proposal.id, { progress: made })
       });
       setAction(
         turnId,
@@ -930,7 +994,8 @@ export default function useAssistant(
         t(
           "assistant.action.changedSince",
           "It has changed again since, so it was left as it is."
-        )
+        ),
+        members
       );
       setAction(turnId, proposal.id, outcome);
       if (proposal.kind === "settings" && outcome.status === "undone") {

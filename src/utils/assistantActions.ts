@@ -2,9 +2,12 @@ import type {
   AssistantProposal,
   ProposalCandidate,
   ProposalItem,
+  ProposalPerson,
   ProposalState,
   SharedLocation
 } from "../hooks/useAssistant";
+import type { CongregationMember } from "./helpers/getcongregationmembers";
+import { namesOf } from "./helpers/getcongregationmembers";
 import { ClientResponseError } from "pocketbase";
 import { ANALYTICS_EVENTS, trackEvent } from "./analytics";
 import { batchUpdateAddress, fetchAddressOptionMap } from "./addressUpdate";
@@ -43,8 +46,141 @@ interface Context {
   candidate?: ProposalCandidate;
   // The answer the card came in: quick links kept together share it.
   group?: string;
+  choices?: Record<string, string[]>;
+  members?: CongregationMember[];
+  onProgress?: (made: number) => void;
   key: (step: string) => string;
 }
+
+const unique = (ids: string[]) => [...new Set(ids)];
+const messageOf = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+const pickedOf = (people?: ProposalPerson[]) =>
+  (people ?? []).flatMap((person) => person.picked ?? []);
+
+// As planned in proposals_groups.go in the backend.
+export interface GroupEditPlan {
+  group: string;
+  name: string;
+  create?: boolean;
+  rename?: string;
+  delete?: boolean;
+  members: string[];
+  add?: ProposalPerson[];
+  addIds?: string[];
+  remove?: ProposalPerson[];
+  removeIds?: string[];
+}
+
+export const groupEdits = (proposal: AssistantProposal): GroupEditPlan[] =>
+  Array.isArray(proposal.data?.edits)
+    ? (proposal.data.edits as GroupEditPlan[])
+    : [];
+
+export const groupChoice = (
+  edit: GroupEditPlan,
+  index: number,
+  choices?: Record<string, string[]>
+) => ({
+  add:
+    choices?.[`add-${index}`] ??
+    unique([...pickedOf(edit.add), ...(edit.addIds ?? [])]),
+  remove:
+    choices?.[`remove-${index}`] ??
+    unique([...pickedOf(edit.remove), ...(edit.removeIds ?? [])])
+});
+
+export const linkMembersBefore = (proposal: AssistantProposal) =>
+  listOf(proposal.data?.before);
+
+export const linkMembersAfter = (
+  proposal: AssistantProposal,
+  choices?: Record<string, string[]>
+) => {
+  if (choices?.final) return choices.final;
+  const removed = pickedOf(proposal.data?.remove as ProposalPerson[]);
+  return unique([
+    ...linkMembersBefore(proposal).filter((id) => !removed.includes(id)),
+    ...pickedOf(proposal.people)
+  ]);
+};
+
+// Each link as indexes into proposal.people.
+export const batchRows = (proposal: AssistantProposal): number[][] =>
+  Array.isArray(proposal.data?.rows) ? (proposal.data.rows as number[][]) : [];
+
+export const batchAccounts = (
+  proposal: AssistantProposal,
+  row: number,
+  choices?: Record<string, string[]>
+) =>
+  choices?.[`row-${row}`] ??
+  batchRows(proposal)[row].flatMap(
+    (place) => proposal.people?.[place]?.picked ?? []
+  );
+
+export const batchNames = (proposal: AssistantProposal, row: number) =>
+  (batchRows(proposal)[row] ?? [])
+    .flatMap((place) => proposal.people?.[place]?.name || [])
+    .join(", ");
+
+interface BatchLink {
+  row: number;
+  link: string;
+  map: string;
+}
+
+export const batchMade = (state?: ProposalState): BatchLink[] => {
+  const parsed = parseJson(state?.applied);
+  return Array.isArray(parsed) ? (parsed as BatchLink[]) : [];
+};
+
+// As found in proposals_onboard.go in the backend.
+interface OnboardPerson {
+  name: string;
+  candidates: ProposalCandidate[];
+  picked?: string;
+  // More accounts matched than candidates lists.
+  more?: boolean;
+  outcome?: string;
+}
+
+// A person with no account found may come back with no candidates list.
+export const onboardPeople = (proposal: AssistantProposal): OnboardPerson[] =>
+  Array.isArray(proposal.data?.people)
+    ? (proposal.data.people as OnboardPerson[]).map((person) => ({
+        ...person,
+        candidates: Array.isArray(person.candidates) ? person.candidates : []
+      }))
+    : [];
+
+export const onboardGroups = (
+  proposal: AssistantProposal
+): Array<{ id: string; name: string }> =>
+  Array.isArray(proposal.data?.groups)
+    ? (proposal.data.groups as Array<{ id: string; name: string }>)
+    : [];
+
+export const onboardPick = (
+  person: OnboardPerson,
+  index: number,
+  choices?: Record<string, string[]>
+) => choices?.[`person-${index}`]?.[0] ?? person.picked ?? "";
+
+export interface OrderedMap {
+  id: string;
+  name: string;
+}
+
+interface UnitRename {
+  from: string;
+  to: string;
+}
+
+export const unitRenames = (proposal: AssistantProposal): UnitRename[] =>
+  Array.isArray(proposal.data?.renames)
+    ? (proposal.data.renames as UnitRename[])
+    : [];
 
 // Whether a change needs to know where the admin stands: setting a map's
 // location does, and so does a quick link asked for "near me". One planned
@@ -52,7 +188,8 @@ interface Context {
 // was always for a map nearby.
 export const usesLocation = (proposal: AssistantProposal) =>
   proposal.kind === "map_location" ||
-  (proposal.kind === "quick_link" && proposal.data?.near_me !== false);
+  (proposal.kind === "quick_link" && proposal.data?.near_me !== false) ||
+  (proposal.kind === "group_links" && proposal.data?.near_me === true);
 
 const isPoint = (value: unknown): value is SharedLocation => {
   const point = value as SharedLocation | undefined;
@@ -104,13 +241,55 @@ export interface MapPlan {
   homes: number;
   units: string[];
   address: string;
+  // Floor numbers the building lacks (such as 4 and 13), not counted in floors.
+  skip_floors?: number[];
+  lat?: number;
+  lng?: number;
 }
 
 export const mapPlans = (proposal: AssistantProposal): MapPlan[] =>
   Array.isArray(proposal.data?.maps) ? (proposal.data.maps as MapPlan[]) : [];
 
+// As planned in proposals_maps_edit.go in the backend; which fields are set
+// depends on the change.
+export interface MapEditTarget {
+  id: string;
+  name: string;
+  territory_id: string;
+  new_floors?: number[];
+  // floor_add: the top or lowest floor the new floors are built from.
+  edge?: number;
+  units?: string[];
+  floors?: number;
+  from?: string;
+  to?: string;
+  value?: string;
+  previous?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+}
+
+type MapEditChange = "floor_add" | "unit_add" | "move" | "rename" | "location";
+
+export const editTargets = (proposal: AssistantProposal): MapEditTarget[] =>
+  Array.isArray(proposal.data?.targets)
+    ? (proposal.data.targets as MapEditTarget[])
+    : [];
+
+export const editChange = (proposal: AssistantProposal) =>
+  String(proposal.data?.change ?? "") as MapEditChange;
+
 export const listOf = (value: unknown): string[] =>
   Array.isArray(value) ? value.map(String) : [];
+
+const parseJson = <T = unknown>(raw?: string): T | undefined => {
+  try {
+    return JSON.parse(raw ?? "") as T;
+  } catch {
+    return undefined;
+  }
+};
 
 // Proposal fields that carry JSON; unreadable text reads as empty.
 const parseObject = (raw?: string): Record<string, unknown> => {
@@ -127,7 +306,7 @@ const parseObject = (raw?: string): Record<string, unknown> => {
 // Creates each planned map through /map/add, as the New Map form does, and
 // carries on past one that fails so the rest are not lost.
 const createMaps = async (
-  { proposal, congregation, locations, key }: Context,
+  { proposal, congregation, locations, key, onProgress }: Context,
   territory: string
 ) => {
   const created: string[] = [];
@@ -146,8 +325,9 @@ const createMaps = async (
           coordinates: JSON.stringify({ lat: location.lat, lng: location.lng }),
           congregation,
           territory,
-          floors: plan.floors,
-          start_floor: plan.lowest_floor
+          floors: plan.floors + (plan.skip_floors?.length ?? 0),
+          start_floor: plan.lowest_floor,
+          skip_floors: plan.skip_floors ?? []
         }
       });
       created.push(String(map.id));
@@ -156,6 +336,7 @@ const createMaps = async (
         `${plan.name}: ${error instanceof Error ? error.message : String(error)}`
       );
     }
+    onProgress?.(index + 1);
   }
   return { created, failed };
 };
@@ -242,6 +423,8 @@ const fetchRecord = (
     `id="${id}" && congregation="${congregation}"`,
     { fields, requestKey }
   );
+
+export const hasPoint = (value: unknown) => pointKey(value) !== "";
 
 // Stored points arrive as an object or as JSON text; compare them as text.
 const pointKey = (value: unknown): string => {
@@ -355,13 +538,13 @@ const swapName = async (
     key("check")
   );
   if (!record || (record.description ?? "") !== from) return false;
-  await updateDataById(
+  // undefined when the write was aborted, so nothing changed.
+  return !!(await updateDataById(
     collection,
     target.id,
     { description: to },
     { requestKey: key("rename") }
-  );
-  return true;
+  ));
 };
 
 const swapLocation = async (
@@ -379,13 +562,12 @@ const swapLocation = async (
     key("check")
   );
   if (!map || pointKey(map.coordinates) !== pointKey(from)) return false;
-  await updateDataById(
+  return !!(await updateDataById(
     "maps",
     target.id,
     { coordinates: to },
     { requestKey: key("location") }
-  );
-  return true;
+  ));
 };
 
 // A type, not an interface, so it passes as a record to updateDataById.
@@ -534,6 +716,713 @@ const changeRole = async (ctx: Context) => {
     );
   }
   return done({ roleId: candidate.roleId });
+};
+
+// pb.filter escapes group names, which may hold quotes.
+const groupNow = (
+  { congregation, key }: Context,
+  by: { id: string } | { name: string },
+  step: string
+) =>
+  getFirstItemOfList(
+    "groups",
+    "id" in by
+      ? pb.filter("id = {:id} && congregation = {:congregation}", {
+          id: by.id,
+          congregation
+        })
+      : pb.filter("name = {:name} && congregation = {:congregation}", {
+          name: by.name,
+          congregation
+        }),
+    { fields: "id,name,members", requestKey: key(step) }
+  );
+
+// Only accounts the card could show from the roster.
+const seen = ({ members }: Context, ids: string[]) =>
+  members
+    ? ids.filter((id) => members.some((member) => member.id === id))
+    : ids;
+
+// By edit index, for Undo.
+interface GroupApplied {
+  created: Record<string, string>;
+  renamed: number[];
+  deleted: Record<string, { name: string; members: string[] }>;
+  added: Record<string, string[]>;
+  removed: Record<string, string[]>;
+}
+
+// members+ and members- leave everyone else in the group alone. Answers who
+// was changed: an aborted write changed nobody.
+const changeMembers = async (
+  { key }: Context,
+  group: string,
+  add: string[],
+  remove: string[],
+  step: string
+) => {
+  const saved = async (field: string, ids: string[], part: string) =>
+    ids.length &&
+    (await updateDataById(
+      "groups",
+      group,
+      { [field]: ids },
+      { requestKey: key(`${step}-${part}-${group}`) }
+    ))
+      ? ids
+      : [];
+  return {
+    added: await saved("members+", add, "in"),
+    removed: await saved("members-", remove, "out")
+  };
+};
+
+// Every group is checked before anything is written. Deletes go first, so a
+// new group may take a deleted one's name.
+const runGroupEdit = async (ctx: Context): Promise<Outcome> => {
+  const { proposal, congregation, choices, key } = ctx;
+  const edits = groupEdits(proposal);
+  const deleting = edits
+    .filter((edit) => edit.delete)
+    .map((edit) => edit.group);
+  const current: Record<number, Record<string, unknown>> = {};
+  // Groups are renamed one at a time, so one renamed away still holds its name.
+  const nameFree = async (name: string, index: number, self = "") => {
+    const holder = await groupNow(ctx, { name }, `name-${index}`);
+    return !holder || holder.id === self || deleting.includes(holder.id);
+  };
+  for (const [index, edit] of edits.entries()) {
+    if (edit.create) {
+      if (!(await nameFree(edit.name, index))) return STALE;
+      continue;
+    }
+    const record = await groupNow(ctx, { id: edit.group }, `group-${index}`);
+    if (!record || record.name !== edit.name) return STALE;
+    if (edit.rename && !(await nameFree(edit.rename, index, edit.group)))
+      return STALE;
+    current[index] = record;
+  }
+  const applied: GroupApplied = {
+    created: {},
+    renamed: [],
+    deleted: {},
+    added: {},
+    removed: {}
+  };
+  try {
+    for (const [index, edit] of edits.entries()) {
+      if (!edit.delete) continue;
+      const deleted = await deleteDataById("groups", edit.group, {
+        requestKey: key(`delete-${index}`)
+      });
+      if (deleted) {
+        applied.deleted[index] = {
+          name: edit.name,
+          members: listOf(current[index].members)
+        };
+      }
+    }
+    for (const [index, edit] of edits.entries()) {
+      if (!edit.create) continue;
+      const add = seen(ctx, groupChoice(edit, index, choices).add);
+      const group = await createData(
+        "groups",
+        { congregation, name: edit.name, members: add },
+        { requestKey: key(`create-${index}`) }
+      );
+      applied.created[index] = group.id;
+      applied.added[index] = add;
+    }
+    for (const [index, edit] of edits.entries()) {
+      if (edit.create || edit.delete) continue;
+      if (
+        edit.rename &&
+        (await updateDataById(
+          "groups",
+          edit.group,
+          { name: edit.rename },
+          { requestKey: key(`rename-${index}`) }
+        ))
+      ) {
+        applied.renamed.push(index);
+      }
+      const members = listOf(current[index].members);
+      const choice = groupChoice(edit, index, choices);
+      const changed = await changeMembers(
+        ctx,
+        edit.group,
+        seen(ctx, choice.add).filter((id) => !members.includes(id)),
+        seen(ctx, choice.remove).filter((id) => members.includes(id)),
+        `members-${index}`
+      );
+      applied.added[index] = changed.added;
+      applied.removed[index] = changed.removed;
+    }
+  } catch (error) {
+    return partlyDone(applied, error);
+  }
+  return done({ applied: JSON.stringify(applied) });
+};
+
+// A run that fails after writing something is still done, so Undo can take
+// back what it wrote.
+const partlyDone = (applied: object, error: unknown) => {
+  const wrote = Object.values(applied).some((part: object) =>
+    Object.values(part).some(
+      (value) => !Array.isArray(value) || value.length > 0
+    )
+  );
+  if (!wrote) throw error;
+  return done({ applied: JSON.stringify(applied), error: messageOf(error) });
+};
+
+// Each step checks first, so pressing Undo again repeats nothing.
+const undoGroupEdit: Undo = async (ctx, state, left) => {
+  const { proposal, congregation, key } = ctx;
+  const applied = parseJson<GroupApplied>(state.applied);
+  if (!applied) return left;
+  const edits = groupEdits(proposal);
+  let all = true;
+  for (const [index, group] of Object.entries(applied.created)) {
+    const record = await groupNow(ctx, { id: group }, `made-${index}`);
+    if (!record) continue;
+    if (
+      !sameSet(listOf(record.members), applied.added[index] ?? []) ||
+      !(await deleteDataById("groups", group, {
+        requestKey: key(`unmake-${index}`)
+      }))
+    )
+      all = false;
+  }
+  for (const [index, edit] of edits.entries()) {
+    if (edit.create || edit.delete) continue;
+    const record = await groupNow(ctx, { id: edit.group }, `check-${index}`);
+    if (!record) {
+      all = false;
+      continue;
+    }
+    if (
+      applied.renamed.includes(index) &&
+      record.name !== edit.name &&
+      (record.name !== edit.rename ||
+        !(await updateDataById(
+          "groups",
+          edit.group,
+          { name: edit.name },
+          { requestKey: key(`rename-${index}`) }
+        )))
+    )
+      all = false;
+    const back = applied.removed[index] ?? [];
+    const out = applied.added[index] ?? [];
+    const undone = await changeMembers(
+      ctx,
+      edit.group,
+      back,
+      out,
+      `members-${index}`
+    );
+    if (
+      undone.added.length !== back.length ||
+      undone.removed.length !== out.length
+    )
+      all = false;
+  }
+  for (const [index, { name, members }] of Object.entries(applied.deleted)) {
+    // Restored by an earlier Undo, or another group took the name.
+    const holder = await groupNow(ctx, { name }, `restored-${index}`);
+    if (holder) {
+      if (!sameSet(listOf(holder.members), members)) all = false;
+      continue;
+    }
+    try {
+      await createData(
+        "groups",
+        { congregation, name, members },
+        { requestKey: key(`restore-${index}`) }
+      );
+    } catch {
+      all = false;
+    }
+  }
+  return all ? UNDONE : left;
+};
+
+// The link's name follows its members unless it was typed by hand, as Change
+// members does.
+const swapLinkMembers = async (
+  { proposal, members = [], key }: Context,
+  from: string[],
+  to: string[],
+  step: string
+) => {
+  const item = proposal.items?.[0];
+  if (!item) return false;
+  const link = await getFirstItemOfList("assignments", `id="${item.id}"`, {
+    fields: "id,assignees,publisher",
+    requestKey: key(`${step}-check`)
+  });
+  if (!link || !sameSet(listOf(link.assignees), from)) return false;
+  const people = (ids: string[]) =>
+    ids.flatMap((id) => members.find((member) => member.id === id) ?? []);
+  const followsMembers =
+    from.length > 0 && link.publisher === namesOf(people(from));
+  await callFunction("/assignment/assignees", {
+    method: "POST",
+    requestKey: key(step),
+    body: {
+      assignment: item.id,
+      assignees: to,
+      ...(followsMembers && to.length > 0 && { publisher: namesOf(people(to)) })
+    }
+  });
+  return true;
+};
+
+const mapsInOrder = async ({ proposal, key }: Context) =>
+  (
+    await getList("maps", {
+      filter: `territory="${proposal.target?.id}"`,
+      sort: "sequence,id",
+      fields: "id",
+      requestKey: key("maps-order")
+    })
+  ).map((map) => map.id);
+
+const unitsInOrder = async ({ proposal, key }: Context) => {
+  const response = await callFunction("/map/codes", {
+    method: "POST",
+    requestKey: key("units-order"),
+    body: { map_id: proposal.target?.id }
+  });
+  return listOf(response?.codes);
+};
+
+const orderIds = (value: unknown) =>
+  (Array.isArray(value) ? (value as OrderedMap[]) : []).map((map) => map.id);
+
+const sameOrder = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((value, index) => value === b[index]);
+
+const swapMapOrder = async (ctx: Context, from: string[], to: string[]) => {
+  if (!sameOrder(await mapsInOrder(ctx), from)) return false;
+  await callFunction("/maps/sequence", {
+    method: "POST",
+    requestKey: ctx.key("maps-sequence"),
+    body: { territory_id: ctx.proposal.target?.id, map_ids: to }
+  });
+  return true;
+};
+
+const swapUnitOrder = async (ctx: Context, from: string[], to: string[]) => {
+  if (!sameOrder(await unitsInOrder(ctx), from)) return false;
+  await callFunction("/map/codes/update", {
+    method: "POST",
+    requestKey: ctx.key("units-sequence"),
+    body: {
+      map: ctx.proposal.target?.id,
+      codes: to.map((code, index) => ({ code, sequence: index + 1 }))
+    }
+  });
+  return true;
+};
+
+// null when nothing could start; a later rename that fails answers the ones
+// made so far with its error, so Undo can still take them back.
+const swapUnitNames = async (ctx: Context, renames: UnitRename[]) => {
+  const codes = await unitsInOrder(ctx);
+  // A unit may take its own number in another case.
+  const taken = (code: string, from: string) =>
+    codes.some(
+      (have) => have !== from && have.toLowerCase() === code.toLowerCase()
+    );
+  if (renames.some(({ from, to }) => !codes.includes(from) || taken(to, from)))
+    return null;
+  const made: UnitRename[] = [];
+  for (const rename of renames) {
+    try {
+      await callFunction("/map/code/rename", {
+        method: "POST",
+        requestKey: ctx.key(`unit-rename-${rename.from}`),
+        body: { map: ctx.proposal.target?.id, from: rename.from, to: rename.to }
+      });
+    } catch (error) {
+      if (!made.length) throw error;
+      return { made, error: messageOf(error) };
+    }
+    made.push(rename);
+  }
+  return { made };
+};
+
+const swapTerritoryCode = async (
+  { proposal, congregation, key }: Context,
+  from: string,
+  to: string
+) => {
+  const target = proposal.target;
+  if (!target) return false;
+  const record = await fetchRecord(
+    "territories",
+    target.id,
+    congregation,
+    "id,code",
+    key("code-check")
+  );
+  if (!record || record.code !== from) return false;
+  return !!(await updateDataById(
+    "territories",
+    target.id,
+    { code: to },
+    { requestKey: key("code") }
+  ));
+};
+
+// One after another, like Confirm all on quick links, so each map is picked
+// knowing the ones before.
+const runGroupLinks = async (ctx: Context): Promise<Outcome> => {
+  const { proposal, choices, key } = ctx;
+  const target = proposal.target;
+  if (!target || (usesLocation(proposal) && !ctx.location)) return STALE;
+  const made: BatchLink[] = [];
+  const failed: string[] = [];
+  const origin = usesLocation(proposal)
+    ? ctx.location
+    : isPoint(proposal.data?.origin)
+      ? proposal.data.origin
+      : undefined;
+  let first: SharedLocation | undefined;
+  for (const row of batchRows(proposal).keys()) {
+    const assignees = seen(ctx, batchAccounts(proposal, row, choices));
+    const names = batchNames(proposal, row);
+    const from = origin ?? (proposal.data?.together ? first : undefined);
+    try {
+      const link = await callFunction("/territory/link", {
+        method: "POST",
+        requestKey: key(`batch-${row}`),
+        body: {
+          territory: target.id,
+          publisher: names,
+          ...(from && { coordinates: { lat: from.lat, lng: from.lng } }),
+          ...(assignees.length > 0 && { assignees })
+        }
+      });
+      if (!first && isPoint(link.coordinates)) first = link.coordinates;
+      trackEvent(ANALYTICS_EVENTS.QUICK_LINK_GENERATED);
+      made.push({ row, link: link.linkId, map: link.mapName });
+    } catch (error) {
+      failed.push(`${names}: ${messageOf(error)}`);
+    }
+  }
+  if (!made.length) return { status: "failed", error: failed.join("; ") };
+  return done({
+    recordIds: made.map((link) => link.link),
+    applied: JSON.stringify(made),
+    error: failed.join("; ") || undefined
+  });
+};
+
+// For Undo: role ids by user, and who was put in each group.
+interface OnboardApplied {
+  granted: Record<string, string>;
+  grouped: Record<string, string[]>;
+}
+
+const runOnboard = async (ctx: Context): Promise<Outcome> => {
+  const { proposal, congregation, choices, key } = ctx;
+  // Checked against the card's candidates, not the roster: people without a
+  // role here are not on it.
+  const picks = unique(
+    onboardPeople(proposal).flatMap((person, index) => {
+      const pick = onboardPick(person, index, choices);
+      return person.candidates.some((candidate) => candidate.userId === pick)
+        ? [pick]
+        : [];
+    })
+  );
+  if (!picks.length) return STALE;
+  const applied: OnboardApplied = { granted: {}, grouped: {} };
+  try {
+    for (const user of picks) {
+      if (await roleNow(ctx, `user="${user}"`, `role-${user}`)) continue;
+      const role = await createData(
+        "roles",
+        { user, congregation, role: proposal.to },
+        { requestKey: key(`grant-${user}`) }
+      );
+      applied.granted[user] = role.id;
+      trackEvent(ANALYTICS_EVENTS.USER_INVITED, { role: proposal.to });
+    }
+    for (const group of onboardGroups(proposal)) {
+      const record = await groupNow(ctx, { id: group.id }, `group-${group.id}`);
+      if (!record) continue;
+      const members = listOf(record.members);
+      const { added } = await changeMembers(
+        ctx,
+        group.id,
+        picks.filter((user) => !members.includes(user)),
+        [],
+        `onboard-${group.id}`
+      );
+      applied.grouped[group.id] = added;
+    }
+  } catch (error) {
+    return partlyDone(applied, error);
+  }
+  return done({ applied: JSON.stringify(applied) });
+};
+
+const undoOnboard: Undo = async (ctx, state, left) => {
+  const applied = parseJson<OnboardApplied>(state.applied);
+  if (!applied) return left;
+  let all = true;
+  for (const [group, added] of Object.entries(applied.grouped)) {
+    if (!(await groupNow(ctx, { id: group }, `onboard-group-${group}`))) {
+      all = false;
+      continue;
+    }
+    const { removed } = await changeMembers(
+      ctx,
+      group,
+      [],
+      added,
+      `onboard-undo-${group}`
+    );
+    if (removed.length !== added.length) all = false;
+  }
+  for (const roleId of Object.values(applied.granted)) {
+    const current = await roleNow(ctx, `id="${roleId}"`, `role-${roleId}`);
+    if (!current) continue;
+    if (
+      current.role !== ctx.proposal.to ||
+      !(await deleteDataById("roles", roleId, {
+        requestKey: ctx.key(`ungrant-${roleId}`)
+      }))
+    )
+      all = false;
+  }
+  return all ? UNDONE : left;
+};
+
+// Runs one map of a change to many as its single-map card would.
+const forMap = (
+  ctx: Context,
+  target: MapEditTarget,
+  index: number,
+  kind: Kind
+): Context => ({
+  ...ctx,
+  proposal: {
+    ...ctx.proposal,
+    kind,
+    target: { id: target.id, name: target.name }
+  },
+  key: (step) => ctx.key(`${step}-${index}`)
+});
+
+const floorFilter = (floors: number[]) =>
+  `(${floors.map((floor) => `floor=${floor}`).join(" || ")})`;
+
+const unitFilter = (units: string[]) =>
+  `(${units.map((code) => `code="${code}"`).join(" || ")})`;
+
+// false when the map changed since. record keeps what a change made in
+// several steps has done so far, for Undo.
+const EDIT_RUN: Record<
+  MapEditChange,
+  (
+    ctx: Context,
+    target: MapEditTarget,
+    index: number,
+    record: (applied: string) => void
+  ) => Promise<boolean>
+> = {
+  floor_add: async (ctx, target, index, record) => {
+    const floors = target.new_floors ?? [];
+    const top = ctx.proposal.data?.where !== "bottom";
+    if (!floors.length) return false;
+    // A different edge floor would give the new floors other numbers.
+    const edge = await getFirstItemOfList("addresses", `map="${target.id}"`, {
+      sort: top ? "-floor" : "floor",
+      fields: "floor",
+      requestKey: ctx.key(`edge-${index}`)
+    });
+    if (!edge || Number(edge.floor) !== target.edge) return false;
+    const made: number[] = [];
+    for (const floor of floors) {
+      await callFunction("/map/floor/add", {
+        method: "POST",
+        requestKey: ctx.key(`floor-add-${index}-${floor}`),
+        body: { map: target.id, add_higher: top }
+      });
+      made.push(floor);
+      record(JSON.stringify(made));
+    }
+    return true;
+  },
+  unit_add: async (ctx, target, index) => {
+    const units = target.units ?? [];
+    if (
+      !units.length ||
+      (await homesOn(target.id, unitFilter(units), ctx.key(`units-${index}`)))
+        .length
+    )
+      return false;
+    await callFunction("/map/code/add", {
+      method: "POST",
+      requestKey: ctx.key(`unit-add-${index}`),
+      body: { map: target.id, codes: units }
+    });
+    return true;
+  },
+  move: (ctx, target, index) =>
+    swapTerritory(
+      forMap(ctx, target, index, "map_move"),
+      target.territory_id,
+      String(ctx.proposal.data?.to_territory_id ?? "")
+    ),
+  rename: (ctx, target, index) =>
+    swapName(
+      forMap(ctx, target, index, "map_rename"),
+      target.previous ?? "",
+      target.value ?? ""
+    ),
+  location: async (ctx, target, index) => {
+    const place = ctx.locations?.[String(index)];
+    if (
+      !place ||
+      !(await swapLocation(
+        forMap(ctx, target, index, "map_location"),
+        target.previous,
+        JSON.stringify({ lat: place.lat, lng: place.lng })
+      ))
+    )
+      return false;
+    trackEvent(ANALYTICS_EVENTS.ADDRESS_GEOLOCATION_UPDATED);
+    return true;
+  }
+};
+
+// false when the map was worked or changed since.
+const EDIT_UNDO: Record<
+  MapEditChange,
+  (
+    ctx: Context,
+    target: MapEditTarget,
+    index: number,
+    applied: string
+  ) => Promise<boolean>
+> = {
+  floor_add: async (ctx, target, index, applied) => {
+    const floors = parseJson<number[]>(applied) ?? target.new_floors ?? [];
+    const homes = await homesOn(
+      target.id,
+      floorFilter(floors),
+      ctx.key(`floors-${index}`)
+    );
+    if (!homes.length || !untouched(homes)) return false;
+    // A floor can only come off the top or bottom.
+    for (const floor of [...floors].reverse()) {
+      await callFunction("/map/floor/remove", {
+        method: "POST",
+        requestKey: ctx.key(`floor-remove-${index}-${floor}`),
+        body: { map: target.id, floor }
+      });
+    }
+    return true;
+  },
+  unit_add: async (ctx, target, index) => {
+    const units = target.units ?? [];
+    const homes = await homesOn(
+      target.id,
+      unitFilter(units),
+      ctx.key(`units-${index}`)
+    );
+    if (!homes.length || !untouched(homes)) return false;
+    for (const code of units) {
+      await callFunction("/map/code/delete", {
+        method: "POST",
+        requestKey: ctx.key(`unit-delete-${index}-${code}`),
+        body: { map: target.id, code }
+      });
+    }
+    return true;
+  },
+  move: (ctx, target, index) =>
+    swapTerritory(
+      forMap(ctx, target, index, "map_move"),
+      String(ctx.proposal.data?.to_territory_id ?? ""),
+      target.territory_id
+    ),
+  rename: (ctx, target, index) =>
+    swapName(
+      forMap(ctx, target, index, "map_rename"),
+      target.value ?? "",
+      target.previous ?? ""
+    ),
+  location: (ctx, target, index, applied) =>
+    swapLocation(
+      forMap(ctx, target, index, "map_location"),
+      applied,
+      target.previous || null
+    )
+};
+
+const runMapsEdit = async (ctx: Context): Promise<Outcome> => {
+  const change = editChange(ctx.proposal);
+  const run = EDIT_RUN[change];
+  if (!run) return STALE;
+  const applied: Record<string, string> = {};
+  const failed: string[] = [];
+  let skipped = 0;
+  for (const [index, target] of editTargets(ctx.proposal).entries()) {
+    const place = ctx.locations?.[String(index)];
+    if (change !== "location" || place) {
+      try {
+        if (
+          await run(ctx, target, index, (part) => {
+            applied[index] = part;
+          })
+        )
+          applied[index] ??= place
+            ? JSON.stringify({ lat: place.lat, lng: place.lng })
+            : "";
+        else skipped++;
+      } catch (error) {
+        failed.push(`${target.name}: ${messageOf(error)}`);
+      }
+    }
+    ctx.onProgress?.(index + 1);
+  }
+  if (!Object.keys(applied).length)
+    return failed.length
+      ? { status: "failed", error: failed.join("; ") }
+      : STALE;
+  return done({
+    applied: JSON.stringify(applied),
+    skipped,
+    error: failed.join("; ") || undefined
+  });
+};
+
+const undoMapsEdit: Undo = async (ctx, state, left) => {
+  const undo = EDIT_UNDO[editChange(ctx.proposal)];
+  const targets = editTargets(ctx.proposal);
+  const applied = parseJson<Record<string, string>>(state.applied);
+  if (!applied || !undo) return left;
+  let kept = 0;
+  for (const [index, place] of Object.entries(applied)) {
+    const target = targets[Number(index)];
+    try {
+      if (!target || !(await undo(ctx, target, Number(index), place))) kept++;
+    } catch {
+      // Removed or changed by hand since; the other maps are still undone.
+      kept++;
+    }
+  }
+  if (kept === Object.keys(applied).length) return left;
+  return { status: "undone", skipped: kept };
 };
 
 const RUN: Partial<Record<Kind, (ctx: Context) => Promise<Outcome>>> = {
@@ -802,6 +1691,53 @@ const RUN: Partial<Record<Kind, (ctx: Context) => Promise<Outcome>>> = {
     });
   },
 
+  group_edit: runGroupEdit,
+  onboard: runOnboard,
+
+  link_members: async (ctx) => {
+    const before = linkMembersBefore(ctx.proposal);
+    // Those already on the link stay even when the roster lacks them.
+    const after = linkMembersAfter(ctx.proposal, ctx.choices).filter(
+      (id) => before.includes(id) || seen(ctx, [id]).length > 0
+    );
+    return (await swapLinkMembers(ctx, before, after, "members"))
+      ? done({ applied: JSON.stringify(after) })
+      : STALE;
+  },
+
+  group_links: runGroupLinks,
+
+  territory_code: async (ctx) =>
+    (await swapTerritoryCode(ctx, ctx.proposal.from, ctx.proposal.to))
+      ? done()
+      : STALE,
+
+  map_order: async (ctx) =>
+    (await swapMapOrder(
+      ctx,
+      orderIds(ctx.proposal.data?.before),
+      orderIds(ctx.proposal.data?.after)
+    ))
+      ? done()
+      : STALE,
+
+  unit_order: async (ctx) =>
+    (await swapUnitOrder(
+      ctx,
+      listOf(ctx.proposal.data?.before),
+      listOf(ctx.proposal.data?.after)
+    ))
+      ? done()
+      : STALE,
+
+  unit_rename: async (ctx) => {
+    const result = await swapUnitNames(ctx, unitRenames(ctx.proposal));
+    if (!result) return STALE;
+    return done({ applied: JSON.stringify(result.made), error: result.error });
+  },
+
+  maps_edit: runMapsEdit,
+
   unit_add: async (ctx) => {
     const target = ctx.proposal.target;
     const units = unitsOf(ctx.proposal);
@@ -956,6 +1892,7 @@ const undoRole: Undo = async (ctx, state, left) => {
 };
 
 const UNDO: Partial<Record<Kind, Undo>> = {
+  maps_edit: undoMapsEdit,
   role_change: undoRole,
   role_revoke: undoRole,
   role_grant: undoRole,
@@ -971,6 +1908,79 @@ const UNDO: Partial<Record<Kind, Undo>> = {
   share_link: undoCreated,
   pin_message: undoCreated,
   quick_link: undoCreated,
+  group_edit: undoGroupEdit,
+  onboard: undoOnboard,
+
+  // A delete answers false when aborted or the link is already gone.
+  group_links: async (ctx, state) =>
+    undoneOrLeft(
+      (
+        await changeEach(
+          (state.recordIds ?? []).map((id) => ({ id })),
+          async ({ id }) => {
+            const deleted = await deleteDataById("assignments", id, {
+              requestKey: ctx.key(`delete-${id}`)
+            });
+            if (
+              !deleted &&
+              (await getFirstItemOfList("assignments", `id="${id}"`, {
+                fields: "id",
+                requestKey: ctx.key(`still-${id}`)
+              }))
+            )
+              throw new Error("link not taken back");
+            return true;
+          }
+        )
+      ).failed
+    ),
+
+  link_members: async (ctx, state, left) =>
+    undone(
+      await swapLinkMembers(
+        ctx,
+        listOf(parseJson(state.applied)),
+        linkMembersBefore(ctx.proposal),
+        "members-back"
+      ),
+      left
+    ),
+
+  territory_code: async (ctx, _state, left) =>
+    undone(
+      await swapTerritoryCode(ctx, ctx.proposal.to, ctx.proposal.from),
+      left
+    ),
+
+  map_order: async (ctx, _state, left) =>
+    undone(
+      await swapMapOrder(
+        ctx,
+        orderIds(ctx.proposal.data?.after),
+        orderIds(ctx.proposal.data?.before)
+      ),
+      left
+    ),
+
+  unit_order: async (ctx, _state, left) =>
+    undone(
+      await swapUnitOrder(
+        ctx,
+        listOf(ctx.proposal.data?.after),
+        listOf(ctx.proposal.data?.before)
+      ),
+      left
+    ),
+
+  unit_rename: async (ctx, state, left) => {
+    const made = parseJson<UnitRename[]>(state.applied);
+    const renames = made?.length ? made : unitRenames(ctx.proposal);
+    const result = await swapUnitNames(
+      ctx,
+      renames.map(({ from, to }) => ({ from: to, to: from }))
+    );
+    return result && !result.error ? UNDONE : left;
+  },
 
   map_location: async (ctx, state, left) =>
     undone(
@@ -1053,7 +2063,8 @@ export const undoProposal = async (
   proposal: AssistantProposal,
   state: ProposalState,
   congregation: string,
-  changedSince: string
+  changedSince: string,
+  members?: CongregationMember[]
 ): Promise<Outcome> => {
   const undo = UNDO[proposal.kind];
   if (!undo) return { status: "done" };
@@ -1061,6 +2072,7 @@ export const undoProposal = async (
     {
       proposal,
       congregation,
+      members,
       key: (step) => `assistant-undo-${step}-${proposal.id}`
     },
     state,

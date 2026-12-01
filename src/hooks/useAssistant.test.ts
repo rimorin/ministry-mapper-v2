@@ -527,6 +527,26 @@ describe("useAssistant", () => {
     expect(callFunctionMock.mock.calls[1][1].body.image).toBe(photo);
   });
 
+  it("sends a file with its question, and asks again with it", async () => {
+    callFunctionMock.mockRejectedValueOnce(pbError(500, "Something failed."));
+    callFunctionMock.mockResolvedValue(answer());
+    const congregation = nextCongregation();
+    const { result } = renderHook(() => useAssistant(congregation));
+    const file = { name: "blocks.csv", text: "Blk 1,2-10,1-4" };
+
+    await act(() =>
+      result.current.ask("Add these to T01", undefined, undefined, file)
+    );
+    expect(callFunctionMock.mock.calls[0][1].body.file).toEqual(file);
+    await act(async () => result.current.retry(result.current.turns[0].id));
+    await waitFor(() => expect(result.current.turns[0]?.status).toBe("done"));
+    expect(callFunctionMock.mock.calls[1][1].body.file).toEqual(file);
+    expect(result.current.turns[0].file).toEqual(file);
+
+    await act(() => result.current.ask("Thanks"));
+    expect(callFunctionMock.mock.calls[2][1].body.file).toBeUndefined();
+  });
+
   it("sends no names from an answer that was not grounded", async () => {
     callFunctionMock.mockResolvedValueOnce(
       answer({
@@ -855,6 +875,72 @@ describe("useAssistant", () => {
       status: "error",
       error: "Something went wrong. Please try again."
     });
+    vi.unstubAllGlobals();
+  });
+
+  it("says the connection dropped when the stream ends before its answer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ type: "delta", text: "T01 " }) + "\n", {
+            headers: { "Content-Type": "application/x-ndjson" }
+          })
+      )
+    );
+    callFunctionMock.mockImplementation(async (_path, options) => {
+      const response = await options.fetch("/assistant/ask", {});
+      if (!response.ok)
+        throw pbError(response.status, (await response.json()).message);
+      return response.json();
+    });
+    const congregation = nextCongregation();
+    const { result } = renderHook(() => useAssistant(congregation));
+
+    await act(() => result.current.ask("Anything?"));
+
+    expect(result.current.turns[0]).toMatchObject({
+      status: "error",
+      question: "Anything?",
+      error: "The connection dropped before the answer finished. Try again."
+    });
+    vi.unstubAllGlobals();
+  });
+  it("says the connection dropped when the network fails mid-answer, and reports it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              new TextEncoder().encode(
+                JSON.stringify({ type: "delta", text: "T01 " }) + "\n"
+              )
+            );
+            controller.error(new TypeError("network error"));
+          }
+        });
+        return new Response(stream, {
+          headers: { "Content-Type": "application/x-ndjson" }
+        });
+      })
+    );
+    callFunctionMock.mockImplementation(async (_path, options) => {
+      const response = await options.fetch("/assistant/ask", {});
+      if (!response.ok)
+        throw pbError(response.status, (await response.json()).message);
+      return response.json();
+    });
+    const congregation = nextCongregation();
+    const { result } = renderHook(() => useAssistant(congregation));
+
+    await act(() => result.current.ask("Anything?"));
+
+    expect(result.current.turns[0]).toMatchObject({
+      status: "error",
+      error: "The connection dropped before the answer finished. Try again."
+    });
+    expect(captureExceptionMock).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });
@@ -1218,6 +1304,8 @@ describe("useAssistant record proposals", () => {
   it("renames a map after checking its name, and undoes it", async () => {
     const p = proposal();
     const { hook, congregation, turnId } = await withProposal(p);
+    // Saved: a save cut off answers undefined and is not reported done.
+    updateDataByIdMock.mockResolvedValue({ id: "m1" });
     getFirstItemOfListMock.mockResolvedValueOnce({
       id: "m1",
       description: "Blk 100A"
@@ -2311,6 +2399,30 @@ describe("useAssistant creating territories and maps", () => {
     )
   );
 
+  it("leaves out the floors a building does not have", async () => {
+    const p = proposal({
+      data: {
+        maps: [
+          { ...plan("Tower 1"), floors: 9, skip_floors: [4, 12, 13] },
+          plan("Blk 413")
+        ],
+        homes: 42
+      }
+    });
+    const { hook, turnId } = await withPlaces(p);
+    getFirstItemOfListMock.mockResolvedValueOnce(null);
+    createDataMock.mockResolvedValueOnce({ id: "t9" });
+    callFunctionMock.mockResolvedValue({ id: "m1" });
+    await act(() => hook.result.current.confirmProposal(turnId, p));
+    const first = callFunctionMock.mock.calls.find((c) => c[0] === "/map/add");
+    // floors counts every floor from the lowest, the skipped ones too.
+    expect(first?.[1].body).toMatchObject({
+      floors: 12,
+      start_floor: 2,
+      skip_floors: [4, 12, 13]
+    });
+  });
+
   it("creates the territory, then each map where the admin put it", async () => {
     const p = proposal({});
     const { hook, congregation, turnId } = await withPlaces(p);
@@ -2335,14 +2447,16 @@ describe("useAssistant creating territories and maps", () => {
       congregation,
       territory: "t9",
       floors: 12,
-      start_floor: 2
+      start_floor: 2,
+      skip_floors: []
     });
     // One map failing does not lose the other.
     expect(action(hook)).toMatchObject({
       status: "done",
       recordId: "t9",
       recordIds: ["m1"],
-      error: "Blk 413: Duplicate unit in sequence"
+      error: "Blk 413: Duplicate unit in sequence",
+      progress: 2
     });
 
     // A map moved into the new territory since is not this card's to delete.

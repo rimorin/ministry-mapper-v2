@@ -670,6 +670,7 @@
       "disabled": "あなたの会衆ではアシスタントが有効になっていません。",
       "limit": "本日の質問上限に達しました。明日もう一度お試しください。",
       "unavailable": "現在アシスタントは利用できません。",
+      "connection": "回答が終わる前に接続が切れました。もう一度お試しください。",
       "generic": "問題が発生しました。もう一度お試しください。"
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "リセットを準備",
       "calculate": "数値を計算",
       "territory_rounds": "カバー記録を確認",
-      "read_image": "写真を読み取りました"
+      "read_image": "写真を読み取りました",
+      "read_file": "ファイルを読み取りました"
     },
     "column": {
       "action": "操作",
@@ -834,7 +836,9 @@
       "completed_rounds": "完了した周回",
       "average_days": "平均日数",
       "open_since": "開始日",
-      "units": "部屋番号"
+      "units": "部屋番号",
+      "file": "ファイル",
+      "rows": "行数"
     },
     "reading": "質問を確認しています…",
     "showMore": "さらに {{count}} 件表示",
@@ -855,6 +859,7 @@
     },
     "copied": "コピーしました",
     "retry": "もう一度試す",
+    "retryQuestion": "もう一度試す: {{question}}",
     "scrollToLatest": "最新へ移動",
     "emptyTitle": "何を知りたいですか？",
     "emptyTitleChange": "何をお手伝いしましょうか？",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}} は管理者ではなくなります。",
       "warnRevoke": "{{name}} はこの会衆を開けなくなります。",
       "blockedLastAdmin": "この会衆には管理者が必要なため、この変更はできません。",
-      "confirm": "確定",
       "confirmAll": "{{count}}件すべて確定",
       "sureTitle": "よろしいですか？",
       "sureYes": "はい、変更します",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "新しい区域 {{code}}、{{name}}",
       "titleMapsCreate": "{{code}} の新しい地図",
       "newMapBuilding": "建物、{{lowest}} 階から {{top}} 階、各階 {{units}} 戸",
+      "newMapBuildingSkips": "建物、{{lowest}} 階から {{top}} 階（{{skipped}} 階なし）、各階 {{units}} 戸",
+      "fromFile": "ファイルの位置 {{latitude}}, {{longitude}}",
+      "doRename": "名前を変更",
+      "doMove": "移動",
+      "doSaveOrder": "順序を保存",
+      "doPin": "ピン留め",
+      "doSend": "送信",
+      "doMarkRead": "既読にする",
+      "doUnpin": "ピン留めを解除",
+      "doSetLocation": "位置を設定",
+      "doSetLocations": "位置を設定",
+      "doMakeLink": "リンクを作成",
+      "doReturn": "家を戻す",
+      "doAddFloors": "階を追加",
+      "titleEditFloorAdd": "{{count}} 件の地図に階を追加",
+      "titleEditUnitAdd": "{{count}} 件の地図に戸を追加",
+      "titleEditMove": "{{count}} 件の地図を {{code}} に移動",
+      "titleEditRename": "{{count}} 件の地図の名前を変更",
+      "titleEditLocation": "{{count}} 件の地図の位置を設定",
+      "warnSomeUnchanged": "{{maps}} はすでにあるため除外されます。",
+      "warnReplacesLocation": "いくつかの地図にはすでに位置があります。設定した位置で置き換えられます。",
+      "changingMaps": "{{count}} 件中 {{made}} 件の地図を変更しました…",
+      "skippedMaps": "{{count}} 件の地図はその後変更されたため、そのままにしました。",
+      "hasLocation": "位置は設定済み",
+      "unitsAndMore": "{{units}} ほか {{count}} 件",
+      "editFloorAdd": "{{floors}} 階、戸 {{units}}",
+      "editUnitAdd": "{{units}}（{{count}} 階すべてに）",
+      "editMoveFrom": "{{code}} から",
       "newMapHouses": "戸建て",
       "homes_one": "{{count}} 軒",
       "homes_other": "{{count}} 軒",
@@ -994,7 +1026,30 @@
       "pickOnMap": "地図で選ぶ",
       "noMapsYet": "地図はまだありません。区域ができてから追加を頼んでください。",
       "homesInAll_one": "合計 {{count}} 軒",
-      "homesInAll_other": "合計 {{count}} 軒"
+      "homesInAll_other": "合計 {{count}} 軒",
+      "titleGroupEdit": "グループを変更",
+      "titleLinkMembers": "地図の担当者を変更",
+      "titleGroupLinks": "{{code}} の地図",
+      "titleTerritoryCode": "区域コードを変更",
+      "titleMapOrder": "{{code}} の地図を並べ替え",
+      "titleUnitOrder": "ユニットを並べ替え",
+      "titleUnitRename": "ユニット番号を変更",
+      "warnDeletesMembers": "メンバーのいるグループを削除します。元に戻すとメンバーごと復元されます。",
+      "noAccounts": "アカウントなし",
+      "takenOff": "外す人：{{names}}",
+      "notOnLink": "{{names}} はこのリンクにいないため、変更はありません。",
+      "newOrder": "新しい順番",
+      "unitRenameKeeps": "すべての階で、各住戸の状況とメモはそのままです。",
+      "titleOnboard": "メンバーを追加",
+      "warnGrantsAdmin": "この人たちは管理者になり、この会衆のすべてにアクセスできます。",
+      "hideUnits": "ユニットを隠す",
+      "showUnits": "ユニットを表示",
+      "placedCount": "{{count}} 件中 {{placed}} 件の地図に場所が設定済み",
+      "showAllMaps": "すべての地図を表示",
+      "onlyUnplaced": "場所未設定の地図のみ",
+      "useAllFound": "見つかった {{count}} 件をすべて使用",
+      "creatingMaps": "{{count}} 件中 {{made}} 件の地図を作成…",
+      "warnFileRows": "ファイルには数字を含む行が {{rows}} 行ありますが、作成準備された地図は {{count}} 件です。漏れがないか確認してください。"
     },
     "suggestedQuestions": "質問の例",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "表をコピー",
     "downloadCsv": "CSVでダウンロード",
     "photo": {
-      "attach": "写真を添付",
       "remove": "写真を削除",
       "failed": "その写真は使用できませんでした。JPEG または PNG をお試しください。",
       "alt": "添付した写真"
+    },
+    "group": {
+      "puttingIn": "追加する人",
+      "takingOut": "外す人",
+      "noAccount": "{{names}} に当たるメンバーが見つからないため、追加されません。",
+      "notInGroup": "{{names}} はこのグループにいないため、変更はありません。",
+      "renamed": "{{from}} → {{to}}",
+      "new": "新しいグループ",
+      "deleteBody_one": "グループを削除します。{{count}}人のメンバーは会衆に残ります。",
+      "deleteBody_other": "グループを削除します。{{count}}人のメンバーは会衆に残ります。"
+    },
+    "batch": {
+      "takeOff": "{{name}} を外す",
+      "noAccount": "アカウントなし：このリンクはご自身で共有してください。"
+    },
+    "onboard": {
+      "summary": "{{role}}の役割が付きます。",
+      "summaryGroups": "{{role}}の役割が付き、{{groups}}に加わります。",
+      "noAccount": "アカウントが見つかりません。先にアプリで登録してもらう必要があります。",
+      "alreadyGroups": "すでにここで{{role}}なので、役割はそのままでグループにだけ加わります。",
+      "already": "すでにここで{{role}}なので、変更はありません。",
+      "notPicked": "まだ選ばれていません。",
+      "self": "ご自身なので、変更はありません。",
+      "sameAccount": "上の名前と同じアカウントです。",
+      "disabled": "アカウントが無効になっているためサインインできず、変更はありません。",
+      "more": "ほかにも一致するアカウントがあります。名前をもっと詳しく、またはメールアドレスを入力してください。"
+    },
+    "attach": "写真またはファイルを添付",
+    "file": {
+      "remove": "ファイルを削除",
+      "failed": "このファイルは使用できません。300 KB までの CSV、TSV、TXT、JSON ファイルを添付してください。"
     }
   },
   "myLinks": {

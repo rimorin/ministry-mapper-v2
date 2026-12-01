@@ -11,6 +11,7 @@ import {
   Copy,
   DoorClosed,
   Download,
+  FileText,
   History,
   House,
   Link,
@@ -146,6 +147,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   map_details: Building2,
   homes: House,
   read_image: Camera,
+  read_file: FileText,
   maps_near: Navigation,
   activity: Activity,
   who_worked: Users,
@@ -183,6 +185,8 @@ interface AssistantReplyProps {
   turn: AssistantTurn;
   // The latest turn: only it offers Try again, follow-ups and location.
   isLast: boolean;
+  // Try again takes the focus the Stop button had.
+  focusRetry?: boolean;
   // The answer arrived while the panel was open, so it is revealed as written.
   live: boolean;
   assistant: Pick<
@@ -211,6 +215,7 @@ interface AssistantReplyProps {
 const AssistantReply = ({
   turn,
   isLast,
+  focusRetry,
   live,
   assistant,
   origin,
@@ -554,6 +559,10 @@ const AssistantReply = ({
         variant="ghost"
         size="sm"
         className={STEADY_HOVER}
+        autoFocus={focusRetry && turn.status === "stopped"}
+        aria-label={t("assistant.retryQuestion", "Try again: {{question}}", {
+          question: turn.question
+        })}
         onClick={() => retry(turn.id)}
       >
         <RefreshCcw />
