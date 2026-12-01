@@ -1,3 +1,17 @@
+## [2.16.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.15.0...v2.16.0) (2026-12-01)
+
+### Features
+
+* a "What can you do?" starter for the assistant ([4f71416](https://github.com/rimorin/ministry-mapper-v2/commit/4f71416b1847469f6fe53eff17c643a0d471c67a))
+* assistant cards for groups, onboarding, map files and many maps ([4d624fd](https://github.com/rimorin/ministry-mapper-v2/commit/4d624fd83b4300162a072ef63bfd3a8985765a84))
+
+### Bug Fixes
+
+* assistant card fixes from review ([b3cd805](https://github.com/rimorin/ministry-mapper-v2/commit/b3cd80533ee65f65717fc20be1608c813b269178))
+* hide the delete button on a map's last unit ([8ea4da0](https://github.com/rimorin/ministry-mapper-v2/commit/8ea4da092886c9f566c702ec1c71882768576a4a))
+* keep browser translation from breaking the map page ([9fae7b4](https://github.com/rimorin/ministry-mapper-v2/commit/9fae7b4ffedf83ad98484cf6fe64e9891b85c230))
+* stop reporting ended sessions to Sentry ([09a71ac](https://github.com/rimorin/ministry-mapper-v2/commit/09a71ac25d88f6582d9b1f856504b804c4d2d5ee))
+
 ## [2.15.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.14.0...v2.15.0) (2026-11-28)
 
 ### Features
