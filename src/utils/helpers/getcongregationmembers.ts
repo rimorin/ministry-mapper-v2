@@ -80,8 +80,7 @@ const nameKey = (name: string) =>
 
 export const sameName = (a: string, b: string) => nameKey(a) === nameKey(b);
 
-// Whether two or more of people share a name, however each was typed: where
-// they do, an email tells them apart.
+// Whether a name is shared, however it was typed: an email then tells them apart.
 export const sharedNames = (people: Array<{ name: string }>) => {
   const counts = new Map<string, number>();
   for (const { name } of people) {

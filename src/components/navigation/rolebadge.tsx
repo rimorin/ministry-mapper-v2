@@ -9,8 +9,6 @@ const UserRoleBadge = ({ role }: UserRoleBadgeProps) => {
   if (!role) return <Badge variant="secondary">?</Badge>;
 
   switch (role) {
-    // Only Admin is filled with the brand colour; the others step down, and none
-    // borrows a feedback colour such as success, which means "it worked".
     case USER_ACCESS_LEVELS.PUBLISHER.CODE:
       return <Badge variant="outline">{t("user.roles.publisher")}</Badge>;
     case USER_ACCESS_LEVELS.READ_ONLY.CODE:

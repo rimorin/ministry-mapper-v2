@@ -52,8 +52,7 @@ const ALL_ROLES = "all";
 const ALL_GROUPS = "all";
 const NO_GROUP = "none";
 
-// The order roles are listed and offered as filters in, most access first:
-// the role field's order, reversed.
+// Most access first: the role field's order, reversed.
 const ROLE_FILTERS = [
   { code: USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE, key: "administrator" },
   { code: USER_ACCESS_LEVELS.CONDUCTOR.CODE, key: "conductor" },
@@ -113,8 +112,7 @@ const UserList = ({
   const inRole = (user: (typeof users)[number]) =>
     role === ALL_ROLES || user.role === role;
   const inChosenRole = matched.filter(inRole);
-  // The role chips and the group menu each count the people the search and
-  // the other's choice leave, so a count is what choosing it shows.
+  // Each count is what choosing it would show, given the other filter.
   const groupOptions = [
     {
       value: ALL_GROUPS,
@@ -140,8 +138,7 @@ const UserList = ({
         ]
       : [])
   ];
-  // A group deleted since it was chosen, or every group gone with the menu,
-  // leaves nothing to show or undo the filter, so it lapses to all.
+  // A deleted group can't be shown or undone, so it lapses to all.
   const chosenGroup =
     groups.length > 0 && groupOptions.some(({ value }) => value === group)
       ? group
@@ -155,7 +152,6 @@ const UserList = ({
       ? held.length === 0
       : held.some(({ id }) => id === chosenGroup);
   };
-  // Roles nobody holds are left out.
   const roles = ROLE_FILTERS.filter((filter) =>
     users.some((user) => user.role === filter.code)
   ).map((filter) => ({
@@ -181,12 +177,9 @@ const UserList = ({
               aria-label={t("user.searchNameOrEmail", "Search name or email")}
             />
           </InputGroup>
-          {/* A menu, not a second row of chips: two rows each led by "All"
-              read as more roles, and groups keep being added. */}
           {groups.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
-                // Says what it filters, and keeps the group shown in the name.
                 aria-label={`${t("groups.filter", "Filter by group")}: ${chosenLabel}`}
                 render={
                   <Button variant="outline" className="max-w-[45%] shrink-0" />
@@ -325,8 +318,7 @@ const UserList = ({
   );
 };
 
-// The People sheet's tabs. Inside the panel, so each opening starts on
-// Members with no filter, as the panel's content unmounts on close.
+// Inside the panel, so each opening starts afresh on Members.
 const People = ({
   handleSelect,
   users,
@@ -336,7 +328,6 @@ const People = ({
 }) => {
   const { t } = useTranslation();
   const [tab, setTab] = useState("members");
-  // Set from the Groups tab, which links to the people in no group.
   const [initialGroup, setInitialGroup] = useState(ALL_GROUPS);
 
   return (
@@ -355,7 +346,7 @@ const People = ({
         <TabsTrigger value="groups">{t("groups.title", "Groups")}</TabsTrigger>
       </TabsList>
       <TabsContent value="members" className="flex min-h-0 flex-col">
-        {/* Keyed, so a panel still leaving takes the filter too. */}
+        {/* Keyed: the panel may still be leaving when the filter is set. */}
         <UserList
           key={initialGroup}
           handleSelect={handleSelect}

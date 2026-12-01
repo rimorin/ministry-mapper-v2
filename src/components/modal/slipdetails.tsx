@@ -71,7 +71,7 @@ const ConfirmSlipDetails = NiceModal.create(
     // Who this dialog has seen on which link; null until a load brings the
     // links, since a roster without them cannot say what is new.
     const [seenLinks, setSeenLinks] = useState<Set<string> | null>(null);
-    // Confirm was tapped with nobody in either box.
+    // Confirm was pressed with nobody named.
     const [askWho, setAskWho] = useState(false);
     const chooseAssignees = (next: CongregationMember[]) => {
       setAssignees(next);
@@ -80,9 +80,7 @@ const ConfirmSlipDetails = NiceModal.create(
     };
 
     const isPublisherRoleEnabled = usePublisherRoleEnabled();
-    // The layout follows the flag as it is on opening, so it is final at once:
-    // a flag that turns on later does not rebuild it under the person typing.
-    // Only the picker waits for the roster, and says so.
+    // Read once, so a flag that arrives late cannot rebuild the form mid-typing.
     const [offersMembers] = useState(
       () => Boolean(policy.congregation) && isPublisherRoleEnabled
     );
@@ -122,17 +120,20 @@ const ConfirmSlipDetails = NiceModal.create(
       .filter(Boolean)
       .join(", ");
     const peopleCount = assignees.length + others.length;
-    // A typed name that is one member's, who could find the map under My Maps
-    // instead. A name two members share stays typed: which one is unknown.
-    const typedMembers = others
-      .flatMap((typed) => {
-        const named = members.filter((member) => sameName(member.name, typed));
-        return named.length === 1 &&
-          !named[0].maps.some((held) => held.map === mapId)
-          ? named
-          : [];
-      })
-      .filter((member, index, all) => all.indexOf(member) === index);
+    // Typed names that are exactly one member's, offered their account.
+    const typedMembers = [
+      ...new Set(
+        others.flatMap((typed) => {
+          const named = members.filter((member) =>
+            sameName(member.name, typed)
+          );
+          return named.length === 1 &&
+            !named[0].maps.some((held) => held.map === mapId)
+            ? named
+            : [];
+        })
+      )
+    ];
     const sendToAccount = (member: CongregationMember) => {
       chooseAssignees([...assignees, member]);
       setName(
@@ -169,8 +170,7 @@ const ConfirmSlipDetails = NiceModal.create(
         notifyWarning(t("slip.selectExpiryValidation"));
         return;
       }
-      // With the picker the name box is not required, so whether anyone is
-      // on the link is checked here, in words that cover both boxes.
+      // Beside the picker the name box is optional, so it is checked here.
       if (offersMembers && peopleCount === 0) {
         setAskWho(true);
         return;
@@ -470,7 +470,6 @@ const ConfirmSlipDetails = NiceModal.create(
                     }
                     changeValue={name}
                     focus={!offersMembers}
-                    // Without the picker the name is all there is to fill.
                     required={!offersMembers}
                   />
                   {offersMembers && (
@@ -552,8 +551,7 @@ const ConfirmSlipDetails = NiceModal.create(
                     requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
                     userPermission={policy.userRole}
                   >
-                    {/* Not before the roster: a typed name that is a member's
-                        is offered their account first. */}
+                    {/* Waits for the roster, which checks typed names. */}
                     <SubmitButton
                       pending={isCreating}
                       disabled={offersMembers && roster === "loading"}

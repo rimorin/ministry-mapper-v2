@@ -40,10 +40,8 @@ const GroupList = ({
   onShowUngrouped
 }: {
   congregation: string;
-  // The Members tab's people, so the count of those in no group matches what
-  // onShowUngrouped then shows there.
+  // The Members tab's people, so the count matches what it then shows.
   listed: userDetails[];
-  // Shows the people in no group, on the Members tab.
   onShowUngrouped: () => void;
 }) => {
   const { t } = useTranslation();
@@ -66,7 +64,7 @@ const GroupList = ({
   }, [congregation, version]);
 
   const roster = members ?? [];
-  // Only those a group can take, so adding them brings the count to zero.
+  // Only those a group can take, so the count can reach zero.
   const ungrouped = listed.filter(
     (person) =>
       roster.some((member) => member.id === person.userId) &&

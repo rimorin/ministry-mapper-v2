@@ -49,8 +49,8 @@ import {
 } from "../../utils/helpers/getcongregationmembers";
 import { ANALYTICS_EVENTS, trackEvent } from "../../utils/analytics";
 
-// What /user/search returns: an email is masked unless the person is a member
-// already or their whole address was typed.
+// From /user/search: the email is masked unless they are a member already or
+// it was typed in full.
 interface FoundUser {
   id: string;
   name: string;
@@ -74,16 +74,14 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const [chosenGroups, setChosenGroups] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [query, setQuery] = useState("");
-  // A search has answered since the box reached the minimum. Until then
-  // there is no result to keep on screen while the next one runs.
-  const [searched, setSearched] = useState(false);
-  const [searchFailed, setSearchFailed] = useState(false);
+  const tooShort = query.trim().length < MIN_SEARCH_LENGTH;
+  // The last search's outcome, kept on screen while the next one runs.
+  const [answer, setAnswer] = useState<"none" | "found" | "failed">("none");
   const [searchResults, setSearchResults] = React.useState<FoundUser[]>([]);
   const [selectedUser, setSelectedUser] = React.useState<FoundUser | null>(
     null
   );
   const userId = selectedUser?.id ?? "";
-  // Said under the search, beside what it is about.
   const [personError, setPersonError] = useState("");
   const [isSearching, setIsSearching] = React.useState(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
@@ -180,10 +178,8 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
           )
         ).catch(notifyError);
 
-        // The backend emails them: nothing else tells them to sign in.
         notifySuccess(
           t("user.added", "{{name}} added as {{role}}. They'll get an email.", {
-            // An account may have no name; its email then stands in.
             name: selectedUser.name || selectedUser.email,
             role: getRoleDisplayName(userRole)
           })
@@ -199,7 +195,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     const controller = new AbortController();
     abortControllerRef.current = controller;
     setIsSearching(true);
-    setSearchFailed(false);
+    setAnswer((last) => (last === "failed" ? "none" : last));
 
     try {
       const { users } = await callFunction("/user/search", {
@@ -211,13 +207,11 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
       });
       if (controller.signal.aborted) return;
       setSearchResults(users as FoundUser[]);
-      setSearched(true);
-      setSearchFailed(false);
+      setAnswer("found");
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error)) return;
-      // Said in the list, beside the search, and still reported. Not "No one
-      // found", and no earlier results left to pick as if they matched.
-      setSearchFailed(true);
+      // Cleared, so nothing from an earlier search can be picked as a match.
+      setAnswer("failed");
       setSearchResults([]);
       Sentry.captureException(error);
     } finally {
@@ -230,7 +224,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     { reason }: { reason: string }
   ) => {
     if (reason === "item-press") return;
-    // Typed over, the box no longer names who was picked, so nobody is.
+    // Typing over a pick drops it.
     if (selectedUser && inputValue !== selectedUser.name) setSelectedUser(null);
 
     abortControllerRef.current?.abort();
@@ -240,11 +234,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
 
     setQuery(inputValue);
     setPersonError("");
-    // The search refuses fewer characters, so nobody can list everyone.
+    // The minimum stops anyone listing everyone.
     if (inputValue.trim().length < MIN_SEARCH_LENGTH) {
       setSearchResults([]);
-      setSearched(false);
-      setSearchFailed(false);
+      setAnswer("none");
       setIsSearching(false);
       return;
     }
@@ -287,7 +280,6 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
               }}
             >
               <ComboboxInputGroup>
-                {/* Not required: Add says what is missing, under the box. */}
                 <ComboboxInput
                   placeholder={t(
                     "user.searchByNameOrEmail",
@@ -303,25 +295,21 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 </ComboboxActions>
               </ComboboxInputGroup>
               <ComboboxContent>
-                {/* The last answer stays while the next search runs (the
-                    spinner in the box shows it), so the list does not
-                    shrink and grow with every letter. */}
                 <ComboboxStatus>
-                  {query.trim().length < MIN_SEARCH_LENGTH
+                  {tooShort
                     ? t("user.searchMinLength", "Type at least 3 characters.")
-                    : searchFailed
+                    : answer === "failed"
                       ? t(
                           "user.searchFailed",
                           "The search did not work. Try again in a moment."
                         )
-                      : !searched && t("common.searching", "Searching...")}
+                      : answer === "none" &&
+                        t("common.searching", "Searching...")}
                 </ComboboxStatus>
-                {/* Always mounted, as Base UI needs for its announcement;
-                    empty:hidden drops the padding while it has nothing to say. */}
+                {/* Kept mounted for Base UI's announcement. */}
                 <ComboboxEmpty className="empty:hidden">
-                  {query.trim().length >= MIN_SEARCH_LENGTH &&
-                    searched &&
-                    !searchFailed &&
+                  {!tooShort &&
+                    answer === "found" &&
                     t(
                       "user.noAccountFound",
                       "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
@@ -351,8 +339,6 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 </ComboboxList>
               </ComboboxContent>
             </Combobox>
-            {/* The box keeps only the name; the email tells apart two people
-                who share it. */}
             {selectedUser && (
               <p className="text-xs text-muted-foreground">
                 {selectedUser.email}

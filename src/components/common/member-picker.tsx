@@ -66,8 +66,6 @@ interface MemberPickerProps {
   // each person's email, no map status or group chips, and the form lists
   // the people picked itself.
   roster?: boolean;
-  // The members are still on their way, or never came: the list says so
-  // in place of "No results".
   status?: "loading" | "failed";
 }
 
@@ -455,7 +453,7 @@ const MemberSheet = (props: MemberPickerProps) => {
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      {/* Base UI's trigger, so the panel knows a tap opened it. */}
+      {/* Base UI's trigger, so initialFocus can tell a tap. */}
       <DrawerTrigger
         aria-label={label}
         className="flex min-h-11 w-full items-center gap-1 rounded-md border border-input bg-transparent py-1.5 pr-3 pl-2 text-left text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -480,9 +478,7 @@ const MemberSheet = (props: MemberPickerProps) => {
         />
       </DrawerTrigger>
       <DrawerPrimitive.VirtualKeyboardProvider>
-        {/* Opened by a tap, the panel takes focus rather than the search:
-            most picks are a group chip and a few taps, and the keyboard
-            would cover half the list. A tap on the search brings it up. */}
+        {/* A tap opens it without the keyboard, which would cover the list. */}
         <DrawerContent
           ref={popupRef}
           initialFocus={(openType) =>
@@ -524,9 +520,7 @@ const MemberSheet = (props: MemberPickerProps) => {
               {groups.chips.length > 0 && (
                 <GroupChips groups={groups} className="-mx-4 px-4" />
               )}
-              {/* Labelled, so it does not read as a second row of filters,
-                    and there from the start, so the first pick does not push
-                    the list down under the next tap. */}
+              {/* Always there, so the first pick does not move the list. */}
               {!roster && (
                 <div className="flex min-h-8 items-center gap-2">
                   {shown.length === 0 ? (
@@ -538,7 +532,6 @@ const MemberSheet = (props: MemberPickerProps) => {
                       <span className="shrink-0 text-xs font-medium text-muted-foreground">
                         {t("slip.chosen", "Chosen")} ({shown.length})
                       </span>
-                      {/* The fade says the row runs on past the edge. */}
                       <ComboboxChips className="min-w-0 flex-1 flex-nowrap overflow-x-auto p-0 pr-6 mask-r-from-[calc(100%-1.5rem)]">
                         {shown.map((member) => (
                           <ComboboxChip

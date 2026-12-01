@@ -201,7 +201,6 @@ describe("InviteUser", () => {
     expect(pb.captureException).toHaveBeenCalledWith(failure);
   });
 
-  // A list that shrank to "Searching..." and grew back flashed on every letter.
   it("keeps the last answer on screen while the next search runs", async () => {
     pb.callFunction.mockResolvedValue({ users: [] });
     const user = userEvent.setup();
@@ -216,6 +215,24 @@ describe("InviteUser", () => {
 
     expect(screen.getByText(/No one found/)).toBeInTheDocument();
     expect(screen.queryByText("Searching...")).toBeNull();
+  });
+
+  it("says it is searching again once a failed search is retried", async () => {
+    const user = userEvent.setup();
+    void open();
+    const box = await screen.findByPlaceholderText("Name, or their full email");
+    await user.type(box, "mei");
+    await screen.findByRole("option", { name: /Mei Ling/ });
+
+    pb.callFunction.mockRejectedValueOnce(new Error("offline"));
+    await user.type(box, "l");
+    await screen.findByText("The search did not work. Try again in a moment.");
+
+    pb.callFunction.mockReturnValue(new Promise(() => {}));
+    await user.type(box, "i");
+
+    expect(await screen.findByText("Searching...")).toBeInTheDocument();
+    expect(screen.queryByText(/No one found/)).toBeNull();
   });
 
   it("marks a member already here, and does not offer them", async () => {
