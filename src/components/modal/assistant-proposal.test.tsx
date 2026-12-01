@@ -928,6 +928,24 @@ describe("AssistantProposalCard for groups, links and structure", () => {
     expect(screen.getByText("Taken off: Ann Tan")).toBeInTheDocument();
   });
 
+  it("keeps a link holder the roster lacks when the accounts are changed", async () => {
+    showWith({
+      ...base,
+      id: "lm2",
+      kind: "link_members",
+      target: { id: "m1", name: "Blk 301" },
+      items: [{ id: "a1", map: "m1", label: "Ann Tan, Old Account" }],
+      people: [],
+      data: { before: ["u9", "u1"], remove: [] }
+    });
+    // Ann's chip is the only one: u9 is not on the roster.
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(handlers.onStatus).toHaveBeenLastCalledWith({
+      choices: { final: ["u9"] },
+      assignees: ["u9"]
+    });
+  });
+
   it("lists unit renames and the new order of maps", () => {
     const { unmount } = showWith({
       ...base,

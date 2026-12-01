@@ -12,6 +12,8 @@ interface AssistantLinkAccountsProps {
   // The accounts the link will be given to, by user id.
   value: string[];
   onChange: (assignees: string[]) => void;
+  // Replaces the note on what happens to those chosen.
+  hint?: string;
 }
 
 // The accounts a link card gives its map to. A name that fits one member
@@ -21,7 +23,8 @@ const AssistantLinkAccounts = ({
   people,
   members,
   value,
-  onChange
+  onChange,
+  hint
 }: AssistantLinkAccountsProps) => {
   const { t } = useTranslation();
   const memberOf = (id: string) => members.find((member) => member.id === id);
@@ -101,10 +104,11 @@ const AssistantLinkAccounts = ({
       ))}
       <p className="text-xs text-muted-foreground">
         {value.length > 0
-          ? t(
+          ? (hint ??
+            t(
               "assistant.action.accountsHint",
               "They are emailed and find the map under My Maps. Undo takes the map back, not the email."
-            )
+            ))
           : t(
               "assistant.action.accountsNone",
               "No account chosen, so you share the link yourself."
