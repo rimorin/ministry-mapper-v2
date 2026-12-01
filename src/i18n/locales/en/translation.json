@@ -923,6 +923,7 @@
       "accountFor": "{{name}} may be",
       "accountIs": "{{name}} is {{account}}.",
       "accountsHint": "They are emailed and find the map under My Maps. Undo takes the map back, not the email.",
+      "linkMembersHint": "Those added are emailed and find the map under My Maps. Undo puts back who had it, not the email.",
       "accountsNone": "No account chosen, so you share the link yourself.",
       "inMyMaps": "In My Maps for {{names}}",
       "reportBody": "The congregation's report will be emailed to you.",

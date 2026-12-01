@@ -917,12 +917,23 @@ const AssistantProposalCard = ({
                 people={proposal.people ?? []}
                 members={members}
                 value={after}
-                onChange={(final) =>
+                hint={t(
+                  "assistant.action.linkMembersHint",
+                  "Those added are emailed and find the map under My Maps. Undo puts back who had it, not the email."
+                )}
+                onChange={(final) => {
+                  // Accounts not on the roster are not in the picker, so stay.
+                  const kept = [
+                    ...after.filter(
+                      (id) => !members.some((member) => member.id === id)
+                    ),
+                    ...final
+                  ];
                   onStatus({
-                    choices: { ...state?.choices, final },
-                    assignees: final
-                  })
-                }
+                    choices: { ...state?.choices, final: kept },
+                    assignees: kept
+                  });
+                }}
               />
             ) : (
               change(

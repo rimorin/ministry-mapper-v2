@@ -35,7 +35,9 @@ vi.mock("../utils/pocketbase", () => ({
   callFunction: callFunctionMock,
   pb: {
     cancelRequest: cancelRequestMock,
-    collection: () => ({ getOne: getOneMock, getList: countMock })
+    collection: () => ({ getOne: getOneMock, getList: countMock }),
+    filter: (expr: string, params: Record<string, string>) =>
+      expr.replace(/\{:(\w+)\}/g, (_, name: string) => `"${params[name]}"`)
   },
   getFirstItemOfList: getFirstItemOfListMock,
   getList: getListMock,

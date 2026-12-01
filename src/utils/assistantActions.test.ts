@@ -237,6 +237,50 @@ describe("assistant actions for groups, links and structure", () => {
     expect(pb.callFunction).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the renames an Undo cut off partway, so Undo can finish them", async () => {
+    const rename: AssistantProposal = {
+      ...base,
+      id: "p3",
+      kind: "unit_rename",
+      target: { id: "m1", name: "Blk 412" },
+      data: {
+        renames: [
+          { from: "01", to: "1A" },
+          { from: "02", to: "2A" }
+        ]
+      }
+    };
+    pb.callFunction
+      .mockResolvedValueOnce({ codes: ["1A", "2A"] })
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error("offline"));
+    const first = await undoProposal(
+      rename,
+      { status: "done" },
+      "c1",
+      "changed"
+    );
+    expect(first).toMatchObject({ status: "done", error: "offline" });
+    expect(JSON.parse(first.applied!)).toEqual([{ from: "02", to: "2A" }]);
+
+    pb.callFunction.mockReset();
+    pb.callFunction
+      .mockResolvedValueOnce({ codes: ["01", "2A"] })
+      .mockResolvedValueOnce({});
+    expect(
+      await undoProposal(
+        rename,
+        { status: "done", applied: first.applied },
+        "c1",
+        "changed"
+      )
+    ).toMatchObject({ status: "undone" });
+    expect(pb.callFunction).toHaveBeenLastCalledWith(
+      "/map/code/rename",
+      expect.objectContaining({ body: { map: "m1", from: "2A", to: "02" } })
+    );
+  });
+
   it("renames a unit to its own number in a new case", async () => {
     pb.callFunction.mockResolvedValueOnce({ codes: ["a", "b"] });
     expect(
@@ -485,7 +529,7 @@ describe("assistant changes to many maps", () => {
     ]);
   });
 
-  it("keeps a map left part done for Undo, and undoes past one that fails", async () => {
+  it("keeps a map left part done for Undo, and keeps one whose undo fails for another try", async () => {
     const floors = edit(
       "floor_add",
       [
@@ -534,7 +578,8 @@ describe("assistant changes to many maps", () => {
       "c1",
       "changed"
     );
-    expect(undone).toMatchObject({ status: "undone", skipped: 1 });
+    expect(undone).toMatchObject({ status: "done", failed: 1, skipped: 0 });
+    expect(JSON.parse(undone.applied!)).toEqual({ "1": "[13]" });
     expect(pb.callFunction).toHaveBeenCalledWith(
       "/map/floor/remove",
       expect.objectContaining({ body: { map: "m1", floor: 13 } })
@@ -542,6 +587,23 @@ describe("assistant changes to many maps", () => {
     expect(pb.callFunction).not.toHaveBeenCalledWith(
       "/map/floor/remove",
       expect.objectContaining({ body: { map: "m1", floor: 14 } })
+    );
+
+    // Undo again takes back only Blk 2, now that it works.
+    pb.callFunction.mockReset();
+    pb.callFunction.mockResolvedValue({});
+    expect(
+      await undoProposal(
+        floors,
+        { status: "done", applied: undone.applied },
+        "c1",
+        "changed"
+      )
+    ).toMatchObject({ status: "undone" });
+    expect(pb.callFunction).toHaveBeenCalledTimes(1);
+    expect(pb.callFunction).toHaveBeenCalledWith(
+      "/map/floor/remove",
+      expect.objectContaining({ body: { map: "m2", floor: 13 } })
     );
   });
 

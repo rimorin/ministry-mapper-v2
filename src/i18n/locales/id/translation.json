@@ -923,6 +923,7 @@
       "accountFor": "{{name}} mungkin",
       "accountIs": "{{name}} adalah {{account}}.",
       "accountsHint": "Mereka menerima email dan menemukan peta di Peta saya. Urungkan menarik kembali peta, bukan emailnya.",
+      "linkMembersHint": "Yang ditambahkan menerima email dan menemukan peta di Peta Saya. Batalkan mengembalikan siapa yang memegangnya, bukan emailnya.",
       "accountsNone": "Tidak ada akun yang dipilih, jadi Anda membagikan tautannya sendiri.",
       "inMyMaps": "Di Peta saya milik {{names}}",
       "reportBody": "Laporan sidang akan dikirim ke email Anda.",

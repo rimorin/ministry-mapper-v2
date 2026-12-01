@@ -1225,7 +1225,10 @@ const floorFilter = (floors: number[]) =>
   `(${floors.map((floor) => `floor=${floor}`).join(" || ")})`;
 
 const unitFilter = (units: string[]) =>
-  `(${units.map((code) => `code="${code}"`).join(" || ")})`;
+  pb.filter(
+    `(${units.map((_, i) => `code={:c${i}}`).join(" || ")})`,
+    Object.fromEntries(units.map((code, i) => [`c${i}`, code]))
+  );
 
 // false when the map changed since. record keeps what a change made in
 // several steps has done so far, for Undo.
@@ -1412,17 +1415,27 @@ const undoMapsEdit: Undo = async (ctx, state, left) => {
   const applied = parseJson<Record<string, string>>(state.applied);
   if (!applied || !undo) return left;
   let kept = 0;
+  let undone = 0;
+  // Kept for another try.
+  const failed: Record<string, string> = {};
   for (const [index, place] of Object.entries(applied)) {
-    const target = targets[Number(index)];
     try {
-      if (!target || !(await undo(ctx, target, Number(index), place))) kept++;
+      if (await undo(ctx, targets[Number(index)], Number(index), place))
+        undone++;
+      else kept++;
     } catch {
-      // Removed or changed by hand since; the other maps are still undone.
-      kept++;
+      failed[index] = place;
     }
   }
-  if (kept === Object.keys(applied).length) return left;
-  return { status: "undone", skipped: kept };
+  const retry = Object.keys(failed).length;
+  if (retry)
+    return {
+      status: "done",
+      applied: JSON.stringify(failed),
+      failed: retry,
+      skipped: kept
+    };
+  return undone ? { status: "undone", skipped: kept } : left;
 };
 
 const RUN: Partial<Record<Kind, (ctx: Context) => Promise<Outcome>>> = {
@@ -1979,7 +1992,17 @@ const UNDO: Partial<Record<Kind, Undo>> = {
       ctx,
       renames.map(({ from, to }) => ({ from: to, to: from }))
     );
-    return result && !result.error ? UNDONE : left;
+    if (!result) return left;
+    if (!result.error) return UNDONE;
+    // Keeps the renames still to take back, for another Undo.
+    const back = result.made.map(({ to }) => to);
+    return {
+      status: "done",
+      applied: JSON.stringify(
+        renames.filter(({ from }) => !back.includes(from))
+      ),
+      error: result.error
+    };
   },
 
   map_location: async (ctx, state, left) =>
@@ -2039,7 +2062,7 @@ const UNDO: Partial<Record<Kind, Undo>> = {
     if (!target || !units.length) return { status: "done" };
     const homes = await homesOn(
       target.id,
-      `(${units.map((code) => `code="${code}"`).join(" || ")})`,
+      unitFilter(units),
       ctx.key("unit-check")
     );
     if (!untouched(homes)) return left;
