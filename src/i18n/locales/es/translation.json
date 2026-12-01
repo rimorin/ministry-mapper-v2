@@ -284,7 +284,7 @@
     "manageUsers": "Gestionar miembros",
     "people": "Personas",
     "members": "Miembros",
-    "inviteUser": "Invitar miembro",
+    "inviteUser": "Añadir miembro",
     "accessLevel": "Nivel de acceso",
     "profile": "Perfil",
     "account": "Cuenta",
@@ -298,14 +298,13 @@
       "conductorHint": "Puede actualizar los mapas y entregarlos a los publicadores.",
       "administratorHint": "Puede gestionarlo todo: territorios, mapas, miembros y ajustes."
     },
-    "invite": "Invitar",
-    "dontInviteSelf": "Por favor, no te invites a ti mismo.",
+    "invite": "Añadir",
     "selectUserRequired": "Elige a alguien de los resultados.",
     "accessGranted": "Se concedió acceso de {{role}}.",
     "removeFromCongregation": "Quitar de la congregación",
     "removeTitle": "¿Quitar a {{name}}?",
     "removeMessage": "Pierde el acceso a esta congregación y deja sus mapas y grupos.",
-    "inviteDescription": "Busca a alguien y elige su nivel de acceso.",
+    "inviteDescription": "Busca a alguien que ya haya iniciado sesión en Ministry Mapper y elige su nivel de acceso.",
     "searchByNameOrEmail": "Buscar por nombre o correo electrónico",
     "allRoles": "Todos",
     "filterByRole": "Filtrar por rol",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "Elige el nivel de acceso de este miembro.",
     "updateMemberDescription": "Elige el nivel de acceso y los grupos de este miembro.",
     "alreadyInCongregation": "Ya es miembro de esta congregación.",
-    "profileAndNotifications": "Perfil y notificaciones"
+    "profileAndNotifications": "Perfil y notificaciones",
+    "searchMinLength": "Escribe al menos 3 caracteres.",
+    "alreadyMember": "Ya es miembro"
   },
   "groups": {
     "title": "Grupos",
@@ -322,7 +323,7 @@
     "emptyDescription": "Añade tus grupos de predicación, un grupo de idioma o a quienes apoyan a la congregación.",
     "noneYet": "Aún no hay grupos. Créalos en la pestaña Grupos.",
     "new": "Nuevo grupo",
-    "namePlaceholder": "Grupo 3",
+    "namePlaceholder": "p. ej., Grupo 3",
     "nameRequired": "Ponle un nombre al grupo.",
     "nameTaken": "Ya hay un grupo llamado {{name}}.",
     "members": "Miembros",
@@ -339,7 +340,9 @@
     "deleteMessage": "Solo se elimina el grupo. Sus miembros y sus mapas no cambian.",
     "filter": "Filtrar por grupo",
     "noneInGroup": "Nadie en {{group}} coincide.",
-    "searchAll": "Buscar en todos los grupos"
+    "searchAll": "Buscar en todos los grupos",
+    "edit": "Editar grupo",
+    "none": "Sin grupo"
   },
   "congregation": {
     "congregation": "Congregación",

@@ -33,7 +33,14 @@ const EditGroup = lazy(() => import("../modal/editgroup"));
 const NEW_GROUP: CongregationGroup = { id: "", name: "", members: [] };
 
 // The Groups tab of People: the congregation's groups, each opened to change.
-const GroupList = ({ congregation }: { congregation: string }) => {
+const GroupList = ({
+  congregation,
+  onShowUngrouped
+}: {
+  congregation: string;
+  // Shows the people in no group, on the Members tab.
+  onShowUngrouped: () => void;
+}) => {
   const { t } = useTranslation();
   const { showModal } = useModalManagement();
   const [groups, setGroups] = useState<CongregationGroup[]>();
@@ -147,11 +154,16 @@ const GroupList = ({ congregation }: { congregation: string }) => {
       )}
       <div className="flex flex-col gap-2 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end">
         {!!groups?.length && ungrouped.length > 0 && (
-          <p className="text-center text-sm text-muted-foreground sm:mr-auto sm:text-left">
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto p-0 text-muted-foreground sm:mr-auto"
+            onClick={onShowUngrouped}
+          >
             {t("groups.ungrouped", "{{count}} people aren't in a group", {
               count: ungrouped.length
             })}
-          </p>
+          </Button>
         )}
         <Button
           type="button"

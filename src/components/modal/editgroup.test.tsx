@@ -95,10 +95,17 @@ describe("EditGroup", () => {
     const user = userEvent.setup();
     void open(group3);
 
-    expect(await screen.findByText("sam@alpha.test")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Edit group" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sam Lee")).toBeInTheDocument();
+    // Emails only tell apart two people of one name.
+    expect(screen.queryByText("sam@alpha.test")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remove Sam Lee" }));
     await waitFor(() =>
-      expect(screen.queryByText("sam@alpha.test")).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Remove Sam Lee" })
+      ).not.toBeInTheDocument()
     );
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -110,6 +117,20 @@ describe("EditGroup", () => {
         expect.anything()
       )
     );
+  });
+
+  it("shows an email only to tell apart two people of one name", async () => {
+    render(<></>);
+    void NiceModal.show(EditGroup, {
+      congregation: "cong1",
+      group: { id: "g1", name: "Group 3", members: ["sam", "sam2"] },
+      // Told apart however each was typed.
+      members: [...roster, person("sam2", "sam  lee")],
+      taken: []
+    });
+
+    expect(await screen.findByText("sam@alpha.test")).toBeInTheDocument();
+    expect(screen.getByText("sam2@alpha.test")).toBeInTheDocument();
   });
 
   it("says so, in the form, when a name is taken", async () => {

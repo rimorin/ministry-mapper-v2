@@ -283,7 +283,7 @@
     "manageUsers": "メンバー管理",
     "people": "メンバー管理",
     "members": "メンバー",
-    "inviteUser": "メンバーを招待",
+    "inviteUser": "メンバーを追加",
     "profile": "プロフィール",
     "account": "アカウント",
     "roles": {
@@ -296,8 +296,7 @@
       "conductorHint": "地図を更新し、伝道者に割り当てることができます。",
       "administratorHint": "区域、地図、メンバー、設定のすべてを管理できます。"
     },
-    "invite": "招待",
-    "dontInviteSelf": "自分自身を招待しないでください。",
+    "invite": "追加",
     "selectUserRequired": "検索結果から選択してください。",
     "accessGranted": "{{role}}アクセスを付与しました。",
     "removeFromCongregation": "会衆から外す",
@@ -305,7 +304,7 @@
     "removeMessage": "この会衆へのアクセスがなくなり、地図とグループからも外れます。",
     "user": "メンバー",
     "accessLevel": "アクセスレベル",
-    "inviteDescription": "メンバーを検索して、アクセスレベルを選択します。",
+    "inviteDescription": "Ministry Mapperにサインインしたことのある人を検索して、アクセスレベルを選択します。",
     "searchByNameOrEmail": "名前またはメールアドレスで検索",
     "allRoles": "すべて",
     "filterByRole": "役割で絞り込む",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "このメンバーのアクセスレベルを選択してください。",
     "updateMemberDescription": "このメンバーのアクセスレベルとグループを選択してください。",
     "alreadyInCongregation": "この人はすでにこの会衆のメンバーです。",
-    "profileAndNotifications": "プロフィールと通知"
+    "profileAndNotifications": "プロフィールと通知",
+    "searchMinLength": "3文字以上入力してください。",
+    "alreadyMember": "すでにメンバー"
   },
   "groups": {
     "title": "グループ",
@@ -322,7 +323,7 @@
     "emptyDescription": "奉仕グループ、言語グループ、会衆を支援している人たちを追加しましょう。",
     "noneYet": "グループはまだありません。グループタブで作成できます。",
     "new": "新しいグループ",
-    "namePlaceholder": "グループ3",
+    "namePlaceholder": "例：グループ3",
     "nameRequired": "グループ名を入力してください。",
     "nameTaken": "{{name}}という名前のグループはすでにあります。",
     "members": "メンバー",
@@ -339,7 +340,9 @@
     "deleteMessage": "削除されるのはグループだけです。メンバーと地図はそのままです。",
     "filter": "グループで絞り込む",
     "noneInGroup": "{{group}}に一致する人はいません。",
-    "searchAll": "すべてのグループを検索"
+    "searchAll": "すべてのグループを検索",
+    "edit": "グループを編集",
+    "none": "グループなし"
   },
   "congregation": {
     "congregation": "会衆",

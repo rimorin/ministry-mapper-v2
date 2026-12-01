@@ -36,13 +36,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const ALL_ROLES = "all";
+const ALL_GROUPS = "all";
+const NO_GROUP = "none";
 
-// The order roles are listed and offered as filters in, most access first.
+// The order roles are listed and offered as filters in, most access first:
+// the role field's order, reversed.
 const ROLE_FILTERS = [
   { code: USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE, key: "administrator" },
   { code: USER_ACCESS_LEVELS.CONDUCTOR.CODE, key: "conductor" },
-  { code: USER_ACCESS_LEVELS.PUBLISHER.CODE, key: "publisher" },
-  { code: USER_ACCESS_LEVELS.READ_ONLY.CODE, key: "readOnly" }
+  { code: USER_ACCESS_LEVELS.READ_ONLY.CODE, key: "readOnly" },
+  { code: USER_ACCESS_LEVELS.PUBLISHER.CODE, key: "publisher" }
 ];
 
 const roleRank = (role: string) => {
@@ -55,11 +58,15 @@ const roleRank = (role: string) => {
 const UserList = ({
   handleSelect,
   users = [],
-  people
-}: Pick<UserListingProps, "handleSelect" | "users" | "people">) => {
+  people,
+  initialGroup = ALL_GROUPS
+}: Pick<UserListingProps, "handleSelect" | "users" | "people"> & {
+  initialGroup?: string;
+}) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [role, setRole] = useState(ALL_ROLES);
+  const [group, setGroup] = useState(initialGroup);
   const [groups, setGroups] = useState<CongregationGroup[]>([]);
   // Bumped once a member's dialog or an invite is done with, to read the
   // groups again.
@@ -90,16 +97,53 @@ const UserList = ({
       (a, b) =>
         roleRank(a.role) - roleRank(b.role) || a.name.localeCompare(b.name)
     );
-  // Counted after the search, so each role says how many of the people found
-  // hold it. Roles nobody holds are left out.
+  const inRole = (user: (typeof users)[number]) =>
+    role === ALL_ROLES || user.role === role;
+  const inGroup = (user: (typeof users)[number]) => {
+    if (group === ALL_GROUPS) return true;
+    const held = groupsOf(user.userId);
+    return group === NO_GROUP
+      ? held.length === 0
+      : held.some(({ id }) => id === group);
+  };
+  // Each row of chips counts the people the search and the other row's choice
+  // leave, so a count is what tapping the chip shows. Roles nobody holds are
+  // left out.
   const roles = ROLE_FILTERS.filter((filter) =>
     users.some((user) => user.role === filter.code)
   ).map((filter) => ({
     ...filter,
-    count: matched.filter((user) => user.role === filter.code).length
+    count: matched.filter((user) => user.role === filter.code && inGroup(user))
+      .length
   }));
-  const visible =
-    role === ALL_ROLES ? matched : matched.filter((user) => user.role === role);
+  const inChosenRole = matched.filter(inRole);
+  const ungrouped = inChosenRole.filter(
+    (user) => groupsOf(user.userId).length === 0
+  ).length;
+  const groupChips = [
+    {
+      value: ALL_GROUPS,
+      label: t("common.all", "All"),
+      count: inChosenRole.length
+    },
+    ...groups.map(({ id, name }) => ({
+      value: id,
+      label: name,
+      count: inChosenRole.filter((user) =>
+        groupsOf(user.userId).some((held) => held.id === id)
+      ).length
+    })),
+    ...(users.some((user) => groupsOf(user.userId).length === 0)
+      ? [
+          {
+            value: NO_GROUP,
+            label: t("groups.none", "No group"),
+            count: ungrouped
+          }
+        ]
+      : [])
+  ];
+  const visible = inChosenRole.filter(inGroup);
 
   return (
     <>
@@ -135,6 +179,15 @@ const UserList = ({
             value={role}
             onValueChange={setRole}
             aria-label={t("user.filterByRole", "Filter by role")}
+          />
+        )}
+        {groups.length > 0 && (
+          <FilterChips
+            className="-mx-4 px-4"
+            chips={groupChips}
+            value={group}
+            onValueChange={setGroup}
+            aria-label={t("groups.filter", "Filter by group")}
           />
         )}
       </div>
@@ -216,11 +269,63 @@ const UserList = ({
             }}
           >
             <UserPlus aria-hidden="true" />
-            {t("user.invite", "Invite")}
+            {t("user.invite", "Add")}
           </Button>
         </div>
       )}
     </>
+  );
+};
+
+// The People sheet's tabs. Inside the panel, so each opening starts on
+// Members with no filter, as the panel's content unmounts on close.
+const People = ({
+  handleSelect,
+  users,
+  people
+}: Pick<UserListingProps, "handleSelect" | "users"> & {
+  people: NonNullable<UserListingProps["people"]>;
+}) => {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState("members");
+  // Set from the Groups tab, which links to the people in no group.
+  const [initialGroup, setInitialGroup] = useState(ALL_GROUPS);
+
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(next: string) => {
+        setInitialGroup(ALL_GROUPS);
+        setTab(next);
+      }}
+      className="min-h-0 flex-1 gap-0"
+    >
+      <TabsList className="mx-4 mb-1 w-auto sm:w-fit">
+        <TabsTrigger value="members">
+          {t("user.members", "Members")}
+        </TabsTrigger>
+        <TabsTrigger value="groups">{t("groups.title", "Groups")}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="members" className="flex min-h-0 flex-col">
+        {/* Keyed, so a panel still leaving takes the filter too. */}
+        <UserList
+          key={initialGroup}
+          handleSelect={handleSelect}
+          users={users}
+          people={people}
+          initialGroup={initialGroup}
+        />
+      </TabsContent>
+      <TabsContent value="groups" className="flex min-h-0 flex-col">
+        <GroupList
+          congregation={people.congregation}
+          onShowUngrouped={() => {
+            setInitialGroup(NO_GROUP);
+            setTab("members");
+          }}
+        />
+      </TabsContent>
+    </Tabs>
   );
 };
 
@@ -241,26 +346,7 @@ const UserListing = ({
       bordered={!people}
     >
       {people ? (
-        <Tabs defaultValue="members" className="min-h-0 flex-1 gap-0">
-          <TabsList className="mx-4 mb-1 w-auto sm:w-fit">
-            <TabsTrigger value="members">
-              {t("user.members", "Members")}
-            </TabsTrigger>
-            <TabsTrigger value="groups">
-              {t("groups.title", "Groups")}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="members" className="flex min-h-0 flex-col">
-            <UserList
-              handleSelect={handleSelect}
-              users={users}
-              people={people}
-            />
-          </TabsContent>
-          <TabsContent value="groups" className="flex min-h-0 flex-col">
-            <GroupList congregation={people.congregation} />
-          </TabsContent>
-        </Tabs>
+        <People handleSelect={handleSelect} users={users} people={people} />
       ) : (
         <UserList handleSelect={handleSelect} users={users} />
       )}

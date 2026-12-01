@@ -148,7 +148,8 @@ const statusData = (body: Record<string, unknown>) =>
  * Custom Go routes whose path is a 1:1 signature of a user action, so the
  * event can be derived at the data layer instead of at every call site.
  *
- * Absent on purpose: read-only routes (`/map/addresses`, `/map/codes`), and
+ * Absent on purpose: read-only routes (`/map/addresses`, `/map/codes`,
+ * `/user/search`), and
  * routes already tracked at their call site (`/territory/link` fires
  * QUICK_LINK_GENERATED, `/report/generate` fires REPORT_GENERATED). Listing
  * either here would double-count.

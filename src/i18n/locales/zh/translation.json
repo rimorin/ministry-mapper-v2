@@ -283,7 +283,7 @@
     "manageUsers": "管理成员",
     "people": "人员",
     "members": "成员",
-    "inviteUser": "邀请成员",
+    "inviteUser": "添加成员",
     "profile": "个人资料",
     "account": "账户",
     "roles": {
@@ -296,8 +296,7 @@
       "conductorHint": "可以更新地图，并分配给发布者。",
       "administratorHint": "可以管理一切：区域、地图、成员和设置。"
     },
-    "invite": "邀请",
-    "dontInviteSelf": "请不要邀请自己。",
+    "invite": "添加",
     "selectUserRequired": "请从搜索结果中选择一人。",
     "accessGranted": "已授予 {{role}} 权限。",
     "removeFromCongregation": "移出会众",
@@ -305,7 +304,7 @@
     "removeMessage": "此人将失去对该会众的访问权限，并从其地图和小组中移除。",
     "user": "成员",
     "accessLevel": "访问级别",
-    "inviteDescription": "搜索某人并选择其访问级别。",
+    "inviteDescription": "搜索已登录过 Ministry Mapper 的人，然后选择其访问级别。",
     "searchByNameOrEmail": "按姓名或电子邮箱搜索",
     "allRoles": "全部",
     "filterByRole": "按角色筛选",
@@ -313,7 +312,9 @@
     "updateRoleDescription": "选择此成员的访问级别。",
     "updateMemberDescription": "选择此成员的访问级别和小组。",
     "alreadyInCongregation": "此人已是该会众的成员。",
-    "profileAndNotifications": "个人资料与通知"
+    "profileAndNotifications": "个人资料与通知",
+    "searchMinLength": "请至少输入 3 个字符。",
+    "alreadyMember": "已是成员"
   },
   "groups": {
     "title": "小组",
@@ -322,7 +323,7 @@
     "emptyDescription": "添加传道小组、语言小组或来支援会众的人。",
     "noneYet": "还没有小组。请在“小组”标签页中创建。",
     "new": "新建小组",
-    "namePlaceholder": "第3小组",
+    "namePlaceholder": "例如：第3小组",
     "nameRequired": "请为小组命名。",
     "nameTaken": "已有名为{{name}}的小组。",
     "members": "成员",
@@ -339,7 +340,9 @@
     "deleteMessage": "只删除小组本身，成员和他们的地图都不受影响。",
     "filter": "按小组筛选",
     "noneInGroup": "{{group}}中没有匹配的人。",
-    "searchAll": "搜索所有小组"
+    "searchAll": "搜索所有小组",
+    "edit": "编辑小组",
+    "none": "无小组"
   },
   "congregation": {
     "congregation": "会众",
