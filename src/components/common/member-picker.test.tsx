@@ -293,7 +293,6 @@ describe("MemberPicker", () => {
       expect(within(panel).getByText("Chosen (1)")).toBeInTheDocument();
     });
 
-    // Shown from the start, so the first pick does not move the list.
     it("keeps the line for the people chosen before anyone is picked", async () => {
       const panel = await openPanel(members);
 

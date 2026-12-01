@@ -41,7 +41,6 @@ const AssistantOnboard = ({
   const label = useValueLabel();
   const groups = onboardGroups(proposal);
   const groupNames = groups.map((group) => group.name).join(", ");
-  // Only someone with no role here gets one, and so the email.
   const someoneGetsRole = onboardPeople(proposal).some((person, index) => {
     const pick = onboardPick(person, index, state?.choices);
     return person.candidates.some((c) => c.userId === pick && !c.role);

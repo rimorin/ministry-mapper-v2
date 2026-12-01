@@ -275,8 +275,7 @@ describe("ConfirmSlipDetails", () => {
         "Rita Reader was just given this map, so is no longer chosen."
       )
     ).toBeInTheDocument();
-    // With nobody left, Confirm asks for someone rather than make a link for
-    // no one.
+    // With nobody left, Confirm asks for someone.
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(
       await screen.findByText("Choose a member or type a name.")
@@ -448,8 +447,6 @@ describe("ConfirmSlipDetails", () => {
     expect(createDataMock).not.toHaveBeenCalled();
   });
 
-  // Shown before the roster, the name box took focus and the keyboard, then
-  // was relabelled as the picker arrived above it.
   // Laid out by the flag alone, so nothing moves when the roster arrives.
   it("shows who works the map at once, the picker saying members are loading", async () => {
     let resolve: (value: typeof roster) => void = () => {};

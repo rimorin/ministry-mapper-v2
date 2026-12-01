@@ -80,8 +80,7 @@ const EditGroup = NiceModal.create(
       members.filter((member) => group.members.includes(member.id))
     );
     const [isSaving, setIsSaving] = useState(false);
-    // An email is shown only to tell two people of one name apart, so more of
-    // the group fits.
+    // An email only where two share a name, so more of the group fits.
     const isShared = sharedNames(members);
 
     const done = () => {

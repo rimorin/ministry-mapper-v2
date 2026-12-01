@@ -26,7 +26,6 @@ describe("UserRoleBadge", () => {
 
       const badge = screen.getByText(/conductor/i);
       expect(badge).toHaveClass("bg-secondary");
-      // A role is not a result, so no feedback colour.
       expect(badge).not.toHaveClass("bg-success");
     });
 
