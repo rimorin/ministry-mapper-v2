@@ -12,11 +12,13 @@ import {
 import {
   ArrowDown,
   ArrowUp,
+  FileText,
+  FileX,
   ImageOff,
-  ImagePlus,
   Eye,
   History,
   MapPin,
+  Paperclip,
   ShieldCheck,
   Square,
   SquarePen,
@@ -40,7 +42,8 @@ import {
   AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
-  AttachmentMedia
+  AttachmentMedia,
+  AttachmentTitle
 } from "@/components/ui/attachment";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
@@ -75,6 +78,12 @@ import type { AssistantPlace } from "./assistant-canvas";
 import AssistantReply, { IconAction } from "./assistant-turn";
 import AssistantHistory from "./assistant-history";
 import { isPhoto, shrinkImage } from "../../utils/shrinkImage";
+import {
+  FILE_ACCEPT,
+  isTextFile,
+  pastedAsFile,
+  readAttachedFile
+} from "../../utils/attachedFile";
 import { STEADY_HOVER } from "./assistant-shared";
 import { pickStarters } from "./assistant-suggestions";
 import LinkDateFormatter from "../../utils/helpers/linkdateformatter";
@@ -87,7 +96,8 @@ import type { CongregationSettings } from "../../utils/assistantActions";
 import useAssistant, {
   UNDO_WINDOW_MS,
   type PastConversation,
-  type AssistantView
+  type AssistantView,
+  type AssistantFile
 } from "../../hooks/useAssistant";
 
 // Leaflet loads only when a place is first opened.
@@ -290,19 +300,43 @@ export const AssistantChat = ({
     }
   };
   const [text, setText] = useState("");
+  // Its Try again takes the focus from the Stop button, which goes away.
+  const [stoppedTurn, setStoppedTurn] = useState<string>();
   // A photo to send with the next question, already made small, and whether
   // the last one picked could not be used.
   const [photo, setPhoto] = useState<string>();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const attachPhoto = async (file?: Blob | null) => {
-    if (!file) return;
+  // Or a text file, never both.
+  const [file, setFile] = useState<AssistantFile>();
+  const [fileFailed, setFileFailed] = useState(false);
+  const attachInputRef = useRef<HTMLInputElement>(null);
+  const keepFile = (attached?: AssistantFile | null) => {
+    setFileFailed(!attached);
+    if (!attached) return;
+    setFile(attached);
+    setPhoto(undefined);
+    setPhotoFailed(false);
+  };
+  const attachPhoto = async (picked?: Blob | null) => {
+    if (!picked) return;
     try {
-      setPhoto(await shrinkImage(file));
+      setPhoto(await shrinkImage(picked));
       setPhotoFailed(false);
+      setFile(undefined);
+      setFileFailed(false);
     } catch {
       setPhotoFailed(true);
     }
+    focusInput();
+  };
+  const attach = async (picked?: File | null) => {
+    if (!picked) return;
+    if (picked.type.startsWith("image/")) return attachPhoto(picked);
+    keepFile(
+      isTextFile(picked)
+        ? await readAttachedFile(picked).catch(() => undefined)
+        : undefined
+    );
     focusInput();
   };
   // Answers already there when the panel opened are shown as they are; only
@@ -329,10 +363,12 @@ export const AssistantChat = ({
       : "";
 
   const send = (question: string) => {
-    void ask(question, activeView, photo);
+    void ask(question, activeView, photo, file);
     setText("");
     setPhoto(undefined);
     setPhotoFailed(false);
+    setFile(undefined);
+    setFileFailed(false);
     // Starters and suggestions go once used; keep keyboard users in place.
     focusInput();
   };
@@ -499,6 +535,26 @@ export const AssistantChat = ({
                                   </AttachmentMedia>
                                 </Attachment>
                               )}
+                              {turn.file && (
+                                <Attachment
+                                  size="sm"
+                                  state={
+                                    turn.status === "pending"
+                                      ? "processing"
+                                      : "done"
+                                  }
+                                  className="self-end"
+                                >
+                                  <AttachmentMedia>
+                                    <FileText />
+                                  </AttachmentMedia>
+                                  <AttachmentContent>
+                                    <AttachmentTitle>
+                                      {turn.file.name}
+                                    </AttachmentTitle>
+                                  </AttachmentContent>
+                                </Attachment>
+                              )}
                               <Bubble align="end" variant="muted">
                                 <BubbleContent>{turn.question}</BubbleContent>
                               </Bubble>
@@ -537,6 +593,7 @@ export const AssistantChat = ({
                               <AssistantReply
                                 turn={turn}
                                 isLast={index === turns.length - 1}
+                                focusRetry={turn.id === stoppedTurn}
                                 live={
                                   !turn.askedAt &&
                                   !answeredBeforeOpen.has(turn.id)
@@ -702,6 +759,45 @@ export const AssistantChat = ({
               </AttachmentActions>
             </Attachment>
           )}
+          {file && (
+            <Attachment size="sm" className="self-start">
+              <AttachmentMedia>
+                <FileText />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentTitle>{file.name}</AttachmentTitle>
+              </AttachmentContent>
+              <AttachmentActions>
+                <AttachmentAction
+                  type="button"
+                  aria-label={t("assistant.file.remove", "Remove the file")}
+                  onClick={() => setFile(undefined)}
+                >
+                  <X />
+                </AttachmentAction>
+              </AttachmentActions>
+            </Attachment>
+          )}
+          {fileFailed && (
+            <Attachment
+              state="error"
+              size="sm"
+              role="alert"
+              className="self-start"
+            >
+              <AttachmentMedia>
+                <FileX />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentDescription className="whitespace-normal">
+                  {t(
+                    "assistant.file.failed",
+                    "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 300 KB."
+                  )}
+                </AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          )}
           {photoFailed && (
             <Attachment
               state="error"
@@ -723,15 +819,15 @@ export const AssistantChat = ({
             </Attachment>
           )}
           <input
-            ref={photoInputRef}
+            ref={attachInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={`image/jpeg,image/png,image/webp,${FILE_ACCEPT}`}
             className="hidden"
             tabIndex={-1}
             aria-hidden
             onChange={(event) => {
-              void attachPhoto(event.target.files?.[0]);
-              // The same photo can be picked again after it is removed.
+              void attach(event.target.files?.[0]);
+              // The same file can be picked again after it is removed.
               event.target.value = "";
             }}
           />
@@ -743,11 +839,23 @@ export const AssistantChat = ({
               onKeyDown={onKeyDown}
               onPaste={(event) => {
                 const pasted = Array.from(event.clipboardData.files).find(
-                  isPhoto
+                  (picked) => isPhoto(picked) || isTextFile(picked)
                 );
                 if (pasted) {
                   event.preventDefault();
-                  void attachPhoto(pasted);
+                  void attach(pasted);
+                  return;
+                }
+                // A paste replaces the selected text, so that counts as room.
+                const field = event.currentTarget;
+                const selected = field.selectionEnd - field.selectionStart;
+                const table = pastedAsFile(
+                  event.clipboardData.getData("text/plain"),
+                  MAX_QUESTION_LENGTH - text.length + selected
+                );
+                if (table !== undefined) {
+                  event.preventDefault();
+                  keepFile(table);
                 }
               }}
               maxLength={MAX_QUESTION_LENGTH}
@@ -763,10 +871,10 @@ export const AssistantChat = ({
                 variant="ghost"
                 className={cn(STEADY_HOVER, "rounded-full")}
                 disabled={!isOnline || busy}
-                onClick={() => photoInputRef.current?.click()}
-                aria-label={t("assistant.photo.attach", "Attach a photo")}
+                onClick={() => attachInputRef.current?.click()}
+                aria-label={t("assistant.attach", "Attach a photo or file")}
               >
-                <ImagePlus />
+                <Paperclip />
               </InputGroupButton>
               {busy ? (
                 <InputGroupButton
@@ -774,7 +882,12 @@ export const AssistantChat = ({
                   size="icon-sm"
                   variant="default"
                   className={cn(STEADY_HOVER, "ml-auto rounded-full")}
-                  onClick={stop}
+                  onClick={() => {
+                    setStoppedTurn(
+                      turns.find((turn) => turn.status === "pending")?.id
+                    );
+                    stop();
+                  }}
                   aria-label={t("assistant.stop", "Stop")}
                 >
                   <Square className="fill-current" />

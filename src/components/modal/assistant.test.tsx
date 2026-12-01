@@ -49,6 +49,7 @@ vi.mock("../middlewares/networkstatuscontext", () => ({
 
 const { default: AssistantModal, AssistantChat } = await import("./assistant");
 const { STARTER_QUESTIONS } = await import("./assistant-suggestions");
+const { MAX_FILE_BYTES } = await import("../../utils/attachedFile");
 
 const onSelectTerritory = vi.fn();
 
@@ -486,7 +487,9 @@ describe("AssistantModal", () => {
     await visible(screen.findByText(/Open the checks above/));
     expect(screen.getByText("Checked territories")).toBeVisible();
     // A way forward, and a short note for screen readers.
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Try again: Overdue?" })
+    ).toBeVisible();
     expect(screen.getByRole("status", { name: "" })).toHaveTextContent(
       "I could not write an answer that matches your data exactly."
     );
@@ -615,7 +618,7 @@ describe("AssistantModal", () => {
       "true"
     );
     expect(screen.getByText("Pin an instruction")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pin" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Ask again" })).toBeEnabled();
 
     // Deleting it from history clears the chat too.
@@ -680,11 +683,30 @@ describe("AssistantModal", () => {
     fail(new Error("boom"));
     callFunctionMock.mockResolvedValueOnce(overdueAnswer);
     await userEvent.click(
-      await screen.findByRole("button", { name: "Try again" })
+      await screen.findByRole("button", { name: /^Try again/ })
     );
 
     await visible(screen.findByText("T01 has not been completed in 6 months."));
     expect(callFunctionMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves focus from Stop to Try again, which names the question", async () => {
+    let fail: (reason: unknown) => void = () => {};
+    callFunctionMock.mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = reject))
+    );
+    await open();
+    await userEvent.type(
+      screen.getByLabelText("Ask a question…"),
+      "Overdue?{Enter}"
+    );
+
+    await userEvent.click(await screen.findByRole("button", { name: "Stop" }));
+    fail({ isAbort: true });
+    const retry = await screen.findByRole("button", {
+      name: "Try again: Overdue?"
+    });
+    await waitFor(() => expect(retry).toHaveFocus());
   });
 
   it("offers the latest answer's follow-up questions", async () => {
@@ -894,8 +916,10 @@ describe("AssistantModal", () => {
       "Make Bro Lee read-only{Enter}"
     );
 
-    await visible(screen.findByText("Change access"));
-    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    await visible(screen.findByRole("button", { name: "Change access" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Change access" })
+    );
 
     await visible(screen.findByText("Done."));
     expect(updateDataByIdMock).toHaveBeenCalledWith(
@@ -949,16 +973,68 @@ describe("AssistantModal", () => {
     await open();
     const input = screen.getByLabelText("Ask a question…");
     await userEvent.type(input, "Make Bro Lee read-only{Enter}");
-    await visible(screen.findByText("Change access"));
+    await visible(screen.findByRole("button", { name: "Change access" }));
 
     // Another question before confirming the first card.
     await userEvent.type(input, "Which territory is overdue?{Enter}");
     await visible(screen.findByText("T01 has not been completed in 6 months."));
 
-    const confirmButton = screen.getByRole("button", { name: "Confirm" });
+    const confirmButton = screen.getByRole("button", { name: "Change access" });
     expect(confirmButton).toBeEnabled();
     await userEvent.click(confirmButton);
     await visible(screen.findByText("Done."));
+  });
+
+  it("sends an attached file with the question, and turns a long pasted table into one", async () => {
+    callFunctionMock.mockResolvedValue(overdueAnswer);
+    await open();
+    const input =
+      document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    await userEvent.upload(
+      input,
+      new File(["x"], "blocks.xlsx", {
+        type: "application/vnd.ms-excel"
+      }),
+      { applyAccept: false }
+    );
+    expect(
+      await screen.findByText(/That file could not be used/)
+    ).toBeVisible();
+
+    await userEvent.upload(
+      input,
+      new File(["Block,Units\nBlk 1,1-4"], "blocks.csv", { type: "text/csv" })
+    );
+    expect(await screen.findByText("blocks.csv")).toBeVisible();
+    expect(
+      screen.queryByText(/That file could not be used/)
+    ).not.toBeInTheDocument();
+    const box = screen.getByRole("textbox", { name: "Ask a question…" });
+    await userEvent.type(box, "Add these to T01{Enter}");
+    await visible(screen.findByText("T01 has not been completed in 6 months."));
+    expect(callFunctionMock.mock.calls[0][1].body.file).toEqual({
+      name: "blocks.csv",
+      text: "Block,Units\nBlk 1,1-4"
+    });
+    expect(
+      screen.queryByRole("button", { name: "Remove the file" })
+    ).not.toBeInTheDocument();
+
+    const table = Array.from(
+      { length: 80 },
+      (_, i) => `Blk ${i}\t2-12\t1-8`
+    ).join("\n");
+    await userEvent.click(box);
+    await userEvent.paste(table);
+    expect(await screen.findByText("pasted.tsv")).toBeVisible();
+    expect(box).toHaveValue("");
+
+    // Too big even for a file: refused, not cut short in the question.
+    await userEvent.paste(`${table}\n${"x".repeat(MAX_FILE_BYTES)}`);
+    expect(
+      await screen.findByText(/That file could not be used/)
+    ).toBeVisible();
+    expect(box).toHaveValue("");
   });
 
   it("disables asking while offline", async () => {

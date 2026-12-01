@@ -670,6 +670,7 @@
       "disabled": "The assistant is not turned on for your congregation.",
       "limit": "Today's question limit has been reached. Try again tomorrow.",
       "unavailable": "The assistant is not available right now.",
+      "connection": "The connection dropped before the answer finished. Try again.",
       "generic": "Something went wrong. Please try again."
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "Prepared a reset",
       "calculate": "Worked out a figure",
       "territory_rounds": "Checked the coverage record",
-      "read_image": "Read the photo"
+      "read_image": "Read the photo",
+      "read_file": "Read the file"
     },
     "column": {
       "action": "Action",
@@ -834,7 +836,9 @@
       "completed_rounds": "Rounds completed",
       "average_days": "Average days",
       "open_since": "Open since",
-      "units": "Units"
+      "units": "Units",
+      "file": "File",
+      "rows": "Rows"
     },
     "reading": "Reading your question…",
     "showMore": "Show {{count}} more",
@@ -855,6 +859,7 @@
     },
     "copied": "Copied",
     "retry": "Try again",
+    "retryQuestion": "Try again: {{question}}",
     "scrollToLatest": "Jump to the latest",
     "emptyTitle": "What would you like to know?",
     "emptyTitleChange": "What can I help with?",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}} will no longer be an administrator.",
       "warnRevoke": "{{name}} will no longer be able to open this congregation.",
       "blockedLastAdmin": "This congregation must keep an administrator, so this change cannot be made.",
-      "confirm": "Confirm",
       "confirmAll": "Confirm all {{count}}",
       "sureTitle": "Are you sure?",
       "sureYes": "Yes, make the change",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "New territory {{code}}, {{name}}",
       "titleMapsCreate": "New maps in {{code}}",
       "newMapBuilding": "Building, floors {{lowest}} to {{top}}, {{units}} units a floor",
+      "newMapBuildingSkips": "Building, floors {{lowest}} to {{top}} without {{skipped}}, {{units}} units a floor",
+      "fromFile": "{{latitude}}, {{longitude}} from the file",
+      "doRename": "Rename",
+      "doMove": "Move",
+      "doSaveOrder": "Save order",
+      "doPin": "Pin",
+      "doSend": "Send",
+      "doMarkRead": "Mark read",
+      "doUnpin": "Unpin",
+      "doSetLocation": "Set location",
+      "doSetLocations": "Set locations",
+      "doMakeLink": "Make link",
+      "doReturn": "Return homes",
+      "doAddFloors": "Add floors",
+      "titleEditFloorAdd": "Add floors to {{count}} maps",
+      "titleEditUnitAdd": "Add units to {{count}} maps",
+      "titleEditMove": "Move {{count}} maps to {{code}}",
+      "titleEditRename": "Rename {{count}} maps",
+      "titleEditLocation": "Set the location of {{count}} maps",
+      "warnSomeUnchanged": "{{maps}} already have this and are left out.",
+      "warnReplacesLocation": "Some of these maps have a location already; the one you set replaces it.",
+      "changingMaps": "Changed {{made}} of {{count}} maps…",
+      "skippedMaps": "{{count}} maps had changed since and were left.",
+      "hasLocation": "Has a location now",
+      "unitsAndMore": "{{units}} and {{count}} more",
+      "editFloorAdd": "Floors {{floors}}, with units {{units}}",
+      "editUnitAdd": "{{units}}, on each of the {{count}} floors",
+      "editMoveFrom": "From {{code}}",
       "newMapHouses": "Houses",
       "homes_one": "{{count}} home",
       "homes_other": "{{count}} homes",
@@ -994,7 +1026,30 @@
       "pickOnMap": "Pick on map",
       "noMapsYet": "No maps yet; ask to add them once the territory exists.",
       "homesInAll_one": "{{count}} home in all",
-      "homesInAll_other": "{{count}} homes in all"
+      "homesInAll_other": "{{count}} homes in all",
+      "titleGroupEdit": "Change groups",
+      "titleLinkMembers": "Change who has a map",
+      "titleGroupLinks": "Maps in {{code}}",
+      "titleTerritoryCode": "Change territory code",
+      "titleMapOrder": "Reorder maps in {{code}}",
+      "titleUnitOrder": "Reorder units",
+      "titleUnitRename": "Renumber units",
+      "warnDeletesMembers": "A group with members is deleted. Undo brings it back with them.",
+      "noAccounts": "No accounts",
+      "takenOff": "Taken off: {{names}}",
+      "notOnLink": "{{names}} is not on this link, so nothing changes for them.",
+      "newOrder": "New order",
+      "unitRenameKeeps": "On every floor, keeping each home's status and notes.",
+      "titleOnboard": "Add people",
+      "warnGrantsAdmin": "They become administrators, with full access to this congregation.",
+      "hideUnits": "Hide units",
+      "showUnits": "Show units",
+      "placedCount": "{{placed}} of {{count}} maps have a location",
+      "showAllMaps": "Show all maps",
+      "onlyUnplaced": "Only maps to place",
+      "useAllFound": "Use all {{count}} found",
+      "creatingMaps": "Made {{made}} of {{count}} maps…",
+      "warnFileRows": "The file has {{rows}} rows with numbers, but {{count}} maps were prepared from it. Check that none is missing."
     },
     "suggestedQuestions": "Suggested questions",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "Copy table",
     "downloadCsv": "Download as CSV",
     "photo": {
-      "attach": "Attach a photo",
       "remove": "Remove the photo",
       "failed": "That photo could not be used. Try a JPEG or PNG.",
       "alt": "The photo you attached"
+    },
+    "group": {
+      "puttingIn": "Putting in",
+      "takingOut": "Taking out",
+      "noAccount": "No member found for {{names}}, so they are left out.",
+      "notInGroup": "{{names}} is not in this group, so nothing changes for them.",
+      "renamed": "{{from}} → {{to}}",
+      "new": "new group",
+      "deleteBody_one": "The group is deleted. Its {{count}} member stays in the congregation.",
+      "deleteBody_other": "The group is deleted. Its {{count}} members stay in the congregation."
+    },
+    "batch": {
+      "takeOff": "Take {{name}} off",
+      "noAccount": "No account: share this link yourself."
+    },
+    "onboard": {
+      "summary": "Gets the {{role}} role.",
+      "summaryGroups": "Gets the {{role}} role and joins {{groups}}.",
+      "noAccount": "No account found. They need to sign up in the app first.",
+      "alreadyGroups": "Already {{role}} here, so they keep it and only join the groups.",
+      "already": "Already {{role}} here, so nothing changes for them.",
+      "notPicked": "No one picked.",
+      "self": "That is you, so nothing changes.",
+      "sameAccount": "The same account as a name above.",
+      "disabled": "Their account is disabled, so they cannot sign in and nothing changes for them.",
+      "more": "More accounts match. Write more of the name, or the email."
+    },
+    "attach": "Attach a photo or file",
+    "file": {
+      "remove": "Remove the file",
+      "failed": "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 300 KB."
     }
   },
   "myLinks": {

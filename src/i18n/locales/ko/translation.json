@@ -670,6 +670,7 @@
       "disabled": "회중에서 어시스턴트가 켜져 있지 않습니다.",
       "limit": "오늘 질문 한도에 도달했습니다. 내일 다시 시도하세요.",
       "unavailable": "지금은 어시스턴트를 사용할 수 없습니다.",
+      "connection": "답변이 끝나기 전에 연결이 끊겼습니다. 다시 시도하세요.",
       "generic": "문제가 발생했습니다. 다시 시도하세요."
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "초기화를 준비함",
       "calculate": "수치를 계산함",
       "territory_rounds": "구역 회차 기록 확인",
-      "read_image": "사진을 읽었습니다"
+      "read_image": "사진을 읽었습니다",
+      "read_file": "파일을 읽었습니다"
     },
     "column": {
       "action": "작업",
@@ -834,7 +836,9 @@
       "completed_rounds": "완료한 회차",
       "average_days": "평균 일수",
       "open_since": "시작일",
-      "units": "호수"
+      "units": "호수",
+      "file": "파일",
+      "rows": "행"
     },
     "reading": "질문을 읽는 중…",
     "showMore": "{{count}}개 더 보기",
@@ -855,6 +859,7 @@
     },
     "copied": "복사됨",
     "retry": "다시 시도",
+    "retryQuestion": "다시 시도: {{question}}",
     "scrollToLatest": "최신으로 이동",
     "emptyTitle": "무엇이 궁금하세요?",
     "emptyTitleChange": "무엇을 도와드릴까요?",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}}님은 더 이상 관리자가 아닙니다.",
       "warnRevoke": "{{name}}님은 더 이상 이 회중을 열 수 없습니다.",
       "blockedLastAdmin": "이 회중에는 관리자가 있어야 하므로 이 변경을 할 수 없습니다.",
-      "confirm": "확인",
       "confirmAll": "{{count}}개 모두 확인",
       "sureTitle": "확실한가요?",
       "sureYes": "네, 변경합니다",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "새 구역 {{code}}, {{name}}",
       "titleMapsCreate": "{{code}}의 새 지도",
       "newMapBuilding": "건물, {{lowest}}층부터 {{top}}층, 층마다 {{units}}호",
+      "newMapBuildingSkips": "건물, {{lowest}}층부터 {{top}}층({{skipped}}층 없음), 층마다 {{units}}호",
+      "fromFile": "파일의 위치 {{latitude}}, {{longitude}}",
+      "doRename": "이름 변경",
+      "doMove": "이동",
+      "doSaveOrder": "순서 저장",
+      "doPin": "고정",
+      "doSend": "보내기",
+      "doMarkRead": "읽음으로 표시",
+      "doUnpin": "고정 해제",
+      "doSetLocation": "위치 설정",
+      "doSetLocations": "위치 설정",
+      "doMakeLink": "링크 만들기",
+      "doReturn": "집 되돌리기",
+      "doAddFloors": "층 추가",
+      "titleEditFloorAdd": "지도 {{count}}개에 층 추가",
+      "titleEditUnitAdd": "지도 {{count}}개에 호 추가",
+      "titleEditMove": "지도 {{count}}개를 {{code}}(으)로 이동",
+      "titleEditRename": "지도 {{count}}개 이름 변경",
+      "titleEditLocation": "지도 {{count}}개의 위치 설정",
+      "warnSomeUnchanged": "{{maps}}에는 이미 있어 제외됩니다.",
+      "warnReplacesLocation": "일부 지도에는 이미 위치가 있습니다. 설정한 위치로 바뀝니다.",
+      "changingMaps": "지도 {{count}}개 중 {{made}}개 변경…",
+      "skippedMaps": "지도 {{count}}개는 그 사이 바뀌어 그대로 두었습니다.",
+      "hasLocation": "위치가 이미 있음",
+      "unitsAndMore": "{{units}} 외 {{count}}개",
+      "editFloorAdd": "{{floors}}층, 호 {{units}}",
+      "editUnitAdd": "{{units}}, {{count}}개 층마다",
+      "editMoveFrom": "{{code}}에서",
       "newMapHouses": "주택",
       "homes_one": "{{count}}집",
       "homes_other": "{{count}}집",
@@ -994,7 +1026,30 @@
       "pickOnMap": "지도에서 선택",
       "noMapsYet": "아직 지도가 없습니다. 구역이 생긴 뒤 추가를 요청하세요.",
       "homesInAll_one": "모두 {{count}}집",
-      "homesInAll_other": "모두 {{count}}집"
+      "homesInAll_other": "모두 {{count}}집",
+      "titleGroupEdit": "그룹 변경",
+      "titleLinkMembers": "지도 담당자 변경",
+      "titleGroupLinks": "{{code}}의 지도",
+      "titleTerritoryCode": "구역 코드 변경",
+      "titleMapOrder": "{{code}}의 지도 순서 변경",
+      "titleUnitOrder": "호수 순서 변경",
+      "titleUnitRename": "호수 번호 변경",
+      "warnDeletesMembers": "회원이 있는 그룹을 삭제합니다. 실행 취소하면 회원과 함께 복원됩니다.",
+      "noAccounts": "계정 없음",
+      "takenOff": "제외: {{names}}",
+      "notOnLink": "{{names}}은(는) 이 링크에 없어 변경되지 않습니다.",
+      "newOrder": "새 순서",
+      "unitRenameKeeps": "모든 층에서 각 세대의 상태와 메모는 그대로 유지됩니다.",
+      "titleOnboard": "사람 추가",
+      "warnGrantsAdmin": "이들은 관리자가 되어 이 회중에 대한 모든 권한을 갖습니다.",
+      "hideUnits": "호실 숨기기",
+      "showUnits": "호실 보기",
+      "placedCount": "지도 {{count}}개 중 {{placed}}개에 위치가 있습니다",
+      "showAllMaps": "모든 지도 보기",
+      "onlyUnplaced": "위치가 없는 지도만",
+      "useAllFound": "찾은 {{count}}개 모두 사용",
+      "creatingMaps": "지도 {{count}}개 중 {{made}}개 만듦…",
+      "warnFileRows": "파일에는 숫자가 있는 행이 {{rows}}개 있지만 준비된 지도는 {{count}}개입니다. 빠진 것이 없는지 확인하세요."
     },
     "suggestedQuestions": "추천 질문",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "표 복사",
     "downloadCsv": "CSV로 다운로드",
     "photo": {
-      "attach": "사진 첨부",
       "remove": "사진 제거",
       "failed": "그 사진은 사용할 수 없습니다. JPEG 또는 PNG로 시도하세요.",
       "alt": "첨부한 사진"
+    },
+    "group": {
+      "puttingIn": "추가",
+      "takingOut": "제외",
+      "noAccount": "{{names}}에 해당하는 회원이 없어 제외됩니다.",
+      "notInGroup": "{{names}}은(는) 이 그룹에 없어 변경되지 않습니다.",
+      "renamed": "{{from}} → {{to}}",
+      "new": "새 그룹",
+      "deleteBody_one": "그룹을 삭제합니다. 회원 {{count}}명은 회중에 남습니다.",
+      "deleteBody_other": "그룹을 삭제합니다. 회원 {{count}}명은 회중에 남습니다."
+    },
+    "batch": {
+      "takeOff": "{{name}} 제외",
+      "noAccount": "계정 없음: 이 링크는 직접 공유하세요."
+    },
+    "onboard": {
+      "summary": "{{role}} 역할을 받습니다.",
+      "summaryGroups": "{{role}} 역할을 받고 {{groups}}에 들어갑니다.",
+      "noAccount": "계정을 찾을 수 없습니다. 먼저 앱에 가입해야 합니다.",
+      "alreadyGroups": "이미 여기서 {{role}}이므로 역할은 그대로이고 그룹에만 들어갑니다.",
+      "already": "이미 여기서 {{role}}이므로 변경되지 않습니다.",
+      "notPicked": "선택된 사람이 없습니다.",
+      "self": "본인이므로 변경되지 않습니다.",
+      "sameAccount": "위의 이름과 같은 계정입니다.",
+      "disabled": "계정이 비활성화되어 로그인할 수 없으므로 변경되지 않습니다.",
+      "more": "일치하는 계정이 더 있습니다. 이름을 더 자세히 쓰거나 이메일을 쓰세요."
+    },
+    "attach": "사진 또는 파일 첨부",
+    "file": {
+      "remove": "파일 제거",
+      "failed": "이 파일은 사용할 수 없습니다. 300KB 이하의 CSV, TSV, TXT 또는 JSON 파일을 첨부하세요."
     }
   },
   "myLinks": {

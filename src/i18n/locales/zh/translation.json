@@ -670,6 +670,7 @@
       "disabled": "您的会众尚未启用助手。",
       "limit": "已达到今天的提问上限。请明天再试。",
       "unavailable": "助手目前不可用。",
+      "connection": "回答完成前连接已断开。请重试。",
       "generic": "出错了，请重试。"
     },
     "suggestion": {
@@ -751,7 +752,8 @@
       "propose_reset": "已准备重置",
       "calculate": "计算了数字",
       "territory_rounds": "查看覆盖记录",
-      "read_image": "读取了照片"
+      "read_image": "读取了照片",
+      "read_file": "读取了文件"
     },
     "column": {
       "action": "操作",
@@ -834,7 +836,9 @@
       "completed_rounds": "完成轮数",
       "average_days": "平均天数",
       "open_since": "本轮开始于",
-      "units": "单位"
+      "units": "单位",
+      "file": "文件",
+      "rows": "行数"
     },
     "reading": "正在阅读您的问题…",
     "showMore": "再显示 {{count}} 条",
@@ -855,6 +859,7 @@
     },
     "copied": "已复制",
     "retry": "重试",
+    "retryQuestion": "重试：{{question}}",
     "scrollToLatest": "跳到最新",
     "emptyTitle": "您想了解什么？",
     "emptyTitleChange": "我能帮您做什么？",
@@ -885,7 +890,6 @@
       "warnRemovesAdmin": "{{name}} 将不再是管理员。",
       "warnRevoke": "{{name}} 将无法再打开此会众。",
       "blockedLastAdmin": "此会众必须保留一名管理员，因此无法进行此更改。",
-      "confirm": "确认",
       "confirmAll": "全部确认（{{count}}）",
       "sureTitle": "确定吗？",
       "sureYes": "是，进行更改",
@@ -979,6 +983,34 @@
       "titleTerritoryCreate": "新地区 {{code}}，{{name}}",
       "titleMapsCreate": "{{code}} 的新地图",
       "newMapBuilding": "楼房，{{lowest}} 楼至 {{top}} 楼，每层 {{units}} 个单位",
+      "newMapBuildingSkips": "楼房，{{lowest}} 楼至 {{top}} 楼（没有 {{skipped}} 楼），每层 {{units}} 个单位",
+      "fromFile": "文件中的位置 {{latitude}}, {{longitude}}",
+      "doRename": "重命名",
+      "doMove": "移动",
+      "doSaveOrder": "保存顺序",
+      "doPin": "置顶",
+      "doSend": "发送",
+      "doMarkRead": "标为已读",
+      "doUnpin": "取消置顶",
+      "doSetLocation": "设置位置",
+      "doSetLocations": "设置位置",
+      "doMakeLink": "创建链接",
+      "doReturn": "恢复住户",
+      "doAddFloors": "添加楼层",
+      "titleEditFloorAdd": "为 {{count}} 张地图添加楼层",
+      "titleEditUnitAdd": "为 {{count}} 张地图添加单位",
+      "titleEditMove": "将 {{count}} 张地图移至 {{code}}",
+      "titleEditRename": "重命名 {{count}} 张地图",
+      "titleEditLocation": "设置 {{count}} 张地图的位置",
+      "warnSomeUnchanged": "{{maps}} 已有此项，将被略过。",
+      "warnReplacesLocation": "其中一些地图已有位置；你设置的位置将替换它。",
+      "changingMaps": "已更改 {{made}}/{{count}} 张地图…",
+      "skippedMaps": "{{count}} 张地图此后已有更改，未作处理。",
+      "hasLocation": "已有位置",
+      "unitsAndMore": "{{units}} 及另外 {{count}} 个",
+      "editFloorAdd": "{{floors}} 楼，单位 {{units}}",
+      "editUnitAdd": "{{units}}，{{count}} 层每层都有",
+      "editMoveFrom": "来自 {{code}}",
       "newMapHouses": "住宅",
       "homes_one": "{{count}} 户",
       "homes_other": "{{count}} 户",
@@ -994,7 +1026,30 @@
       "pickOnMap": "在地图上选择",
       "noMapsYet": "还没有地图；地区建好后再请它添加。",
       "homesInAll_one": "共 {{count}} 户",
-      "homesInAll_other": "共 {{count}} 户"
+      "homesInAll_other": "共 {{count}} 户",
+      "titleGroupEdit": "更改小组",
+      "titleLinkMembers": "更改地图持有人",
+      "titleGroupLinks": "{{code}} 的地图",
+      "titleTerritoryCode": "更改地区代码",
+      "titleMapOrder": "重新排列 {{code}} 的地图",
+      "titleUnitOrder": "重新排列单位",
+      "titleUnitRename": "更改单位编号",
+      "warnDeletesMembers": "将删除一个有成员的小组。撤销会连同成员一起恢复。",
+      "noAccounts": "没有账户",
+      "takenOff": "移除：{{names}}",
+      "notOnLink": "{{names}} 不在这个链接上，因此没有变化。",
+      "newOrder": "新顺序",
+      "unitRenameKeeps": "所有楼层都会更改，每户的状态和备注保持不变。",
+      "titleOnboard": "添加成员",
+      "warnGrantsAdmin": "他们将成为管理员，可完全访问此会众。",
+      "hideUnits": "隐藏单位",
+      "showUnits": "显示单位",
+      "placedCount": "{{count}} 张地图中已有 {{placed}} 张设置了位置",
+      "showAllMaps": "显示所有地图",
+      "onlyUnplaced": "仅显示待设置位置的地图",
+      "useAllFound": "全部使用找到的 {{count}} 个",
+      "creatingMaps": "已创建 {{count}} 张地图中的 {{made}} 张…",
+      "warnFileRows": "文件中有 {{rows}} 行包含数字，但只根据它准备了 {{count}} 张地图。请检查是否有遗漏。"
     },
     "suggestedQuestions": "建议的问题",
     "detail": {
@@ -1072,10 +1127,40 @@
     "copyTable": "复制表格",
     "downloadCsv": "下载为 CSV",
     "photo": {
-      "attach": "添加照片",
       "remove": "移除照片",
       "failed": "无法使用该照片。请尝试 JPEG 或 PNG。",
       "alt": "您添加的照片"
+    },
+    "group": {
+      "puttingIn": "加入",
+      "takingOut": "移出",
+      "noAccount": "找不到 {{names}} 这位成员，因此不加入。",
+      "notInGroup": "{{names}} 不在这个小组中，因此没有变化。",
+      "renamed": "{{from}} → {{to}}",
+      "new": "新小组",
+      "deleteBody_one": "小组将被删除。其 {{count}} 名成员仍留在会众中。",
+      "deleteBody_other": "小组将被删除。其 {{count}} 名成员仍留在会众中。"
+    },
+    "batch": {
+      "takeOff": "移除 {{name}}",
+      "noAccount": "没有账户：请自行分享此链接。"
+    },
+    "onboard": {
+      "summary": "获得{{role}}角色。",
+      "summaryGroups": "获得{{role}}角色并加入{{groups}}。",
+      "noAccount": "找不到账户。他们需要先在应用中注册。",
+      "alreadyGroups": "已是这里的{{role}}，因此保留原角色，只加入小组。",
+      "already": "已是这里的{{role}}，因此没有变化。",
+      "notPicked": "尚未选择。",
+      "self": "这是您本人，因此没有变化。",
+      "sameAccount": "与上面某个名字是同一账户。",
+      "disabled": "其账户已停用，无法登录，因此不会有任何变化。",
+      "more": "还有更多账户匹配。请写出更完整的名字或电子邮件。"
+    },
+    "attach": "附加照片或文件",
+    "file": {
+      "remove": "移除文件",
+      "failed": "无法使用该文件。请附加不超过 300 KB 的 CSV、TSV、TXT 或 JSON 文件。"
     }
   },
   "myLinks": {

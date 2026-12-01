@@ -17,9 +17,11 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   UNDO_WINDOW_MS,
   isLinkProposal,
+  needsMembers,
   pickedAccounts,
   type AssistantProposal,
   type ProposalCandidate,
+  type ProposalPerson,
   type ProposalState
 } from "../../hooks/useAssistant";
 import useNotification from "../../hooks/useNotification";
@@ -30,17 +32,28 @@ import assignmentMessage, {
 import { resolveLocalized } from "../../utils/resolveLocalized";
 import LinkDateFormatter from "../../utils/helpers/linkdateformatter";
 import {
+  editChange,
+  editTargets,
   isRoleProposal,
+  linkMembersAfter,
+  linkMembersBefore,
   listOf,
+  mapPlans,
   parseHome,
   parseSettings,
   roleChangeFor,
   undoable,
-  usesLocation
+  unitRenames,
+  usesLocation,
+  type OrderedMap
 } from "../../utils/assistantActions";
 import type { CongregationMember } from "../../utils/helpers/getcongregationmembers";
 import AssistantLinkAccounts from "./assistant-link-accounts";
 import AssistantNewMaps, { allMapsPlaced } from "./assistant-new-maps";
+import AssistantMapsEdit, { someMapsPlaced } from "./assistant-maps-edit";
+import AssistantGroupEdit from "./assistant-group-edit";
+import AssistantBatchLinks from "./assistant-batch-links";
+import AssistantOnboard, { onboardReady } from "./assistant-onboard";
 import { KIND_ICONS, STEADY_HOVER, useValueLabel } from "./assistant-shared";
 
 interface AssistantProposalCardProps {
@@ -148,6 +161,56 @@ const AssistantProposalCard = ({
   const roleLabel = (role: string) =>
     role ? label(role) : t("assistant.action.noAccess", "No access");
 
+  const skippedText = (count: number) =>
+    proposal.kind === "maps_edit"
+      ? t(
+          "assistant.action.skippedMaps",
+          "{{count}} maps had changed since and were left.",
+          { count }
+        )
+      : t(
+          "assistant.action.skipped",
+          "{{count}} homes had changed since and were left.",
+          { count }
+        );
+
+  const editTitle = () => {
+    const count = editTargets(proposal).length;
+    switch (editChange(proposal)) {
+      case "floor_add":
+        return t(
+          "assistant.action.titleEditFloorAdd",
+          "Add floors to {{count}} maps",
+          { count }
+        );
+      case "unit_add":
+        return t(
+          "assistant.action.titleEditUnitAdd",
+          "Add units to {{count}} maps",
+          { count }
+        );
+      case "move":
+        return t(
+          "assistant.action.titleEditMove",
+          "Move {{count}} maps to {{code}}",
+          {
+            count,
+            code: String(proposal.data?.to_territory ?? "")
+          }
+        );
+      case "rename":
+        return t("assistant.action.titleEditRename", "Rename {{count}} maps", {
+          count
+        });
+      default:
+        return t(
+          "assistant.action.titleEditLocation",
+          "Set the location of {{count}} maps",
+          { count }
+        );
+    }
+  };
+
   const titles: Record<AssistantProposal["kind"], string> = {
     role_grant: t("assistant.action.titleGrant", "Give access"),
     role_revoke: t("assistant.action.titleRevoke", "Remove access"),
@@ -196,9 +259,86 @@ const AssistantProposalCard = ({
     ),
     maps_create: t("assistant.action.titleMapsCreate", "New maps in {{code}}", {
       code: target
-    })
+    }),
+    group_edit: t("assistant.action.titleGroupEdit", "Change groups"),
+    link_members: t(
+      "assistant.action.titleLinkMembers",
+      "Change who has a map"
+    ),
+    group_links: t("assistant.action.titleGroupLinks", "Maps in {{code}}", {
+      code: target
+    }),
+    territory_code: t(
+      "assistant.action.titleTerritoryCode",
+      "Change territory code"
+    ),
+    map_order: t("assistant.action.titleMapOrder", "Reorder maps in {{code}}", {
+      code: target
+    }),
+    unit_order: t("assistant.action.titleUnitOrder", "Reorder units"),
+    unit_rename: t("assistant.action.titleUnitRename", "Renumber units"),
+    onboard: t("assistant.action.titleOnboard", "Add people"),
+    maps_edit: editTitle()
   };
   const Icon = KIND_ICONS[proposal.kind];
+
+  const confirmLabel = () => {
+    const save = t("common.save", "Save");
+    const rename = t("assistant.action.doRename", "Rename");
+    const move = t("assistant.action.doMove", "Move");
+    const create = t("common.create", "Create");
+    const reset = t("common.reset", "Reset");
+    const saveOrder = t("assistant.action.doSaveOrder", "Save order");
+    const labels: Record<AssistantProposal["kind"], string> = {
+      role_grant: titles.role_grant,
+      role_revoke: titles.role_revoke,
+      role_change: titles.role_change,
+      map_rename: rename,
+      territory_rename: rename,
+      share_link: titles.share_link,
+      pin_message: t("assistant.action.doPin", "Pin"),
+      report_email: t("assistant.action.doSend", "Send"),
+      mark_read: t("assistant.action.doMarkRead", "Mark read"),
+      unpin_message: t("assistant.action.doUnpin", "Unpin"),
+      map_location: t("assistant.action.doSetLocation", "Set location"),
+      link_revoke: titles.link_revoke,
+      quick_link: t("assistant.action.doMakeLink", "Make link"),
+      home_update: save,
+      map_reset: reset,
+      territory_reset: reset,
+      tries_reset: reset,
+      homes_status: save,
+      dnc_return: t("assistant.action.doReturn", "Return homes"),
+      settings: save,
+      map_move: move,
+      floor_add: titles.floor_add,
+      unit_add: titles.unit_add,
+      territory_create: create,
+      maps_create: create,
+      group_edit: save,
+      link_members: save,
+      group_links: save,
+      territory_code: save,
+      map_order: saveOrder,
+      unit_order: saveOrder,
+      unit_rename: titles.unit_rename,
+      onboard: titles.onboard,
+      maps_edit: ""
+    };
+    if (proposal.kind !== "maps_edit") return labels[proposal.kind];
+    switch (editChange(proposal)) {
+      case "floor_add":
+        return t("assistant.action.doAddFloors", "Add floors");
+      case "unit_add":
+        return titles.unit_add;
+      case "move":
+        return move;
+      case "rename":
+        return rename;
+      default:
+        return t("assistant.action.doSetLocations", "Set locations");
+    }
+  };
 
   // The warnings the backend raised, in its words for the card.
   const warningText: Record<string, string> = {
@@ -251,10 +391,35 @@ const AssistantProposalCard = ({
       "assistant.action.warnAffectsEveryone",
       "This applies to everyone in the congregation."
     ),
+    grants_admin: t(
+      "assistant.action.warnGrantsAdmin",
+      "They become administrators, with full access to this congregation."
+    ),
+    deletes_members: t(
+      "assistant.action.warnDeletesMembers",
+      "A group with members is deleted. Undo brings it back with them."
+    ),
+    some_unchanged: t(
+      "assistant.action.warnSomeUnchanged",
+      "{{maps}} already have this and are left out.",
+      { maps: listOf(proposal.data?.unchanged).join(", ") }
+    ),
+    replaces_location: t(
+      "assistant.action.warnReplacesLocation",
+      "Some of these maps have a location already; the one you set replaces it."
+    ),
     some_exist: t(
       "assistant.action.warnSomeExist",
       "{{units}} already exist and are left out.",
       { units: listOf(proposal.data?.existing).join(", ") }
+    ),
+    file_rows: t(
+      "assistant.action.warnFileRows",
+      "The file has {{rows}} rows with numbers, but {{count}} maps were prepared from it. Check that none is missing.",
+      {
+        rows: Number(proposal.data?.file_rows ?? 0),
+        count: Number(proposal.data?.file_maps ?? mapPlans(proposal).length)
+      }
     )
   };
   const has = (code: string) => role.warnings.includes(code);
@@ -286,6 +451,7 @@ const AssistantProposalCard = ({
   // Removing an administrator or touching your own access asks twice.
   const needsSecondStep =
     has("self") ||
+    has("grants_admin") ||
     has("removes_admin") ||
     has("leaves_do_not_call") ||
     has("cannot_undo");
@@ -296,7 +462,13 @@ const AssistantProposalCard = ({
   const ready =
     proposal.kind === "territory_create" || proposal.kind === "maps_create"
       ? allMapsPlaced(proposal, state)
-      : !isRole || !!candidate;
+      : proposal.kind === "maps_edit"
+        ? someMapsPlaced(proposal, state)
+        : proposal.kind === "onboard"
+          ? onboardReady(proposal, state)
+          : needsMembers(proposal)
+            ? members.length > 0
+            : !isRole || !!candidate;
 
   // Sharing must run straight from the click, so nothing is awaited first.
   const pickedMap = resolveLocalized(state?.label, i18n.language);
@@ -508,6 +680,16 @@ const AssistantProposalCard = ({
             onStatus={onStatus}
           />
         );
+      case "maps_edit":
+        return (
+          <AssistantMapsEdit
+            proposal={proposal}
+            state={state}
+            editable={actionable && status === "idle"}
+            origin={origin}
+            onStatus={onStatus}
+          />
+        );
       case "map_reset":
       case "territory_reset": {
         const done = Number(proposal.data?.done ?? 0);
@@ -683,6 +865,134 @@ const AssistantProposalCard = ({
           </div>
         );
       }
+      case "group_edit":
+        return (
+          <AssistantGroupEdit
+            proposal={proposal}
+            state={state}
+            members={members}
+            editable={actionable && status === "idle"}
+            onStatus={onStatus}
+          />
+        );
+      case "onboard":
+        return (
+          <AssistantOnboard
+            proposal={proposal}
+            state={state}
+            editable={actionable && status === "idle"}
+            onStatus={onStatus}
+          />
+        );
+      case "group_links":
+        return (
+          <AssistantBatchLinks
+            proposal={proposal}
+            state={state}
+            members={members}
+            editable={actionable && status === "idle"}
+            onStatus={onStatus}
+          />
+        );
+      case "link_members": {
+        const names = (ids: string[]) =>
+          ids
+            .flatMap(
+              (id) => members.find((member) => member.id === id)?.name || []
+            )
+            .join(", ");
+        const before = linkMembersBefore(proposal);
+        const after = linkMembersAfter(proposal, state?.choices);
+        const leaving = before.filter((id) => !after.includes(id));
+        const notOn = (
+          (proposal.data?.remove ?? []) as ProposalPerson[]
+        ).filter((person) => !person.picked && !person.suggested?.length);
+        return (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-muted-foreground">
+              {target} · {items[0]?.label}
+            </span>
+            {status === "idle" && members.length > 0 ? (
+              <AssistantLinkAccounts
+                people={proposal.people ?? []}
+                members={members}
+                value={after}
+                onChange={(final) =>
+                  onStatus({
+                    choices: { ...state?.choices, final },
+                    assignees: final
+                  })
+                }
+              />
+            ) : (
+              change(
+                names(before),
+                names(after) || t("assistant.action.noAccounts", "No accounts")
+              )
+            )}
+            {status === "idle" && leaving.length > 0 && (
+              <p className="text-muted-foreground">
+                {t("assistant.action.takenOff", "Taken off: {{names}}", {
+                  names: names(leaving)
+                })}
+              </p>
+            )}
+            {notOn.length > 0 && (
+              <p className="text-muted-foreground">
+                {t(
+                  "assistant.action.notOnLink",
+                  "{{names}} is not on this link, so nothing changes for them.",
+                  { names: notOn.map((person) => person.name).join(", ") }
+                )}
+              </p>
+            )}
+          </div>
+        );
+      }
+      case "territory_code":
+        return change(proposal.from, proposal.to);
+      case "map_order":
+      case "unit_order": {
+        const after = (
+          Array.isArray(proposal.data?.after) ? proposal.data.after : []
+        ) as Array<string | OrderedMap>;
+        const names = after.map((entry) =>
+          typeof entry === "string" ? entry : entry.name
+        );
+        const shown = names.slice(0, 12);
+        return (
+          <div className="flex flex-col gap-1">
+            {proposal.kind === "unit_order" && (
+              <span className="text-muted-foreground">{target}</span>
+            )}
+            <span className="text-muted-foreground">
+              {t("assistant.action.newOrder", "New order")}
+            </span>
+            <p className="break-words">
+              {shown.join(", ")}
+              {names.length > shown.length &&
+                ` ${t("assistant.action.andMore", "and {{count}} more", {
+                  count: names.length - shown.length
+                })}`}
+            </p>
+          </div>
+        );
+      }
+      case "unit_rename":
+        return (
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground">{target}</span>
+            {unitRenames(proposal).map((rename) => (
+              <div key={rename.from}>{change(rename.from, rename.to)}</div>
+            ))}
+            <p className="text-muted-foreground">
+              {t(
+                "assistant.action.unitRenameKeeps",
+                "On every floor, keeping each home's status and notes."
+              )}
+            </p>
+          </div>
+        );
       case "report_email":
         return (
           <p className="text-muted-foreground">
@@ -722,9 +1032,24 @@ const AssistantProposalCard = ({
         return (
           <p className="flex items-center gap-2 text-muted-foreground">
             <Spinner />
-            {status === "running"
-              ? t("assistant.action.running", "Making the change…")
-              : t("assistant.action.undoing", "Undoing…")}
+            {status === "undoing"
+              ? t("assistant.action.undoing", "Undoing…")
+              : state?.progress && mapPlans(proposal).length > 1
+                ? t(
+                    "assistant.action.creatingMaps",
+                    "Made {{made}} of {{count}} maps…",
+                    { made: state.progress, count: mapPlans(proposal).length }
+                  )
+                : state?.progress && proposal.kind === "maps_edit"
+                  ? t(
+                      "assistant.action.changingMaps",
+                      "Changed {{made}} of {{count}} maps…",
+                      {
+                        made: state.progress,
+                        count: editTargets(proposal).length
+                      }
+                    )
+                  : t("assistant.action.running", "Making the change…")}
           </p>
         );
       case "done":
@@ -749,11 +1074,7 @@ const AssistantProposalCard = ({
             )}
             {!!state?.skipped && (
               <span className="text-muted-foreground">
-                {t(
-                  "assistant.action.skipped",
-                  "{{count}} homes had changed since and were left.",
-                  { count: state.skipped }
-                )}
+                {skippedText(state.skipped)}
               </span>
             )}
             {!!state?.failed && (
@@ -828,16 +1149,7 @@ const AssistantProposalCard = ({
         return (
           <p className="text-muted-foreground">
             {t("assistant.action.undone", "Undone.")}
-            {!!state?.skipped && (
-              <>
-                {" "}
-                {t(
-                  "assistant.action.skipped",
-                  "{{count}} homes had changed since and were left.",
-                  { count: state.skipped }
-                )}
-              </>
-            )}
+            {!!state?.skipped && <> {skippedText(state.skipped)}</>}
           </p>
         );
       case "cancelled":
@@ -968,7 +1280,7 @@ const AssistantProposalCard = ({
                   : onConfirm(candidate)
               }
             >
-              {t("assistant.action.confirm", "Confirm")}
+              {confirmLabel()}
             </Button>
           </div>
         );

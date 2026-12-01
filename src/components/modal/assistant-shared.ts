@@ -1,27 +1,36 @@
 import { useTranslation } from "react-i18next";
 import {
+  ArrowDownUp,
   ArrowRightLeft,
   Ban,
   CheckCheck,
   DoorOpen,
   FileText,
+  Hash,
   House,
   Layers,
+  LayoutGrid,
   Link2,
   Link2Off,
   ListChecks,
+  ListOrdered,
   MapPin,
   MapPinPlus,
   MapPlus,
   Navigation,
   Pencil,
+  PencilLine,
   Pin,
   PinOff,
   RotateCcw,
+  Route,
   Settings,
   SquarePlus,
   UserCog,
   UserPlus,
+  UserRoundPlus,
+  Users,
+  UsersRound,
   type LucideIcon
 } from "lucide-react";
 import type { AssistantProposal } from "../../hooks/useAssistant";
@@ -57,7 +66,16 @@ export const KIND_ICONS: Record<AssistantProposal["kind"], LucideIcon> = {
   floor_add: Layers,
   unit_add: SquarePlus,
   territory_create: MapPlus,
-  maps_create: MapPinPlus
+  maps_create: MapPinPlus,
+  group_edit: Users,
+  link_members: UsersRound,
+  group_links: Route,
+  territory_code: Hash,
+  map_order: ArrowDownUp,
+  unit_order: ListOrdered,
+  unit_rename: PencilLine,
+  onboard: UserRoundPlus,
+  maps_edit: LayoutGrid
 };
 
 // Each status in its theme colour, as on the map screen.
