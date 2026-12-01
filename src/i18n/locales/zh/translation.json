@@ -674,6 +674,7 @@
       "generic": "出错了，请重试。"
     },
     "suggestion": {
+      "whatCanYouDo": "你能做什么？",
       "notCompleted": "哪些地区 6 个月内没有完成？",
       "whoCameOut": "今天谁参加了传道？",
       "freeMaps": "哪些地图可以分派？",
@@ -706,6 +707,7 @@
       "emailReport": "把报告发到我的邮箱"
     },
     "tool": {
+      "assistant_guide": "查看了我能做什么",
       "find_places": "查找地点",
       "territory_overview": "查看地区",
       "map_overview": "查看地图",

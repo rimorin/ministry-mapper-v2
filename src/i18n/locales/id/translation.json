@@ -674,6 +674,7 @@
       "generic": "Terjadi kesalahan. Silakan coba lagi."
     },
     "suggestion": {
+      "whatCanYouDo": "Apa yang bisa kamu lakukan?",
       "notCompleted": "Wilayah mana yang belum selesai dalam 6 bulan?",
       "whoCameOut": "Siapa yang ikut dinas hari ini?",
       "freeMaps": "Peta mana yang bisa ditugaskan?",
@@ -706,6 +707,7 @@
       "emailReport": "Kirim laporan ke email saya"
     },
     "tool": {
+      "assistant_guide": "Melihat apa yang bisa saya lakukan",
       "find_places": "Mencari tempat",
       "territory_overview": "Memeriksa wilayah",
       "map_overview": "Memeriksa peta",

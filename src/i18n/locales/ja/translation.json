@@ -674,6 +674,7 @@
       "generic": "問題が発生しました。もう一度お試しください。"
     },
     "suggestion": {
+      "whatCanYouDo": "何ができますか？",
       "notCompleted": "6か月間完了していない区域はどれですか？",
       "whoCameOut": "今日奉仕に出たのは誰ですか？",
       "freeMaps": "割り当てられる地図はどれですか？",
@@ -706,6 +707,7 @@
       "emailReport": "レポートをメールで送って"
     },
     "tool": {
+      "assistant_guide": "できることを確認しました",
       "find_places": "場所を検索",
       "territory_overview": "区域を確認",
       "map_overview": "地図を確認",

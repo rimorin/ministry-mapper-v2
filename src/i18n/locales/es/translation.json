@@ -674,6 +674,7 @@
       "generic": "Algo salió mal. Inténtelo de nuevo."
     },
     "suggestion": {
+      "whatCanYouDo": "¿Qué puedes hacer?",
       "notCompleted": "¿Qué territorios no se han completado en 6 meses?",
       "whoCameOut": "¿Quiénes salieron hoy?",
       "freeMaps": "¿Qué mapas se pueden asignar?",
@@ -706,6 +707,7 @@
       "emailReport": "Envíame el informe por correo"
     },
     "tool": {
+      "assistant_guide": "Consulté lo que puedo hacer",
       "find_places": "Buscó lugares",
       "territory_overview": "Revisó los territorios",
       "map_overview": "Revisó los mapas",

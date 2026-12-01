@@ -674,6 +674,7 @@
       "generic": "Berlaku ralat. Sila cuba lagi."
     },
     "suggestion": {
+      "whatCanYouDo": "Apa yang boleh anda lakukan?",
       "notCompleted": "Kawasan mana yang belum selesai dalam 6 bulan?",
       "whoCameOut": "Siapa yang keluar berkhidmat hari ini?",
       "freeMaps": "Peta mana yang boleh ditugaskan?",
@@ -706,6 +707,7 @@
       "emailReport": "E-melkan laporan kepada saya"
     },
     "tool": {
+      "assistant_guide": "Menyemak apa yang boleh saya lakukan",
       "find_places": "Mencari tempat",
       "territory_overview": "Menyemak kawasan",
       "map_overview": "Menyemak peta",

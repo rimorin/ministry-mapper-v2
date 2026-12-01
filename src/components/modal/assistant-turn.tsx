@@ -7,6 +7,7 @@ import {
   Calculator,
   Camera,
   CalendarRange,
+  CircleHelp,
   Check,
   Copy,
   DoorClosed,
@@ -141,6 +142,7 @@ export const IconAction = ({
 );
 
 const TOOL_ICONS: Record<string, LucideIcon> = {
+  assistant_guide: CircleHelp,
   find_places: Search,
   territory_overview: MapPin,
   map_overview: MapIcon,
