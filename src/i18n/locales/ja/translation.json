@@ -343,7 +343,8 @@
     "noneInGroup": "{{group}}に一致する人はいません。",
     "searchAll": "すべてのグループを検索",
     "edit": "グループを編集",
-    "none": "グループなし"
+    "none": "グループなし",
+    "all": "すべてのグループ"
   },
   "congregation": {
     "congregation": "会衆",

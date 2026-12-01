@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, Search, SearchX, UserPlus } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Search,
+  SearchX,
+  UserPlus
+} from "lucide-react";
 import ListPanel from "@/components/common/list-panel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +36,13 @@ import {
   type CongregationGroup
 } from "../../utils/helpers/getcongregationmembers";
 import UserRoleBadge from "./rolebadge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
 import GroupList from "./grouplist";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -99,31 +112,13 @@ const UserList = ({
     );
   const inRole = (user: (typeof users)[number]) =>
     role === ALL_ROLES || user.role === role;
-  const inGroup = (user: (typeof users)[number]) => {
-    if (group === ALL_GROUPS) return true;
-    const held = groupsOf(user.userId);
-    return group === NO_GROUP
-      ? held.length === 0
-      : held.some(({ id }) => id === group);
-  };
-  // Each row of chips counts the people the search and the other row's choice
-  // leave, so a count is what tapping the chip shows. Roles nobody holds are
-  // left out.
-  const roles = ROLE_FILTERS.filter((filter) =>
-    users.some((user) => user.role === filter.code)
-  ).map((filter) => ({
-    ...filter,
-    count: matched.filter((user) => user.role === filter.code && inGroup(user))
-      .length
-  }));
   const inChosenRole = matched.filter(inRole);
-  const ungrouped = inChosenRole.filter(
-    (user) => groupsOf(user.userId).length === 0
-  ).length;
-  const groupChips = [
+  // The role chips and the group menu each count the people the search and
+  // the other's choice leave, so a count is what choosing it shows.
+  const groupOptions = [
     {
       value: ALL_GROUPS,
-      label: t("common.all", "All"),
+      label: t("groups.all", "All groups"),
       count: inChosenRole.length
     },
     ...groups.map(({ id, name }) => ({
@@ -138,28 +133,90 @@ const UserList = ({
           {
             value: NO_GROUP,
             label: t("groups.none", "No group"),
-            count: ungrouped
+            count: inChosenRole.filter(
+              (user) => groupsOf(user.userId).length === 0
+            ).length
           }
         ]
       : [])
   ];
+  // A group deleted since it was chosen, or every group gone with the menu,
+  // leaves nothing to show or undo the filter, so it lapses to all.
+  const chosenGroup =
+    groups.length > 0 && groupOptions.some(({ value }) => value === group)
+      ? group
+      : ALL_GROUPS;
+  const chosenLabel =
+    groupOptions.find(({ value }) => value === chosenGroup)?.label ?? "";
+  const inGroup = (user: (typeof users)[number]) => {
+    if (chosenGroup === ALL_GROUPS) return true;
+    const held = groupsOf(user.userId);
+    return chosenGroup === NO_GROUP
+      ? held.length === 0
+      : held.some(({ id }) => id === chosenGroup);
+  };
+  // Roles nobody holds are left out.
+  const roles = ROLE_FILTERS.filter((filter) =>
+    users.some((user) => user.role === filter.code)
+  ).map((filter) => ({
+    ...filter,
+    count: matched.filter((user) => user.role === filter.code && inGroup(user))
+      .length
+  }));
   const visible = inChosenRole.filter(inGroup);
 
   return (
     <>
       <div className="flex flex-col gap-2 border-b px-4 py-3">
-        <InputGroup>
-          <InputGroupAddon>
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("user.searchNameOrEmail", "Search name or email")}
-            aria-label={t("user.searchNameOrEmail", "Search name or email")}
-          />
-        </InputGroup>
+        <div className="flex gap-2">
+          <InputGroup className="min-w-0 flex-1">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("user.searchNameOrEmail", "Search name or email")}
+              aria-label={t("user.searchNameOrEmail", "Search name or email")}
+            />
+          </InputGroup>
+          {/* A menu, not a second row of chips: two rows each led by "All"
+              read as more roles, and groups keep being added. */}
+          {groups.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                // Says what it filters, and keeps the group shown in the name.
+                aria-label={`${t("groups.filter", "Filter by group")}: ${chosenLabel}`}
+                render={
+                  <Button variant="outline" className="max-w-[45%] shrink-0" />
+                }
+              >
+                <span className="min-w-0 truncate">{chosenLabel}</span>
+                <ChevronDown aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-auto">
+                <DropdownMenuRadioGroup
+                  value={chosenGroup}
+                  onValueChange={setGroup}
+                >
+                  {groupOptions.map((chip) => (
+                    <DropdownMenuRadioItem
+                      key={chip.value}
+                      value={chip.value}
+                      closeOnClick
+                    >
+                      <span className="flex-1">{chip.label}</span>
+                      <span className="text-muted-foreground tabular-nums">
+                        {chip.count}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
         {/* With one role held there is nothing to narrow down. */}
         {roles.length > 1 && (
           <FilterChips
@@ -179,15 +236,6 @@ const UserList = ({
             value={role}
             onValueChange={setRole}
             aria-label={t("user.filterByRole", "Filter by role")}
-          />
-        )}
-        {groups.length > 0 && (
-          <FilterChips
-            className="-mx-4 px-4"
-            chips={groupChips}
-            value={group}
-            onValueChange={setGroup}
-            aria-label={t("groups.filter", "Filter by group")}
           />
         )}
       </div>
