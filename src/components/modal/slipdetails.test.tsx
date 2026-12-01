@@ -273,12 +273,12 @@ describe("ConfirmSlipDetails", () => {
         "Rita Reader was just given this map, so is no longer chosen."
       )
     ).toBeInTheDocument();
-    // With nobody left, the name box is required again, so the form cannot
-    // make a link for no one.
-    expect(screen.getByRole("button", { name: "Confirm" })).toBeInTheDocument();
+    // With nobody left, Confirm asks for someone rather than make a link for
+    // no one.
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
     expect(
-      screen.getByPlaceholderText("Names, separated by commas")
-    ).toBeRequired();
+      await screen.findByText("Choose a member or type a name.")
+    ).toBeInTheDocument();
     expect(createDataMock).not.toHaveBeenCalled();
   });
 
@@ -354,7 +354,7 @@ describe("ConfirmSlipDetails", () => {
     await waitFor(() => expect(picker).toHaveFocus());
     await userEvent.type(picker, "Sam{Enter}");
     await userEvent.type(
-      screen.getByLabelText("Others without an account"),
+      screen.getByLabelText("People without an account"),
       "Sis Ong"
     );
     expect(
@@ -389,13 +389,9 @@ describe("ConfirmSlipDetails", () => {
     await waitFor(() => expect(picker).toHaveFocus());
     await userEvent.type(picker, "Sam{Enter}");
     await userEvent.type(
-      screen.getByLabelText("Others without an account"),
+      screen.getByLabelText("People without an account"),
       "sam  publisher"
     );
-    // Nobody is left to send a link to.
-    expect(
-      screen.queryByText("You will be given a link to send them.")
-    ).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm (1)" }));
 
@@ -417,9 +413,9 @@ describe("ConfirmSlipDetails", () => {
     render(<></>);
     show();
 
-    const others = await screen.findByLabelText("Others without an account");
-    // With no account picked, someone has to be typed.
-    expect(others).toBeRequired();
+    const others = await screen.findByLabelText("People without an account");
+    // Not left to the browser, whose message would point at this box alone.
+    expect(others).not.toBeRequired();
     await userEvent.type(others, "Sis Ong");
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
@@ -434,6 +430,94 @@ describe("ConfirmSlipDetails", () => {
       expect.not.objectContaining({ assignees: expect.anything() }),
       expect.anything()
     );
+  });
+
+  it("asks for a member or a name when both boxes are empty", async () => {
+    membersMock.mockResolvedValueOnce(roster);
+    render(<></>);
+    show();
+
+    await screen.findByLabelText("People without an account");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+
+    expect(
+      await screen.findByText("Choose a member or type a name.")
+    ).toBeInTheDocument();
+    expect(createDataMock).not.toHaveBeenCalled();
+  });
+
+  // Shown before the roster, the name box took focus and the keyboard, then
+  // was relabelled as the picker arrived above it.
+  it("waits for the roster before showing who works the map", async () => {
+    let resolve: (value: typeof roster) => void = () => {};
+    membersMock.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
+    render(<></>);
+    show();
+
+    await screen.findByText("Confirm slip details for Sunset Towers");
+    expect(screen.queryByLabelText("Publishers Name")).toBeNull();
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+
+    resolve(roster);
+    const others = await screen.findByLabelText("People without an account");
+    expect(others).not.toHaveFocus();
+    expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
+  });
+
+  it("puts the cursor in the name box when there is nobody to pick", async () => {
+    render(<></>);
+    show();
+
+    const box = await screen.findByLabelText("Publishers Name");
+    await waitFor(() => expect(box).toHaveFocus());
+  });
+
+  it("offers the account of a member whose name was typed", async () => {
+    membersMock.mockResolvedValueOnce(roster);
+    render(<></>);
+    show();
+
+    const others = await screen.findByLabelText("People without an account");
+    await userEvent.type(others, "Sis Ong, rita reader");
+    expect(screen.getByText("Rita Reader has an account.")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Send to their account" })
+    );
+
+    expect(others).toHaveValue("Sis Ong");
+    expect(screen.queryByText("Rita Reader has an account.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm (2)" }));
+    await waitFor(() =>
+      expect(createDataMock).toHaveBeenCalledWith(
+        "assignments",
+        expect.objectContaining({
+          assignees: ["user8"],
+          publisher: "Rita Reader, Sis Ong"
+        }),
+        expect.anything()
+      )
+    );
+  });
+
+  it("leaves a typed name alone that two members share", async () => {
+    membersMock.mockResolvedValueOnce([
+      roster[1],
+      { ...roster[1], id: "user7", email: "rita2@alpha.test" }
+    ]);
+    render(<></>);
+    show();
+
+    await userEvent.type(
+      await screen.findByLabelText("People without an account"),
+      "Rita Reader"
+    );
+
+    expect(screen.queryByText(/has an account/)).toBeNull();
   });
 
   // The list covers the other box and Confirm while it is open.

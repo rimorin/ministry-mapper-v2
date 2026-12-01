@@ -504,11 +504,11 @@
     "linkReadyTitle": "지도 링크가 준비되었습니다",
     "alreadyAssigned": "이미 할당됨",
     "moreAssignees": "외 {{count}}명",
-    "memberLabel": "계정으로 보내기",
+    "memberLabel": "멤버",
     "memberPlaceholder": "구성원 검색",
     "memberHint": "이 지도는 내 지도에 표시됩니다.",
     "shareWithOthers": "{{given}}은(는) 내 지도에서 볼 수 있습니다. {{others}}에게는 링크를 공유하세요.",
-    "whoHint": "이 지도를 맡을 출판자를 하나 또는 둘 다에 입력하세요.",
+    "whoHint": "이 지도를 누가 맡나요?",
     "othersLabel": "계정이 없는 사람",
     "othersPlaceholder": "이름을 쉼표로 구분",
     "othersHint": "이들에게 보낼 링크가 제공됩니다.",
@@ -519,7 +519,12 @@
     "justGiven": "{{name}}에게 방금 {{maps}}이(가) 배정되었습니다.",
     "confirmAnyway": "그래도 확인",
     "chosen": "선택됨",
-    "justGivenThisMap": "{{name}}에게 방금 이 지도가 배정되어 선택에서 제외되었습니다."
+    "justGivenThisMap": "{{name}}에게 방금 이 지도가 배정되어 선택에서 제외되었습니다.",
+    "memberSheetTitle": "멤버 선택",
+    "noneChosen": "아직 선택된 사람이 없습니다",
+    "whoRequired": "멤버를 선택하거나 이름을 입력하세요.",
+    "hasAccount": "{{name}} 님은 계정이 있습니다.",
+    "useAccount": "계정으로 보내기"
   },
   "password": {
     "number": "비밀번호에는 숫자가 포함되어야 합니다.",

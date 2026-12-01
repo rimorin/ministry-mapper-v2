@@ -289,7 +289,36 @@ describe("MemberPicker", () => {
       );
       const panel = await screen.findByRole("dialog");
 
-      expect(within(panel).getByText("Chosen")).toBeInTheDocument();
+      expect(within(panel).getByText("Chosen (1)")).toBeInTheDocument();
+    });
+
+    // Shown from the start, so the first pick does not move the list.
+    it("keeps the line for the people chosen before anyone is picked", async () => {
+      const panel = await openPanel(members);
+
+      expect(within(panel).getByText("No one chosen yet")).toBeInTheDocument();
+    });
+
+    it("leaves the keyboard down when a tap opens the panel", async () => {
+      render(
+        <MemberPicker members={members} value={[]} onValueChange={vi.fn()} />
+      );
+      await userEvent.pointer({
+        keys: "[TouchA]",
+        target: screen.getByRole("button", { name: /Search members/i })
+      });
+      const panel = await screen.findByRole("dialog");
+
+      await waitFor(() => expect(panel).toHaveFocus());
+      expect(within(panel).getByRole("combobox")).not.toHaveFocus();
+    });
+
+    it("puts the cursor in the search when a click opens the panel", async () => {
+      const panel = await openPanel(members);
+
+      await waitFor(() =>
+        expect(within(panel).getByRole("combobox")).toHaveFocus()
+      );
     });
 
     it("does not offer someone who already holds this map on another link", async () => {
@@ -331,7 +360,7 @@ describe("MemberPicker", () => {
       const panel = await openPanel(members);
 
       expect(
-        within(panel).getByRole("heading", { name: "Send to their account" })
+        within(panel).getByRole("heading", { name: "Choose members" })
       ).toBeInTheDocument();
     });
 
