@@ -75,9 +75,20 @@ export const newlyHeld = (
 export const namesOf = (members: Array<{ name: string }>) =>
   members.map((member) => member.name).join(", ");
 
-export const sameName = (a: string, b: string) =>
-  a.trim().replace(/\s+/g, " ").toLowerCase() ===
-  b.trim().replace(/\s+/g, " ").toLowerCase();
+const nameKey = (name: string) =>
+  name.trim().replace(/\s+/g, " ").toLowerCase();
+
+export const sameName = (a: string, b: string) => nameKey(a) === nameKey(b);
+
+// Whether two or more of people share a name, however each was typed: where
+// they do, an email tells them apart.
+export const sharedNames = (people: Array<{ name: string }>) => {
+  const counts = new Map<string, number>();
+  for (const { name } of people) {
+    counts.set(nameKey(name), (counts.get(nameKey(name)) ?? 0) + 1);
+  }
+  return (name: string) => (counts.get(nameKey(name)) ?? 0) > 1;
+};
 
 // The typed names with those of the link's members left out: someone picked
 // from the list and typed in as well is on the link once, as a member.

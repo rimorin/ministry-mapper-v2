@@ -319,6 +319,7 @@ const People = ({
       <TabsContent value="groups" className="flex min-h-0 flex-col">
         <GroupList
           congregation={people.congregation}
+          listed={users ?? []}
           onShowUngrouped={() => {
             setInitialGroup(NO_GROUP);
             setTab("members");
