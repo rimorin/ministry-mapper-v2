@@ -343,7 +343,8 @@
     "noneInGroup": "Tiada yang sepadan dalam {{group}}.",
     "searchAll": "Cari dalam semua kumpulan",
     "edit": "Sunting kumpulan",
-    "none": "Tiada kumpulan"
+    "none": "Tiada kumpulan",
+    "all": "Semua kumpulan"
   },
   "congregation": {
     "congregation": "Sidang",

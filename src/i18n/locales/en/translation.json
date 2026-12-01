@@ -343,7 +343,8 @@
     "noneInGroup": "No one in {{group}} matches.",
     "searchAll": "Search all groups",
     "edit": "Edit group",
-    "none": "No group"
+    "none": "No group",
+    "all": "All groups"
   },
   "congregation": {
     "congregation": "Congregation",

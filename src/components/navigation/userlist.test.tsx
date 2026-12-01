@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen, userEvent, waitFor, within } from "../../utils/test";
+import { render, screen, userEvent, waitFor } from "../../utils/test";
 import UserListing from "./userlist";
 import { userDetails } from "../../utils/interface";
 
@@ -59,6 +59,17 @@ const open = (list = users, handleSelect = vi.fn()) => {
     />
   );
   return handleSelect;
+};
+
+// Picks a group from the menu beside the search.
+const pickGroup = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: RegExp
+) => {
+  await user.click(
+    await screen.findByRole("button", { name: /^Filter by group/ })
+  );
+  await user.click(await screen.findByRole("menuitemradio", { name }));
 };
 
 const names = () =>
@@ -142,19 +153,57 @@ describe("UserListing", () => {
         }
       ]);
       openPeople();
-      const chips = await screen.findByRole("group", {
-        name: "Filter by group"
-      });
+      await screen.findByRole("button", { name: /^Filter by group/ });
+      // One row of chips, for roles: the groups are in the menu.
+      expect(screen.getAllByRole("group", { name: /^Filter by/ })).toEqual([
+        screen.getByRole("group", { name: "Filter by role" })
+      ]);
 
-      await user.click(within(chips).getByRole("button", { name: /Group 3/ }));
+      await pickGroup(user, /Group 3/);
       expect(names()).toEqual(["Ann Admin", "Pat Publisher"]);
+      // The menu's button names the group chosen, to screen readers too.
+      expect(
+        screen.getByRole("button", { name: "Filter by group: Group 3" })
+      ).toBeInTheDocument();
 
-      await user.click(within(chips).getByRole("button", { name: /No group/ }));
+      await pickGroup(user, /No group/);
       expect(names()).toEqual([
         "Carl Conductor",
         "Cora Conductor",
         "Rae Reader"
       ]);
+    });
+
+    it("lets a group deleted since it was chosen lapse to all groups", async () => {
+      const user = userEvent.setup();
+      groups.mockResolvedValue([
+        { id: "g1", name: "Group 3", members: ["user-Ann Admin"] },
+        { id: "g2", name: "Group 4", members: [] }
+      ]);
+      render(
+        <UserListing
+          showListing
+          hideFunction={vi.fn()}
+          handleSelect={vi.fn().mockResolvedValue(undefined)}
+          users={users}
+          people={{ congregation: "cong1", onInvite: vi.fn() }}
+        />
+      );
+      await pickGroup(user, /Group 3/);
+      expect(names()).toEqual(["Ann Admin"]);
+
+      // Group 3 is deleted elsewhere; the groups are read again.
+      groups.mockResolvedValue([{ id: "g2", name: "Group 4", members: [] }]);
+      await user.click(
+        screen.getByRole("button", { name: /ann\.admin@example\.com/ })
+      );
+
+      expect(
+        await screen.findByRole("button", {
+          name: "Filter by group: All groups"
+        })
+      ).toBeInTheDocument();
+      expect(names()).toHaveLength(5);
     });
 
     it("counts each role among the group chosen", async () => {
@@ -163,11 +212,8 @@ describe("UserListing", () => {
         { id: "g1", name: "Group 3", members: ["user-Carl Conductor"] }
       ]);
       openPeople();
-      const chips = await screen.findByRole("group", {
-        name: "Filter by group"
-      });
 
-      await user.click(within(chips).getByRole("button", { name: /Group 3/ }));
+      await pickGroup(user, /Group 3/);
 
       expect(
         screen.getByRole("button", { name: /Conductor\s*1/ })

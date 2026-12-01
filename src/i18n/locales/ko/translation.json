@@ -343,7 +343,8 @@
     "noneInGroup": "{{group}}에 일치하는 사람이 없습니다.",
     "searchAll": "모든 그룹에서 검색",
     "edit": "그룹 편집",
-    "none": "그룹 없음"
+    "none": "그룹 없음",
+    "all": "모든 그룹"
   },
   "congregation": {
     "congregation": "회중",

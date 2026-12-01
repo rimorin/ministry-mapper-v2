@@ -317,7 +317,8 @@
     "noneInGroup": "Tidak ada yang cocok di {{group}}.",
     "searchAll": "Cari di semua kelompok",
     "edit": "Ubah kelompok",
-    "none": "Tanpa kelompok"
+    "none": "Tanpa kelompok",
+    "all": "Semua kelompok"
   },
   "congregation": {
     "congregation": "Sidang",

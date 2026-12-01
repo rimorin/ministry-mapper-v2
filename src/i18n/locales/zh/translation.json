@@ -343,7 +343,8 @@
     "noneInGroup": "{{group}}中没有匹配的人。",
     "searchAll": "搜索所有小组",
     "edit": "编辑小组",
-    "none": "无小组"
+    "none": "无小组",
+    "all": "所有小组"
   },
   "congregation": {
     "congregation": "会众",
