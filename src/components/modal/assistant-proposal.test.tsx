@@ -230,6 +230,7 @@ describe("AssistantProposalCard", () => {
     expect(
       screen.getByText("Bro Lee will no longer be an administrator.")
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Those given a role are emailed/)).toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: "Remove access" })
     );
@@ -269,6 +270,12 @@ describe("AssistantProposalCard", () => {
     };
     show(grant);
     expect(screen.getByText("Which person?")).toBeInTheDocument();
+    // The backend emails whoever is given the role.
+    expect(
+      screen.getByText(
+        "Those given a role are emailed. Undo takes the role back, not the email."
+      )
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Give access" })).toBeDisabled();
 
     await userEvent.click(screen.getByText("tan2@example.com"));
@@ -1062,6 +1069,12 @@ describe("AssistantProposalCard for onboarding", () => {
       screen.getByText("Gets the Publisher role and joins Group 2.")
     ).toBeInTheDocument();
     expect(screen.getByText("Ann Tan · ann@example.com")).toBeInTheDocument();
+    // The backend emails those given a role.
+    expect(
+      screen.getByText(
+        "Those given a role are emailed. Undo takes the role back, not the email."
+      )
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         "Already Conductor here, so they keep it and only join the groups."

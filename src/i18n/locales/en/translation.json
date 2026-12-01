@@ -280,7 +280,6 @@
   },
   "user": {
     "selectUser": "Select Member",
-    "user": "Member",
     "manageUsers": "Manage Members",
     "people": "People",
     "members": "Members",
@@ -300,12 +299,11 @@
     },
     "invite": "Add",
     "selectUserRequired": "Choose someone from the results.",
-    "accessGranted": "Granted {{role}} access.",
     "removeFromCongregation": "Remove from congregation",
     "removeTitle": "Remove {{name}}?",
     "removeMessage": "They lose access to this congregation and come off its maps and groups.",
     "inviteDescription": "Find someone who has signed in to Ministry Mapper, then choose their access level.",
-    "searchByNameOrEmail": "Search by name or email",
+    "searchByNameOrEmail": "Name, or their full email",
     "allRoles": "All",
     "filterByRole": "Filter by role",
     "searchNameOrEmail": "Search name or email",
@@ -314,7 +312,10 @@
     "alreadyInCongregation": "They're already a member of this congregation.",
     "profileAndNotifications": "Profile & notifications",
     "searchMinLength": "Type at least 3 characters.",
-    "alreadyMember": "Already a member"
+    "alreadyMember": "Already a member",
+    "noAccountFound": "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once.",
+    "added": "{{name}} added as {{role}}. They'll get an email.",
+    "person": "Person"
   },
   "groups": {
     "title": "Groups",
@@ -1060,7 +1061,8 @@
       "onlyUnplaced": "Only maps to place",
       "useAllFound": "Use all {{count}} found",
       "creatingMaps": "Made {{made}} of {{count}} maps…",
-      "warnFileRows": "The file has {{rows}} rows with numbers, but {{count}} maps were prepared from it. Check that none is missing."
+      "warnFileRows": "The file has {{rows}} rows with numbers, but {{count}} maps were prepared from it. Check that none is missing.",
+      "roleEmailHint": "Those given a role are emailed. Undo takes the role back, not the email."
     },
     "suggestedQuestions": "Suggested questions",
     "detail": {
@@ -1166,7 +1168,7 @@
       "self": "That is you, so nothing changes.",
       "sameAccount": "The same account as a name above.",
       "disabled": "Their account is disabled, so they cannot sign in and nothing changes for them.",
-      "more": "More accounts match. Write more of the name, or the email."
+      "more": "More accounts match. Write more of the name, or their full email."
     },
     "attach": "Attach a photo or file",
     "file": {

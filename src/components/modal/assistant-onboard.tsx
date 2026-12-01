@@ -41,6 +41,11 @@ const AssistantOnboard = ({
   const label = useValueLabel();
   const groups = onboardGroups(proposal);
   const groupNames = groups.map((group) => group.name).join(", ");
+  // Only someone with no role here gets one, and so the email.
+  const someoneGetsRole = onboardPeople(proposal).some((person, index) => {
+    const pick = onboardPick(person, index, state?.choices);
+    return person.candidates.some((c) => c.userId === pick && !c.role);
+  });
 
   return (
     <div className="flex flex-col gap-2">
@@ -141,7 +146,7 @@ const AssistantOnboard = ({
                 <p className="text-muted-foreground">
                   {t(
                     "assistant.onboard.more",
-                    "More accounts match. Write more of the name, or the email."
+                    "More accounts match. Write more of the name, or their full email."
                   )}
                 </p>
               )}
@@ -149,6 +154,14 @@ const AssistantOnboard = ({
           );
         })}
       </ul>
+      {editable && someoneGetsRole && (
+        <p className="text-muted-foreground">
+          {t(
+            "assistant.action.roleEmailHint",
+            "Those given a role are emailed. Undo takes the role back, not the email."
+          )}
+        </p>
+      )}
     </div>
   );
 };
