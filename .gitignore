@@ -40,3 +40,6 @@ session.db
 
 # Claude Code worktrees (claude -w)
 .claude/worktrees/
+
+# Playwright MCP console and snapshot logs
+.playwright-mcp/

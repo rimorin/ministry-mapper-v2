@@ -22,7 +22,7 @@ Run from the repo root. Stop at the first failure, fix the cause (never weaken a
 4. Use the Playwright MCP tools (`mcp__playwright__*`) to open the screen the change affects, perform the interaction, take a screenshot and read the console for errors.
    - Signed-in screens: the Playwright browser keeps its profile between runs. If it lands on sign-in, ask the user to sign in in that window, because OTP and OAuth can't be automated. OAuth may only accept port 3000.
    - Publisher map pages open from a share link, so ask the user for one.
-   - Layout changes: check a phone viewport (390×844) as well as desktop. Colour changes: check dark mode too.
+   - Changes to layout, styles, dialogs or copy: run the `ux-check` skill for the phone, desktop, dark-mode and long-language screenshots and the UI review.
 5. Stop the dev server when done.
 
 ## 3. Report
