@@ -1,7 +1,7 @@
 import { useEffect, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import "leaflet/dist/leaflet.css";
-import { divIcon, latLngBounds } from "leaflet";
+import { divIcon, latLngBounds, type LatLngTuple } from "leaflet";
 import {
   CircleMarker,
   MapContainer,
@@ -318,7 +318,7 @@ const PlaceCanvas = ({
             <FitTo points={framed} />
             {boundary && (
               <Polygon
-                positions={boundary.map((p) => [p.lat, p.lng])}
+                positions={boundary.map((p): LatLngTuple => [p.lat, p.lng])}
                 className="stroke-primary fill-primary/10"
               />
             )}
