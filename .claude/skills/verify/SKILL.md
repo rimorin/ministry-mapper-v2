@@ -9,7 +9,7 @@ Run from the repo root. Stop at the first failure, fix the cause (never weaken a
 
 ## 1. Static checks
 
-1. `npx tsc --noEmit`: CI and `vite build` don't type-check, so this is the only place it happens (about 5 s).
+1. `npm run typecheck`: `vite build` doesn't type-check, so run it before pushing rather than waiting for CI (about 1 s).
 2. `npm run lint`
 3. `npx vitest run <changed files or their folders>`, then the full `npm test` before a push.
 4. `npm run build` only when the change touches `vite.config.js`, imports or lazy chunks, the PWA, env vars or `scripts/`.
