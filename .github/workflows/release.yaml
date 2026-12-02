@@ -39,7 +39,7 @@ jobs:
       # A push straight to master never runs PR Checks, so the same gates run
       # here before anything is released or deployed.
       - name: Check formatting
-        run: npm run prettier
+        run: npm run format
 
       - name: Lint
         run: npm run lint
