@@ -42,7 +42,7 @@ Summarised from Andrej Karpathy's guidelines (github.com/multica-ai/andrej-karpa
 - Modals: register with `NiceModal.create(...)`, open with `NiceModal.show(...)`, never inline in JSX. Base UI dialogs use `useBaseUiDialog` (`@/components/common/base-ui-dialog`) with its `onClose`/`size` options, not a custom `onOpenChange`.
 - Two components render bottom panels on a phone: `ListPanel` (`src/components/common/list-panel.tsx`) for the three list panels (territories, congregations, People), a `Sheet` from the bottom on a phone and a centred `Dialog` on a wider screen; and `Drawer` for `ResponsiveDialog` on mobile (own lazy chunk). The overlap is known; follow whichever a screen's neighbours use rather than migrating one screen alone.
 - Analytics (`src/utils/analytics.ts`) is fire-and-forget and swallows its own errors. Never await it or let it affect control flow.
-- Unused variables and parameters take a `_` prefix (ESLint `^_`). Don't drop a parameter that belongs to a public signature to silence the warning.
+- Unused variables and parameters take a `_` prefix (Oxlint `^_`). Don't drop a parameter that belongs to a public signature to silence the warning.
 
 ## Infrastructure and services
 - Coolify runs one project, "Ministry Mapper", with a `staging` and a `production` environment. Each has Frontend Assets, Backend Engine, Litestream and Umami. The front end is `staging.ministry-mapper.com` (branch `staging`) and `ministry-mapper.com` (branch `master`); the backend is `staging-be.` and `be.ministry-mapper.com`.
@@ -58,14 +58,15 @@ Summarised from Andrej Karpathy's guidelines (github.com/multica-ai/andrej-karpa
 
 ## Tests and CI
 - `npm test` runs everything once; `npm run test:hooks` and `npm run test:components` are scoped. Tests are colocated (`useX.test.ts` beside `useX.ts`). The test patterns load from `.claude/rules/` when you edit a test file.
-- CI (`checks.yaml`, PRs to master and staging): prettier check, lint, test, build; all must pass. Pre-commit lint-staged runs `prettier --write` and `eslint --fix --max-warnings 0`, so a warning blocks a commit locally. A PostToolUse hook (`.claude/hooks/web-check.sh`) runs `prettier --write` on each edited `.ts`/`.tsx`/`.css`/`.json` file, then `eslint --max-warnings 0` on TypeScript, and sends failures back to Claude.
+- CI (`checks.yaml`, PRs to master and staging): format check, lint, test, build; all must pass. Pre-commit lint-staged runs `oxfmt` and `oxlint --fix --deny-warnings`, so a warning blocks a commit locally. A PostToolUse hook (`.claude/hooks/web-check.sh`) runs `oxfmt` on each edited `.ts`/`.tsx`/`.css`/`.json` file, then `oxlint --deny-warnings` on TypeScript, and sends failures back to Claude.
+- Lint is Oxlint (`.oxlintrc.json`) and formatting Oxfmt (`.oxfmtrc.json`); there is no ESLint or Prettier. Existing `eslint-disable-next-line @eslint-react/...` comments still work because Oxlint maps those names; write new ones as `oxlint-disable-next-line react/<rule>`. Leaving out `@eslint-react` and `typescript-eslint` is deliberate: they cap TypeScript below 6.1.
 - Before pushing or opening a PR, run the `verify` skill (type check, lint, tests, browser check through the Playwright MCP in `.mcp.json`), then the `code-review` skill at medium on the branch, and fix what it confirms. Skip both when the change only touches Claude config (`CLAUDE.md`, `.claude/`, `.mcp.json`, `.worktreeinclude`).
 - Parallel work: `claude -w <name>` starts a session in a git worktree under `.claude/worktrees/`, branched from the current branch (`worktree.baseRef: "head"`), so launch it from `staging`; `.worktreeinclude` copies `.env` and the local Claude settings in. Run `npm ci` in a new worktree before tests or the dev server; Vite takes the next free port after 3000 when another worktree holds it.
 - Commits to master run semantic-release: `fix:` is a patch, `feat:` a minor, `feat!:`/`fix!:` a major. The release commit carries `[skip ci]`, then a Coolify webhook deploys.
 
 ## Conventions
 - Conventional Commits enforced by commitlint. No AI co-author trailers. Keep messages simple.
-- Prettier owns formatting: double quotes, no trailing commas, 2-space indent.
+- Oxfmt owns formatting (Prettier-compatible): double quotes, no trailing commas, 2-space indent, 80 columns.
 - Release-notes conventions load from `.claude/rules/` when you touch `release-notes/`.
 
 Maintaining this file: treat it like code. If Claude makes a mistake this file should have prevented, add the rule; if a rule is always followed without being stated, delete it.
