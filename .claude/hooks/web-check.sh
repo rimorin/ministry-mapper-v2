@@ -14,15 +14,15 @@ esac
 root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null) || root="${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
 cd "$root" || exit 0
 
-if ! out=$(npx prettier --write --log-level warn "$file" 2>&1); then
-  echo "prettier failed for $file:" >&2
+if ! out=$(npx oxfmt --no-error-on-unmatched-pattern "$file" 2>&1); then
+  echo "oxfmt failed for $file:" >&2
   echo "$out" >&2
   exit 2
 fi
 case "$file" in
   *.ts|*.tsx)
-    if ! out=$(npx eslint --max-warnings 0 "$file" 2>&1); then
-      echo "eslint --max-warnings 0 failed for $file:" >&2
+    if ! out=$(npx oxlint --deny-warnings "$file" 2>&1); then
+      echo "oxlint --deny-warnings failed for $file:" >&2
       echo "$out" >&2
       exit 2
     fi ;;
