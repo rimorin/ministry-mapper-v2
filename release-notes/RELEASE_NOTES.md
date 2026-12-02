@@ -120,6 +120,28 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
 ---
 
+## 2026-12-02
+
+[NEW:ADMIN] Mapper Assistant.
+  Ask in everyday words and get territory work done in minutes, without setting up maps one by one or searching through screens.
+
+  Ask about territories and maps:
+  - Which territories have not been worked for months, and how long each round took.
+  - Which maps have the most homes left, or are nearest you.
+  - When a territory is likely to be finished.
+
+  Set up territories and maps (administrators):
+  - Create a territory and its maps, or many maps at once from a csv, tsv, txt or json file, or a photo.
+  - Add floors or units to maps, or move, rename or place them.
+
+  Manage roles (administrators):
+  - Give someone access, change their role, or remove it.
+  - Add several people at once.
+
+  Nothing changes until you confirm, and most changes can be undone for a few minutes. Names in your records are hidden from the AI.
+
+---
+
 ## 2026-11-23
 
 [NEW:ADMIN] Sign in with Apple.

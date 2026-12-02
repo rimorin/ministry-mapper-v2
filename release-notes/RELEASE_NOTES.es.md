@@ -1,5 +1,27 @@
 # Notas de versión (Español)
 
+## 2026-12-02
+
+[NEW:ADMIN] Asistente de Mapper.
+  Pregunta con tus propias palabras y termina el trabajo de territorios en minutos, sin crear mapas uno por uno ni buscar entre pantallas.
+
+  Pregunta por territorios y mapas:
+  - Qué territorios llevan meses sin trabajarse y cuánto tardó cada vuelta.
+  - Qué mapas tienen más viviendas pendientes o están más cerca de ti.
+  - Cuándo es probable que se termine un territorio.
+
+  Organiza territorios y mapas (administradores):
+  - Crea un territorio y sus mapas, o muchos mapas a la vez desde un archivo csv, tsv, txt o json, o una foto.
+  - Añade pisos o unidades a los mapas, o muévelos, renómbralos o ubícalos.
+
+  Gestiona los roles (administradores):
+  - Da acceso a alguien, cambia su rol o quítaselo.
+  - Añade a varias personas a la vez.
+
+  No cambia nada hasta que lo confirmes, y la mayoría de los cambios se pueden deshacer durante unos minutos. Los nombres de tus registros no se muestran a la IA.
+
+---
+
 ## 2026-11-23
 
 [NEW:ADMIN] Inicia sesión con Apple.
