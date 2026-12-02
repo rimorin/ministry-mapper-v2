@@ -166,6 +166,7 @@ The frontend communicates with the backend via the [PocketBase JS SDK](https://g
 | **Routing** | Wouter (lightweight client-side router) |
 | **Backend** | PocketBase (self-hosted BaaS on Go + SQLite) |
 | **Testing** | Vitest |
+| **Lint & Format** | Oxlint + Oxfmt |
 | **Feature Flags** | LaunchDarkly (client-side React SDK) |
 | **Error Tracking** | Sentry |
 | **Analytics** | Umami (privacy-friendly, self-hostable) |
@@ -252,6 +253,7 @@ npm start
 | `npm run test:coverage` | Generate test coverage report |
 | `npm run lint` | Lint source files |
 | `npm run lint:fix` | Auto-fix lint issues |
+| `npm run format` | Check code formatting |
 | `npm run format:fix` | Auto-fix code formatting |
 | `npm run brand -- <file.svg>` | Replace the logo: generate every icon, upload to the asset host and point the app at it (needs `npx wrangler login`) |
 
