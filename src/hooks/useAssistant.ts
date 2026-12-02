@@ -320,7 +320,11 @@ export interface ProposalState {
 
 // Why an answer got a thumbs down; mirrors downReasons in the backend.
 export type RatingReason =
-  "wrong_figures" | "misunderstood" | "incomplete" | "wrong_change" | "other";
+  | "wrong_figures"
+  | "misunderstood"
+  | "incomplete"
+  | "wrong_change"
+  | "other";
 
 export interface SharedLocation {
   lat: number;
