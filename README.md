@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D24.15.0-brightgreen?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![PocketBase](https://img.shields.io/badge/PocketBase-backend-b8dbe4?logo=pocketbase)](https://pocketbase.io)
 
@@ -157,7 +157,7 @@ The frontend communicates with the backend via the [PocketBase JS SDK](https://g
 | Category | Technology |
 |---|---|
 | **UI Framework** | React 19 with React Compiler |
-| **Language** | TypeScript 6 (strict mode) |
+| **Language** | TypeScript 7 (strict mode) |
 | **Build Tool** | Vite 8 |
 | **Styling** | Tailwind CSS 4 + shadcn/ui |
 | **Icons** | Lucide React |
@@ -327,7 +327,7 @@ For security concerns, please review our [Security Policy](SECURITY.md).
 <!-- Badge definitions -->
 [react-badge]: https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white
 [react-url]: https://react.dev
-[ts-badge]: https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white
+[ts-badge]: https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white
 [ts-url]: https://www.typescriptlang.org/
 [vite-badge]: https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white
 [vite-url]: https://vite.dev
