@@ -7,7 +7,7 @@
 ### Digital Territory Management for Field Ministry
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Node](https://img.shields.io/badge/node-%3E%3D24.15.0-brightgreen?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
@@ -178,7 +178,7 @@ The frontend communicates with the backend via the [PocketBase JS SDK](https://g
 
 ### Prerequisites
 
-- **Node.js** >= 24.0.0 — [download](https://nodejs.org/)
+- **Node.js** >= 24.15.0 — [download](https://nodejs.org/)
 - A running **PocketBase backend** — see [Backend Setup](#backend-setup) below
 
 ### Backend Setup
