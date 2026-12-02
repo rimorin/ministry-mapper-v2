@@ -1,5 +1,27 @@
 # Catatan Rilis (Bahasa Indonesia)
 
+## 2026-12-02
+
+[NEW:ADMIN] Asisten Mapper.
+  Bertanya dengan kata-kata sehari-hari dan selesaikan pekerjaan daerah dalam hitungan menit, tanpa membuat peta satu per satu atau mencari di berbagai layar.
+
+  Tanyakan tentang daerah dan peta:
+  - Daerah mana yang sudah berbulan-bulan tidak dikerjakan, dan berapa lama setiap putaran.
+  - Peta mana yang rumah tersisanya paling banyak, atau paling dekat dengan Anda.
+  - Kapan sebuah daerah kemungkinan selesai.
+
+  Atur daerah dan peta (admin):
+  - Buat daerah beserta petanya, atau banyak peta sekaligus dari berkas csv, tsv, txt atau json, atau foto.
+  - Tambah lantai atau unit ke peta, atau pindahkan, ganti nama, atau tentukan lokasinya.
+
+  Kelola peran (admin):
+  - Beri seseorang akses, ubah perannya, atau cabut.
+  - Tambahkan beberapa orang sekaligus.
+
+  Tidak ada yang berubah sebelum Anda konfirmasi, dan sebagian besar perubahan bisa dibatalkan selama beberapa menit. Nama dalam catatan Anda disembunyikan dari AI.
+
+---
+
 ## 2026-11-23
 
 [NEW:ADMIN] Masuk dengan Apple.
