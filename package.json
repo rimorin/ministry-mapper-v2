@@ -50,6 +50,7 @@
     "test:hooks": "vitest run src/hooks",
     "test:components": "vitest run src/components",
     "lint": "oxlint src",
+    "typecheck": "tsc",
     "lint:fix": "oxlint src --fix",
     "format": "oxfmt --check src",
     "format:fix": "oxfmt src",
