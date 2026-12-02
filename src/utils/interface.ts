@@ -731,7 +731,11 @@ export interface CongregationManagementOptions {
 export type ThemeMode = "light" | "dark" | "system";
 
 export type ColorTheme =
-  "default" | "tangerine" | "perpetuity" | "cosmic" | "mocha";
+  | "default"
+  | "tangerine"
+  | "perpetuity"
+  | "cosmic"
+  | "mocha";
 
 export interface ThemeContextType {
   theme: ThemeMode;
