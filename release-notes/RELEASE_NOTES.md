@@ -140,6 +140,8 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
   Nothing changes until you confirm, and most changes can be undone for a few minutes. Names in your records are hidden from the AI.
 
+![Mapper Assistant](https://assets.ministry-mapper.com/release-notes/2026-12-02/mapper-assistant.png)
+
 ---
 
 ## 2026-11-23
