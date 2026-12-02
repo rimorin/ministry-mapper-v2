@@ -50,7 +50,9 @@
     "react/jsx-no-script-url": "warn",
     "react/iframe-missing-sandbox": "warn",
 
-    // Not adopted: React Compiler advisories, and children passed as a prop
+    // Not adopted: React Compiler advisories, and children passed as a prop.
+    // Dropped with @eslint-react, no Oxlint equivalent: the web-api leak checks
+    // (event listeners, intervals, observers, fetch).
     "react/no-children-prop": "off",
     "react/purity": "off",
     "react/refs": "off",
