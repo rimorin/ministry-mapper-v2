@@ -1,4 +1,4 @@
 {
-  "*.{css,ts,tsx}": ["prettier --write"],
-  "*.{ts,tsx}": ["eslint --fix --max-warnings 0"]
+  "*.{css,ts,tsx}": ["oxfmt --no-error-on-unmatched-pattern"],
+  "*.{ts,tsx}": ["oxlint --fix --deny-warnings"]
 }

@@ -22,7 +22,7 @@ const LazyLoad = (
   componentName?: string
 ) => (
   <ErrorBoundary
-    FallbackComponent={(props) => (
+    fallbackRender={(props) => (
       <ErrorBoundaryFallback {...props} componentName={componentName} />
     )}
     onError={(error, errorInfo) => {

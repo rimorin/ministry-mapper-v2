@@ -1,0 +1,66 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react"],
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "es2026": true },
+  "ignorePatterns": ["build/**"],
+  "rules": {
+    // ESLint and typescript-eslint recommended rules outside `correctness`
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "no-empty": ["error", { "allowEmptyCatch": true }],
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "preserve-caught-error": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    // React rules outside `correctness` (rules-of-hooks is filed as pedantic)
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/no-unstable-nested-components": [
+      "error",
+      { "propNamePattern": "{render*,*Render}" }
+    ],
+    "react/unsupported-syntax": "error",
+    "react/no-namespace": "error",
+    "react/no-react-children": "warn",
+    "react/no-clone-element": "warn",
+    "react/no-danger": "warn",
+    "react/jsx-no-comment-textnodes": "warn",
+    "react/jsx-no-script-url": "warn",
+    "react/iframe-missing-sandbox": "warn",
+
+    // Not adopted: React Compiler advisories, and children passed as a prop
+    "react/no-children-prop": "off",
+    "react/purity": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "env": { "vitest": true, "node": true },
+      "rules": { "react/rules-of-hooks": "off" }
+    }
+  ]
+}
