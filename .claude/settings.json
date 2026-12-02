@@ -14,5 +14,8 @@
   },
   "worktree": {
     "baseRef": "head"
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": false
   }
 }
