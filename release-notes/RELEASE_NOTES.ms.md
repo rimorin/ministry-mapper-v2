@@ -3,22 +3,24 @@
 ## 2026-12-02
 
 [NEW:ADMIN] Pembantu Mapper.
-  Tanya dengan kata-kata biasa dan siapkan kerja kawasan dalam beberapa minit, tanpa mencipta peta satu demi satu atau mencari di pelbagai skrin.
+  Tanya soalan atau minta perubahan, dengan kata-kata anda sendiri.
 
   Tanya tentang kawasan dan peta:
-  - Kawasan yang sudah berbulan-bulan tidak dikerjakan, dan berapa lama setiap pusingan.
-  - Peta yang paling banyak rumah belum selesai, atau yang paling dekat dengan anda.
-  - Bila sesuatu kawasan mungkin selesai.
+  - Kawasan yang sudah berbulan-bulan tidak dikerjakan
+  - Berapa lama setiap pusingan
+  - Peta yang paling banyak rumah belum selesai, atau paling dekat dengan anda
+  - Bila sesuatu kawasan mungkin selesai
 
   Sediakan kawasan dan peta (pentadbir):
-  - Cipta kawasan dan petanya, atau banyak peta sekali gus daripada fail csv, tsv, txt atau json, atau foto.
-  - Tambah tingkat atau unit pada peta, atau pindah, namakan semula atau letakkannya.
+  - Cipta kawasan dan petanya
+  - Tambah banyak peta sekali gus daripada fail csv, tsv, txt atau json, atau foto
+  - Tambah tingkat atau unit, atau pindah, namakan semula atau letakkan peta
 
   Urus peranan (pentadbir):
-  - Beri seseorang akses, tukar peranannya, atau buang.
-  - Tambah beberapa orang sekali gus.
+  - Beri, tukar atau buang akses seseorang
+  - Tambah beberapa orang sekali gus
 
-  Tiada yang berubah sehingga anda mengesahkannya, dan kebanyakan perubahan boleh dibatalkan dalam beberapa minit. Nama dalam rekod anda disembunyikan daripada AI.
+  Tiada yang berubah sehingga anda mengesahkannya. Kebanyakan perubahan boleh dibatalkan dalam beberapa minit. Nama dalam rekod anda disembunyikan daripada AI.
 
 ---
 
