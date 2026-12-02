@@ -24,14 +24,14 @@ export default defineConfig(() => {
       target: "esnext",
       outDir: "build",
       sourcemap: "hidden",
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           // Rolldown's native chunking API. Do NOT switch back to a
           // manualChunks() function: Rolldown's emulation of it mis-assigns
           // react/react-dom/jsx-runtime into vendor-base-ui, which drags the
           // entire ~87 kB-gzip Base UI chunk onto the initial preload path.
           // Explicit priorities guarantee react wins every overlapping match.
-          advancedChunks: {
+          codeSplitting: {
             groups: [
               // React core — ultra-stable, isolated for long-term caching.
               // Highest priority so no other group can ever capture it.
