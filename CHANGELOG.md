@@ -1,3 +1,19 @@
+## [2.17.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.16.0...v2.17.0) (2026-12-02)
+
+### Features
+
+* add members through the account search, and People fixes ([491fba2](https://github.com/rimorin/ministry-mapper-v2/commit/491fba24d3de1f82f63857a637dbd95bb13b9744))
+* clearer Add member search, errors and confirmation ([5ea0707](https://github.com/rimorin/ministry-mapper-v2/commit/5ea07076d82d700ec5a61232216fbbd02b7de374))
+* clearer member picking when assigning a map ([95ac1bb](https://github.com/rimorin/ministry-mapper-v2/commit/95ac1bb2c148eb37732e7b501b6b8031a72253d8))
+
+### Bug Fixes
+
+* count people in no group as the Members tab lists them ([edbc25d](https://github.com/rimorin/ministry-mapper-v2/commit/edbc25d9eabb9cafd305c0e724670ed739c3fd64))
+* filter People by group from a menu beside the search ([e3582a0](https://github.com/rimorin/ministry-mapper-v2/commit/e3582a0cf98f59dac5ca8c624733bd41b3a53bf4))
+* lay out the assign dialog at once, the member search loading inside it ([b24a123](https://github.com/rimorin/ministry-mapper-v2/commit/b24a12300879d9213dc392855e26bb44bbdde5ca))
+* show release-note bullets as a normal-weight bulleted list ([8a9dd39](https://github.com/rimorin/ministry-mapper-v2/commit/8a9dd394d19089718d12541c3d52e1eedacb4e0b))
+* stop the Add member list flashing on every letter ([01aba2a](https://github.com/rimorin/ministry-mapper-v2/commit/01aba2a48b4859a970abbb8f954f37b22c4ad01b))
+
 ## [2.16.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.15.0...v2.16.0) (2026-12-01)
 
 ### Features
