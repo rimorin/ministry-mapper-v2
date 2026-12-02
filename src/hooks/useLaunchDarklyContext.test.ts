@@ -3,7 +3,8 @@ import { renderHook, waitFor } from "@testing-library/react";
 
 const ld = vi.hoisted(() => ({
   client: { identify: vi.fn() } as
-    { identify: ReturnType<typeof vi.fn> } | undefined,
+    | { identify: ReturnType<typeof vi.fn> }
+    | undefined,
   groups: vi.fn(),
   user: { id: "u1", name: "Sandy", email: "sandy@example.com" } as unknown
 }));
