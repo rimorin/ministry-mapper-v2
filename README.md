@@ -253,6 +253,7 @@ npm start
 | `npm run test:coverage` | Generate test coverage report |
 | `npm run lint` | Lint source files |
 | `npm run lint:fix` | Auto-fix lint issues |
+| `npm run typecheck` | Type-check with TypeScript 7 |
 | `npm run format` | Check code formatting |
 | `npm run format:fix` | Auto-fix code formatting |
 | `npm run brand -- <file.svg>` | Replace the logo: generate every icon, upload to the asset host and point the app at it (needs `npx wrangler login`) |
