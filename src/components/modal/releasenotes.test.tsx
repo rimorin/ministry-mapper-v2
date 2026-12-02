@@ -67,6 +67,11 @@ describe("ReleaseNotesModal", () => {
     expect(screen.getByText("Plain text feature")).toBeInTheDocument();
     expect(screen.getByText("A description.")).toBeInTheDocument();
     expect(screen.getByText("Step one")).toBeInTheDocument();
+    // A bulleted list in body text, not bold like the item's title around it.
+    expect(screen.getByText("Step one").closest("ul")).toHaveClass(
+      "list-disc",
+      "font-normal"
+    );
     unmount();
   });
 

@@ -53,7 +53,10 @@ function renderDescription(text: string) {
   const flushBullets = () => {
     if (bullets.length === 0) return;
     nodes.push(
-      <ul key={key++} className="mb-0 mt-2 pl-3 text-sm text-muted-foreground">
+      <ul
+        key={key++}
+        className="mb-0 mt-2 list-disc pl-5 text-sm font-normal text-muted-foreground"
+      >
         {bullets.map((b, i) => (
           <li key={i} className="mb-1">
             {b.slice(2)}
