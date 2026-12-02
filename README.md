@@ -252,7 +252,7 @@ npm start
 | `npm run test:coverage` | Generate test coverage report |
 | `npm run lint` | Lint source files |
 | `npm run lint:fix` | Auto-fix lint issues |
-| `npm run prettier:fix` | Auto-fix code formatting |
+| `npm run format:fix` | Auto-fix code formatting |
 | `npm run brand -- <file.svg>` | Replace the logo: generate every icon, upload to the asset host and point the app at it (needs `npx wrangler login`) |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -295,7 +295,7 @@ Contributions are welcome! To get started:
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feat/your-feature`
 3. Make your changes (TypeScript strict mode; tests required)
-4. Format: `npm run prettier:fix` and lint: `npm run lint:fix`
+4. Format: `npm run format:fix` and lint: `npm run lint:fix`
 5. Commit following [Conventional Commits](https://www.conventionalcommits.org/): `git commit -m 'feat: add amazing feature'`
 6. Push and open a Pull Request
 
