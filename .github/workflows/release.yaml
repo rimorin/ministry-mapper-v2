@@ -26,6 +26,9 @@ jobs:
           # semantic-release reads back to the last tag, so a shallow clone can
           # yield the wrong version.
           fetch-depth: 0
+          # npm ci runs every dependency's install script; semantic-release
+          # pushes with its own token.
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
