@@ -66,7 +66,7 @@ flowchart LR
     App -.-> Opt["Optional: Sentry,<br/>LaunchDarkly, Umami"]
 ```
 
-The app talks to the [backend](https://github.com/rimorin/ministry-mapper-be) through the [PocketBase JS SDK](https://github.com/pocketbase/js-sdk). Changes that need server rules (creating maps, resetting territories, share links) go through the backend's custom routes.
+Reads and simple writes use the [PocketBase JS SDK](https://github.com/pocketbase/js-sdk). Changes that need server rules, such as creating maps, resetting territories or making share links, go through the [backend's](https://github.com/rimorin/ministry-mapper-be) custom routes.
 
 ## Built with
 
@@ -79,7 +79,6 @@ The app talks to the [backend](https://github.com/rimorin/ministry-mapper-be) th
 | Data | PocketBase JS SDK, IndexedDB for the offline queue |
 | Languages | i18next |
 | Quality | Vitest, Oxlint, Oxfmt |
-| Optional services | Sentry (errors), LaunchDarkly (feature flags), Umami (analytics) |
 | Releases | GitHub Actions and semantic-release |
 
 ## Getting started
