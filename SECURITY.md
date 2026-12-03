@@ -1,14 +1,9 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-The master branch of the app will be supported.
+Only the latest release, built from `master`, gets security fixes.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| master   | :white_check_mark: |
-| staging   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
-
-If you find a security vulnerability, pls use GitHub Issues to report it. We will be address it as soon as possible.
+Please don't open a public issue. Report it privately from the repository's **Security** tab with **Report a vulnerability**. This policy covers both this repository and the [backend](https://github.com/rimorin/ministry-mapper-be).
