@@ -1,3 +1,9 @@
+## [2.17.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.0...v2.17.1) (2026-12-04)
+
+### Bug Fixes
+
+* lowercase the email on sign-up and forgot password ([aa983cf](https://github.com/rimorin/ministry-mapper-v2/commit/aa983cf0dc580aa40ef1caa70520504a61e8b5d6))
+
 ## [2.17.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.16.0...v2.17.0) (2026-12-02)
 
 ### Features
