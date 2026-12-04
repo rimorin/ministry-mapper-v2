@@ -85,7 +85,6 @@ const MessageButtonGroup: React.FC<PersonalButtonGroupProps> = ({
     showModal(UpdateMapMessages, {
       name: addressElement.name,
       mapId: mapId,
-      footerSaveAcl: userRole,
       policy: policy,
       messageType: msgType
     });

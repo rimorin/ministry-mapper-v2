@@ -94,7 +94,7 @@ export interface LinkMapResponse {
     }>;
   };
   addresses: mapAddressResponse[];
-  has_pinned_messages: boolean;
+  last_staff_message: string;
 }
 
 export interface nothomeProps {
@@ -485,8 +485,9 @@ export interface ConfirmSlipDetailsModalProps {
 export interface UpdateAddressFeedbackModalProps
   extends nameInterface, mapInterface {
   policy: Policy;
-  messageType: number;
+  messageType: string;
   assignmentId?: string;
+  onClose?: () => void;
 }
 
 export interface QueuedOp {

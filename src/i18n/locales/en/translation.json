@@ -410,7 +410,18 @@
     "messagesOn": "Messages on {{name}}",
     "messagesDescription": "View and send messages for this territory map.",
     "noMessages": "No messages yet",
-    "keyboardHint": "⌘ Return to send"
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "instructions": "Instructions",
+    "unpin": "Unpin",
+    "emptyHint": "Tell the admins about anything on this map they should fix, like a wrong unit number or a locked gate.",
+    "scrollToLatest": "Jump to the latest",
+    "seen": "Seen",
+    "pinAsInstruction": "Pin as instruction",
+    "send": "Send",
+    "caughtUp": "All caught up",
+    "inboxHint": "New messages from publishers and conductors show here until you open them.",
+    "unreadCount": "{{count}} unread"
   },
   "navigation": {
     "countNotDone_one": "{{count}} not done",
@@ -928,7 +939,7 @@
       "titlePinMessage": "Pin an instruction",
       "titleReport": "Email me the report",
       "warnAlreadyAssigned": "This map already has an active link.",
-      "warnEmailsEveryone": "Pinned instructions are emailed to everyone in the congregation except administrators, within half an hour.",
+      "warnEmailsEveryone": "Pinned instructions are emailed within half an hour to the people working this map now.",
       "normalLink": "Normal link",
       "personalLink": "Personal link",
       "linkLasts": "lasts {{duration}}",

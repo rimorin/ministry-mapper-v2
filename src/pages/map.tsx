@@ -1,6 +1,7 @@
 import { useEffect, useState, use, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  MessageSquare,
   MessageSquareDot,
   Navigation,
   Languages,
@@ -65,9 +66,9 @@ const Map = () => {
   const { currentLanguage, changeLanguage, languageOptions } =
     use(LanguageContext);
   const [mapView, setMapView] = useState(false);
-  const [readPinnedMessages, setReadPinnedMessages] = useLocalStorage(
-    `${id}-readPinnedMessages`,
-    "false"
+  const [messagesSeen, setMessagesSeen] = useLocalStorage(
+    `${id}-messagesSeen`,
+    ""
   );
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [nextSlot, setNextSlot] = useState<HTMLElement | null>(null);
@@ -86,8 +87,7 @@ const Map = () => {
     mapDetails,
     setMapDetails,
     territoryId,
-    hasPinnedMessages,
-    setHasPinnedMessages,
+    lastStaffMessage,
     getMapData,
     markLinkExpired
   } = useMapLink();
@@ -99,10 +99,7 @@ const Map = () => {
   };
 
   const handleMessageClick = () => {
-    if (hasPinnedMessages) {
-      setReadPinnedMessages("true");
-      setHasPinnedMessages(false);
-    }
+    setMessagesSeen(lastStaffMessage);
     trackEvent(ANALYTICS_EVENTS.MESSAGES_OPENED, {
       role: MESSAGE_TYPES.PUBLISHER
     });
@@ -362,14 +359,11 @@ const Map = () => {
                 aria-label={t("common.messages", "Messages")}
                 whileTap={tapFeedback}
               >
-                <MessageSquareDot
-                  className={cn(
-                    "size-5",
-                    hasPinnedMessages &&
-                      readPinnedMessages === "false" &&
-                      "text-primary"
-                  )}
-                />
+                {lastStaffMessage > messagesSeen ? (
+                  <MessageSquareDot className="size-5 [&>circle]:fill-(--mm-warning) [&>circle]:stroke-(--mm-warning)" />
+                ) : (
+                  <MessageSquare className="size-5" />
+                )}
                 <span className="text-xs leading-none">
                   {t("common.messages", "Messages")}
                 </span>

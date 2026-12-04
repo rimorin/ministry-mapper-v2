@@ -74,7 +74,7 @@ const mockResponse: LinkMapResponse = {
       options: []
     }
   ],
-  has_pinned_messages: false
+  last_staff_message: ""
 };
 
 describe("useMapLink", () => {
@@ -92,7 +92,7 @@ describe("useMapLink", () => {
       expect(result.current.isLoading).toBe(true);
       expect(result.current.coordinates).toEqual(DEFAULT_COORDINATES.Singapore);
       expect(result.current.mapDetails).toBeUndefined();
-      expect(result.current.hasPinnedMessages).toBe(false);
+      expect(result.current.lastStaffMessage).toBe("");
     });
   });
 
@@ -219,17 +219,19 @@ describe("useMapLink", () => {
       expect(res).toBeUndefined();
     });
 
-    it("should set hasPinnedMessages from response", async () => {
+    it("should set lastStaffMessage from response", async () => {
       vi.spyOn(pocketbase, "callFunction").mockResolvedValue({
         ...mockResponse,
-        has_pinned_messages: true
+        last_staff_message: "2026-12-03 08:00:00.000Z"
       });
       const { result } = renderHook(() => useMapLink());
 
       await result.current.getMapData("link123");
 
       await waitFor(() => {
-        expect(result.current.hasPinnedMessages).toBe(true);
+        expect(result.current.lastStaffMessage).toBe(
+          "2026-12-03 08:00:00.000Z"
+        );
       });
     });
 
@@ -422,16 +424,6 @@ describe("useMapLink", () => {
 
       expect(result.current.mapDetails?.id).toBe("map456");
       expect(result.current.mapDetails?.name).toBe("Updated Map");
-    });
-
-    it("should allow updating hasPinnedMessages", () => {
-      const { result } = renderHook(() => useMapLink());
-
-      act(() => {
-        result.current.setHasPinnedMessages(true);
-      });
-
-      expect(result.current.hasPinnedMessages).toBe(true);
     });
   });
 });

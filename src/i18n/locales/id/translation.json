@@ -384,7 +384,18 @@
     "unread": "pesan belum dibaca",
     "messagesDescription": "Lihat dan kirim pesan untuk peta wilayah ini.",
     "noMessages": "Belum ada pesan",
-    "keyboardHint": "⌘ Enter untuk kirim"
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "instructions": "Instruksi",
+    "unpin": "Lepas sematan",
+    "emptyHint": "Beri tahu admin tentang apa pun di peta ini yang perlu diperbaiki, seperti nomor unit yang salah atau gerbang yang terkunci.",
+    "scrollToLatest": "Ke pesan terbaru",
+    "seen": "Dilihat",
+    "pinAsInstruction": "Sematkan sebagai instruksi",
+    "send": "Kirim",
+    "caughtUp": "Semua sudah dibaca",
+    "inboxHint": "Pesan baru dari penerbit dan pengurus muncul di sini sampai Anda membukanya.",
+    "unreadCount": "{{count}} belum dibaca"
   },
   "navigation": {
     "countNotDone_one": "{{count}} not done",
@@ -928,7 +939,7 @@
       "titlePinMessage": "Sematkan instruksi",
       "titleReport": "Kirim laporan ke email saya",
       "warnAlreadyAssigned": "Peta ini sudah memiliki tautan aktif.",
-      "warnEmailsEveryone": "Instruksi yang disematkan dikirim lewat email ke semua orang di sidang kecuali administrator, dalam setengah jam.",
+      "warnEmailsEveryone": "Instruksi yang disematkan dikirim lewat email dalam setengah jam kepada orang yang sedang mengerjakan peta ini.",
       "normalLink": "Tautan biasa",
       "personalLink": "Tautan pribadi",
       "linkLasts": "berlaku {{duration}}",

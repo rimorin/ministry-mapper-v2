@@ -354,7 +354,7 @@ const AssistantProposalCard = ({
     ),
     emails_everyone: t(
       "assistant.action.warnEmailsEveryone",
-      "Pinned instructions are emailed to everyone in the congregation except administrators, within half an hour."
+      "Pinned instructions are emailed within half an hour to the people working this map now."
     ),
     more_unread: t(
       "assistant.action.warnMoreUnread",

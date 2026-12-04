@@ -410,7 +410,18 @@
     "messagesOn": "Mesej pada {{name}}",
     "messagesDescription": "Lihat dan hantar mesej untuk peta wilayah ini.",
     "noMessages": "Tiada mesej lagi",
-    "keyboardHint": "⌘ Return untuk hantar"
+    "today": "Hari ini",
+    "yesterday": "Semalam",
+    "instructions": "Arahan",
+    "unpin": "Nyahsemat",
+    "emptyHint": "Beritahu pentadbir tentang apa-apa di peta ini yang perlu dibetulkan, seperti nombor unit yang salah atau pagar yang berkunci.",
+    "scrollToLatest": "Ke mesej terkini",
+    "seen": "Dilihat",
+    "pinAsInstruction": "Semat sebagai arahan",
+    "send": "Hantar",
+    "caughtUp": "Semua sudah dibaca",
+    "inboxHint": "Mesej baharu daripada penerbit dan konduktor dipaparkan di sini sehingga anda membukanya.",
+    "unreadCount": "{{count}} belum dibaca"
   },
   "navigation": {
     "countNotDone_one": "{{count}} belum selesai",
@@ -928,7 +939,7 @@
       "titlePinMessage": "Semat arahan",
       "titleReport": "E-melkan laporan kepada saya",
       "warnAlreadyAssigned": "Peta ini sudah mempunyai pautan aktif.",
-      "warnEmailsEveryone": "Arahan yang disemat dihantar melalui e-mel kepada semua orang dalam sidang kecuali pentadbir, dalam masa setengah jam.",
+      "warnEmailsEveryone": "Arahan yang disemat dihantar melalui e-mel dalam masa setengah jam kepada orang yang sedang mengerjakan peta ini.",
       "normalLink": "Pautan biasa",
       "personalLink": "Pautan peribadi",
       "linkLasts": "tamat dalam {{duration}}",

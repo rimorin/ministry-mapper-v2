@@ -487,7 +487,7 @@ describe("AssistantProposalCard for records", () => {
       })
     );
     expect(screen.getByText("Knock softly")).toBeInTheDocument();
-    expect(screen.getByText(/emailed to everyone/)).toBeInTheDocument();
+    expect(screen.getByText(/people working this map/)).toBeInTheDocument();
   });
 
   it("cannot undo the report once it is sent", () => {

@@ -410,7 +410,18 @@
     "unread": "未读消息",
     "messagesDescription": "查看并发送此区域地图的消息。",
     "noMessages": "暂无消息",
-    "keyboardHint": "⌘ Return 发送"
+    "today": "今天",
+    "yesterday": "昨天",
+    "instructions": "指示",
+    "unpin": "取消置顶",
+    "emptyHint": "告诉管理员此地图上需要更正的地方，例如单位号码错误或大门上锁。",
+    "scrollToLatest": "跳到最新",
+    "seen": "已读",
+    "pinAsInstruction": "置顶为指示",
+    "send": "发送",
+    "caughtUp": "全部已读",
+    "inboxHint": "发布者和负责人发来的新消息会显示在这里，直到你打开为止。",
+    "unreadCount": "{{count}} 条未读"
   },
   "navigation": {
     "countNotDone_one": "{{count}} not done",
@@ -928,7 +939,7 @@
       "titlePinMessage": "置顶指示",
       "titleReport": "把报告发到我的邮箱",
       "warnAlreadyAssigned": "这张地图已有一个有效链接。",
-      "warnEmailsEveryone": "置顶的指示会在半小时内通过邮件发送给会众中除管理员以外的所有人。",
+      "warnEmailsEveryone": "置顶的指示会在半小时内通过邮件发送给正在处理此地图的人。",
       "normalLink": "普通链接",
       "personalLink": "个人链接",
       "linkLasts": "有效期 {{duration}}",
