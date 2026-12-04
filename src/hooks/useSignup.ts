@@ -4,6 +4,7 @@ import { createData, verifyEmail } from "../utils/pocketbase";
 import useNotification from "./useNotification";
 import { ANALYTICS_EVENTS, trackEvent } from "../utils/analytics";
 import { mapPbAuthError } from "../utils/helpers/pbErrors";
+import normalizeEmail from "../utils/helpers/normalizeemail";
 
 interface SignupFormData {
   email: string;
@@ -31,21 +32,22 @@ export default function useSignup() {
   };
 
   const handleCreateSubmit = async (onSuccess?: () => void) => {
+    const email = normalizeEmail(formData.email);
     await runAction(
       async () => {
         await createData(
           "users",
           {
-            email: formData.email,
+            email,
             name: formData.name,
             password: formData.password,
             passwordConfirm: formData.confirmPassword
           },
           {
-            requestKey: `user-signup-${formData.email}`
+            requestKey: `user-signup-${email}`
           }
         );
-        await verifyEmail(formData.email);
+        await verifyEmail(email);
         trackEvent(ANALYTICS_EVENTS.SIGNUP);
         onSuccess?.();
       },

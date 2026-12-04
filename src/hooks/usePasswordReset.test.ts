@@ -38,7 +38,7 @@ describe("usePasswordReset", () => {
       const { result } = renderHook(() => usePasswordReset());
 
       await act(async () => {
-        await result.current.handleForgotPassword("test@example.com");
+        await result.current.handleForgotPassword(" Test@Example.com ");
       });
 
       expect(pocketbase.requestPasswordReset).toHaveBeenCalledWith(

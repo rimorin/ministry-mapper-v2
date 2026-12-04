@@ -9,6 +9,7 @@ import {
 import useNotification from "./useNotification";
 import { ANALYTICS_EVENTS, trackEvent } from "../utils/analytics";
 import { mapPbAuthError } from "../utils/helpers/pbErrors";
+import normalizeEmail from "../utils/helpers/normalizeemail";
 
 const OAUTH_RELEASE_MS = 4_000;
 
@@ -21,8 +22,6 @@ export default function useAuthentication() {
   const [otpSessionId, setOtpSessionId] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [mfaId, setMfaId] = useState("");
-
-  const processEmail = (email: string) => email.trim().toLowerCase();
 
   const notifyAuthError = (err: unknown) =>
     notifyError(mapPbAuthError(err, t) ?? err);
@@ -44,7 +43,7 @@ export default function useAuthentication() {
     email: string,
     password: string
   ) => {
-    const processedEmail = processEmail(email);
+    const processedEmail = normalizeEmail(email);
     try {
       setIsLogin(true);
       await authenticateEmailAndPassword(processedEmail, password);
@@ -73,7 +72,7 @@ export default function useAuthentication() {
   };
 
   const handleResendOtp = async (email: string) => {
-    if (await handleOtpRequest(processEmail(email))) {
+    if (await handleOtpRequest(normalizeEmail(email))) {
       notifyInfo(t("auth.codeSent", "A new code is on its way."));
     }
   };
