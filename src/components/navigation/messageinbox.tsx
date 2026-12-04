@@ -94,7 +94,7 @@ const MessageInbox = ({
                         })}
                   </time>
                   <span
-                    className="rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums"
+                    className="rounded-full bg-(--mm-warning) px-1.5 text-xs font-medium text-black tabular-nums"
                     aria-label={t("messages.unreadCount", "{{count}} unread", {
                       count: thread.unread
                     })}

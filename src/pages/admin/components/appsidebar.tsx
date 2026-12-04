@@ -383,7 +383,7 @@ export function AppSidebar({
                         {t("messages.messages", "Messages")}
                       </span>
                       {messagesCount > 0 && (
-                        <span className="rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums">
+                        <span className="rounded-full bg-(--mm-warning) px-1.5 text-xs font-medium text-black tabular-nums">
                           {messagesCount}
                         </span>
                       )}

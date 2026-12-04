@@ -415,6 +415,7 @@
     "instructions": "指示",
     "unpin": "取消置顶",
     "emptyHint": "告诉管理员此地图上需要更正的地方，例如单位号码错误或大门上锁。",
+    "emptyHintAdmin": "发布者关于此地图的留言会显示在这里。可以为处理此地图的人置顶一条指示。",
     "scrollToLatest": "跳到最新",
     "seen": "已读",
     "pinAsInstruction": "置顶为指示",

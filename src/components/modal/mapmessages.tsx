@@ -275,7 +275,7 @@ const UpdateMapMessages = NiceModal.create(
           )}
         >
           <DialogHeader className="flex-row items-center gap-3 border-b px-4 py-3">
-            <DialogTitle className="min-w-0 flex-1 truncate">
+            <DialogTitle className="line-clamp-2 min-w-0 flex-1">
               {t("messages.messagesOn", "Messages on {{name}}", { name })}
             </DialogTitle>
             <DialogClose
@@ -345,10 +345,15 @@ const UpdateMapMessages = NiceModal.create(
                   {t("messages.noMessages", "No messages yet")}
                 </EmptyTitle>
                 <EmptyDescription>
-                  {t(
-                    "messages.emptyHint",
-                    "Tell the admins about anything on this map they should fix, like a wrong unit number or a locked gate."
-                  )}
+                  {isAdmin
+                    ? t(
+                        "messages.emptyHintAdmin",
+                        "Notes from publishers on this map show here. Pin an instruction for whoever works it."
+                      )
+                    : t(
+                        "messages.emptyHint",
+                        "Tell the admins about anything on this map they should fix, like a wrong unit number or a locked gate."
+                      )}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -444,7 +449,7 @@ const UpdateMapMessages = NiceModal.create(
             >
               <InputGroup>
                 <InputGroupTextarea
-                  autoFocus
+                  autoFocus={!isMobile}
                   value={text}
                   rows={2}
                   onChange={(event) => setText(event.target.value)}

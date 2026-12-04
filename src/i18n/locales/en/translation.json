@@ -415,6 +415,7 @@
     "instructions": "Instructions",
     "unpin": "Unpin",
     "emptyHint": "Tell the admins about anything on this map they should fix, like a wrong unit number or a locked gate.",
+    "emptyHintAdmin": "Notes from publishers on this map show here. Pin an instruction for whoever works it.",
     "scrollToLatest": "Jump to the latest",
     "seen": "Seen",
     "pinAsInstruction": "Pin as instruction",

@@ -415,6 +415,7 @@
     "instructions": "指示",
     "unpin": "固定を解除",
     "emptyHint": "部屋番号の誤りや施錠された門など、この地図で直すべきことを管理者に伝えましょう。",
+    "emptyHintAdmin": "この地図についての伝道者からのメモがここに表示されます。回る人のために指示を固定できます。",
     "scrollToLatest": "最新へ移動",
     "seen": "既読",
     "pinAsInstruction": "指示として固定",

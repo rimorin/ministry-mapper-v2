@@ -415,6 +415,7 @@
     "instructions": "Instrucciones",
     "unpin": "Desfijar",
     "emptyHint": "Avisa a los administradores de cualquier cosa que deban corregir en este mapa, como un número de unidad incorrecto o una puerta cerrada.",
+    "emptyHintAdmin": "Aquí aparecen las notas de los publicadores sobre este mapa. Fija una instrucción para quien lo trabaje.",
     "scrollToLatest": "Ir al más reciente",
     "seen": "Visto",
     "pinAsInstruction": "Fijar como instrucción",
