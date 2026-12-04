@@ -1,3 +1,9 @@
+## [2.17.2](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.1...v2.17.2) (2026-12-04)
+
+### Bug Fixes
+
+* drop an expired sign-in token so share links open ([47366a6](https://github.com/rimorin/ministry-mapper-v2/commit/47366a6ca4457e039f6f498ec023b046c586cb78))
+
 ## [2.17.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.0...v2.17.1) (2026-12-04)
 
 ### Bug Fixes
