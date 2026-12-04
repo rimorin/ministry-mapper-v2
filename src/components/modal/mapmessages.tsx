@@ -406,6 +406,7 @@ const UpdateMapMessages = NiceModal.create(
                                 {mine && !isAdmin && msg.read && (
                                   <span>· {t("messages.seen", "Seen")}</span>
                                 )}
+                                {isAdmin && <span aria-hidden="true">·</span>}
                                 {isAdmin && (
                                   <Button
                                     type="button"
@@ -413,7 +414,7 @@ const UpdateMapMessages = NiceModal.create(
                                     className="h-auto p-0 text-xs text-muted-foreground hover:text-destructive"
                                     onClick={() => void remove(msg.id)}
                                   >
-                                    · {t("common.delete", "Delete")}
+                                    {t("common.delete", "Delete")}
                                   </Button>
                                 )}
                               </MessageFooter>
