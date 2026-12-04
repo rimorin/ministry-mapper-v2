@@ -22,7 +22,7 @@ export default function useMessageInbox(
 
   const refresh = async () => {
     if (!enabled || !congregation) {
-      setThreads([]);
+      setThreads((current) => (current.length ? [] : current));
       return;
     }
     try {

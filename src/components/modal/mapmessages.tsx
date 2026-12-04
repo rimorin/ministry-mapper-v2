@@ -1,19 +1,11 @@
-import NiceModal from "@ebay/nice-modal-react";
+import NiceModal, { useModal } from "@ebay/nice-modal-react";
 
 import { useState, useEffect, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from "@/components/ui/dialog";
+import { DialogDescription } from "@/components/ui/dialog";
 import {
   Empty,
   EmptyDescription,
@@ -43,18 +35,15 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport
 } from "@/components/ui/message-scroller";
-import { SheetContent } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 import {
   ArrowDown,
   ArrowUp,
   MessageSquare,
   Pin,
   PinOff,
-  Trash2,
-  X
+  Trash2
 } from "lucide-react";
 import useConfirm from "../../hooks/useConfirm";
 import useNotification from "../../hooks/useNotification";
@@ -79,6 +68,7 @@ import {
 } from "../../utils/pocketbase";
 import useRealtimeSubscription from "../../hooks/useRealtime";
 import ComponentAuthorizer from "../navigation/authorizer";
+import ListPanel from "../common/list-panel";
 import { useIsMobile } from "../../hooks/use-mobile";
 import { daysAgo } from "../../utils/helpers/daysago";
 
@@ -96,10 +86,31 @@ const toMessage = (record: RecordModel): MapMessage => ({
 // conductors wrote there, including whatever arrives while it is open.
 const useMessages = (
   mapId: string,
-  markRead: (messages: MapMessage[]) => void,
+  isAdmin: boolean,
   assignmentId?: string
 ) => {
   const [messages, setMessages] = useState<Array<MapMessage>>([]);
+  const { runAction } = useNotification();
+
+  const markRead = (loaded: MapMessage[]) => {
+    if (!isAdmin) return;
+    const unread = loaded.filter(
+      (msg) => !msg.read && msg.type !== MESSAGE_TYPES.ADMIN
+    );
+    if (unread.length === 0) return;
+    void runAction(() =>
+      Promise.all(
+        unread.map((msg) =>
+          updateDataById(
+            "messages",
+            msg.id,
+            { read: true },
+            { requestKey: `msg-read-${msg.id}` }
+          )
+        )
+      )
+    );
+  };
 
   const fetchMessages = async () => {
     const records = await getList("messages", {
@@ -159,7 +170,7 @@ const UpdateMapMessages = NiceModal.create(
     messageType,
     assignmentId
   }: UpdateAddressFeedbackModalProps) => {
-    const { dialogProps, contentProps } = useBaseUiDialog();
+    const modal = useModal();
     const isMobile = useIsMobile();
     const { t, i18n } = useTranslation();
     const { runAction } = useNotification();
@@ -170,26 +181,7 @@ const UpdateMapMessages = NiceModal.create(
     const isAdmin =
       policy.userRole === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
 
-    const markRead = (loaded: MapMessage[]) => {
-      if (!isAdmin) return;
-      const unread = loaded.filter(
-        (msg) => !msg.read && msg.type !== MESSAGE_TYPES.ADMIN
-      );
-      if (unread.length === 0) return;
-      void runAction(() =>
-        Promise.all(
-          unread.map((msg) =>
-            updateDataById(
-              "messages",
-              msg.id,
-              { read: true },
-              { requestKey: `msg-read-${msg.id}` }
-            )
-          )
-        )
-      );
-    };
-    const messages = useMessages(mapId, markRead, assignmentId);
+    const messages = useMessages(mapId, isAdmin, assignmentId);
 
     const isInstruction = (msg: MapMessage) =>
       msg.pinned && msg.type === MESSAGE_TYPES.ADMIN;
@@ -280,27 +272,20 @@ const UpdateMapMessages = NiceModal.create(
       });
     };
 
-    const body = (
-      <>
-        <DialogHeader className="flex-row items-center gap-3 border-b px-4 py-3">
-          <DialogTitle className="line-clamp-2 min-w-0 flex-1">
-            {t("messages.messagesOn", "Messages on {{name}}", { name })}
-          </DialogTitle>
-          <DialogClose
-            aria-label={t("common.close", "Close")}
-            render={
-              <Button variant="ghost" size="icon" className="size-8 shrink-0" />
-            }
-          >
-            <X className="size-4" aria-hidden="true" />
-          </DialogClose>
-          <DialogDescription className="sr-only">
-            {t(
-              "messages.messagesDescription",
-              "View and send messages for this territory map."
-            )}
-          </DialogDescription>
-        </DialogHeader>
+    return (
+      <ListPanel
+        open={modal.visible}
+        onClose={modal.hide}
+        onClosed={modal.remove}
+        className="h-[min(85dvh,40rem)] sm:max-w-[425px]"
+        title={t("messages.messagesOn", "Messages on {{name}}", { name })}
+      >
+        <DialogDescription className="sr-only">
+          {t(
+            "messages.messagesDescription",
+            "View and send messages for this territory map."
+          )}
+        </DialogDescription>
 
         {instructions.length > 0 && (
           <div className="border-b p-3">
@@ -379,6 +364,7 @@ const UpdateMapMessages = NiceModal.create(
                     const mine =
                       msg.type === messageType &&
                       msg.created_by === policy.userName;
+                    const time = timeOf(msg.created);
                     return (
                       <MessageScrollerItem key={msg.id} messageId={msg.id}>
                         {newDay && (
@@ -402,7 +388,7 @@ const UpdateMapMessages = NiceModal.create(
                               </BubbleContent>
                             </Bubble>
                             <MessageFooter className="gap-1.5">
-                              <time>{timeOf(msg.created)}</time>
+                              <time>{time}</time>
                               {mine && !isAdmin && msg.read && (
                                 <span>· {t("messages.seen", "Seen")}</span>
                               )}
@@ -417,7 +403,7 @@ const UpdateMapMessages = NiceModal.create(
                                     "messages.deleteLabel",
                                     "Delete the {{time}} message from {{name}}",
                                     {
-                                      time: timeOf(msg.created),
+                                      time,
                                       name: msg.created_by
                                     }
                                   )}
@@ -486,31 +472,7 @@ const UpdateMapMessages = NiceModal.create(
             </InputGroup>
           </form>
         </ComponentAuthorizer>
-      </>
-    );
-
-    return (
-      <Dialog {...dialogProps}>
-        {isMobile ? (
-          <SheetContent
-            side="bottom"
-            showCloseButton={false}
-            className="h-[100dvh] gap-0 overflow-hidden p-0"
-          >
-            {body}
-          </SheetContent>
-        ) : (
-          <DialogContent
-            {...contentProps}
-            className={cn(
-              contentProps.className,
-              "flex h-[min(85dvh,40rem)] flex-col gap-0 overflow-hidden p-0"
-            )}
-          >
-            {body}
-          </DialogContent>
-        )}
-      </Dialog>
+      </ListPanel>
     );
   }
 );
