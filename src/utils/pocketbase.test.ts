@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
+const storedToken = vi.hoisted(() => ({ isValid: false }));
+
 // Mock the pocketbase npm package so the module-level `new PocketBase(...)` call
 // doesn't error out in the test environment (no real URL available).
 vi.mock("pocketbase", () => {
@@ -9,7 +11,7 @@ vi.mock("pocketbase", () => {
         onChange: vi.fn(),
         clear: vi.fn(),
         record: null,
-        isValid: false
+        isValid: storedToken.isValid
       },
       collection: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -221,6 +223,27 @@ describe("withRetry", () => {
       // retries=3 → 3 attempts → 2 inter-attempt delays, NOT 3
       expect(delays).toHaveLength(2);
     });
+  });
+});
+
+describe("stored sign-in at start-up", () => {
+  const load = async (isValid: boolean) => {
+    storedToken.isValid = isValid;
+    vi.resetModules();
+    const { pb: fresh } = await import("./pocketbase");
+    return fresh.authStore.clear;
+  };
+
+  afterEach(() => {
+    storedToken.isValid = false;
+  });
+
+  it("drops an expired token so share links are not refused", async () => {
+    expect(await load(false)).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a valid token", async () => {
+    expect(await load(true)).not.toHaveBeenCalled();
   });
 });
 

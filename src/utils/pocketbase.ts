@@ -25,6 +25,10 @@ const pb = new PocketBase(VITE_POCKETBASE_URL);
 // the admin's session. The interceptor below decides instead.
 pb.autoClearAuthStore(false);
 
+// The server refuses every request that carries an expired token, share links
+// included, so one left behind by an old sign-in would close every map.
+if (!pb.authStore.isValid) pb.authStore.clear();
+
 // Checks the outgoing request headers directly: if PB_SECURITY_HEADER_KEY is present,
 // this is a publisher map request — a 401 there means the link expired, not the admin
 // session, so we leave the admin auth store untouched.
