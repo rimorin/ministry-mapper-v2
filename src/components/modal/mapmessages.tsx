@@ -15,12 +15,6 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu";
-import {
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -57,7 +51,6 @@ import {
   ArrowDown,
   ArrowUp,
   MessageSquare,
-  MoreHorizontal,
   Pin,
   PinOff,
   Trash2,
@@ -414,39 +407,23 @@ const UpdateMapMessages = NiceModal.create(
                                 <span>· {t("messages.seen", "Seen")}</span>
                               )}
                               {isAdmin && (
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger
-                                    render={
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        className="relative text-muted-foreground after:absolute after:-inset-2.5"
-                                        aria-label={t(
-                                          "messages.options",
-                                          "Options for the {{time}} message from {{name}}",
-                                          {
-                                            time: timeOf(msg.created),
-                                            name: msg.created_by
-                                          }
-                                        )}
-                                      />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  className="relative text-muted-foreground after:absolute after:-inset-2.5 hover:text-destructive"
+                                  onClick={() => void remove(msg.id)}
+                                  aria-label={t(
+                                    "messages.deleteLabel",
+                                    "Delete the {{time}} message from {{name}}",
+                                    {
+                                      time: timeOf(msg.created),
+                                      name: msg.created_by
                                     }
-                                  >
-                                    <MoreHorizontal />
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent
-                                    align={mine ? "end" : "start"}
-                                  >
-                                    <DropdownMenuItem
-                                      variant="destructive"
-                                      onClick={() => void remove(msg.id)}
-                                    >
-                                      <Trash2 />
-                                      {t("common.delete", "Delete")}
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
+                                  )}
+                                >
+                                  <Trash2 />
+                                </Button>
                               )}
                             </MessageFooter>
                           </MessageContent>

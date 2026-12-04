@@ -418,7 +418,7 @@
     "emptyHintAdmin": "Notes from publishers on this map show here. Pin an instruction for whoever works it.",
     "scrollToLatest": "Jump to the latest",
     "seen": "Seen",
-    "options": "Options for the {{time}} message from {{name}}",
+    "deleteLabel": "Delete the {{time}} message from {{name}}",
     "deleteTitle": "Delete this message?",
     "deleteBody": "It is removed for everyone and can't be undone.",
     "pinAsInstruction": "Pin as instruction",

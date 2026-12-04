@@ -418,7 +418,7 @@
     "emptyHintAdmin": "이 지도에 대한 출판자의 메모가 여기에 표시됩니다. 이 지도를 맡을 사람을 위해 지시 사항을 고정하세요.",
     "scrollToLatest": "최신 메시지로 이동",
     "seen": "읽음",
-    "options": "{{name}} 님의 {{time}} 메시지 옵션",
+    "deleteLabel": "{{name}} 님의 {{time}} 메시지 삭제",
     "deleteTitle": "이 메시지를 삭제할까요?",
     "deleteBody": "모든 사람에게서 삭제되며 되돌릴 수 없습니다.",
     "pinAsInstruction": "지시 사항으로 고정",

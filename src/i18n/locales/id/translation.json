@@ -392,7 +392,7 @@
     "emptyHintAdmin": "Catatan dari penerbit tentang peta ini muncul di sini. Sematkan instruksi untuk siapa pun yang mengerjakannya.",
     "scrollToLatest": "Ke pesan terbaru",
     "seen": "Dilihat",
-    "options": "Opsi untuk pesan dari {{name}} pukul {{time}}",
+    "deleteLabel": "Hapus pesan dari {{name}} pukul {{time}}",
     "deleteTitle": "Hapus pesan ini?",
     "deleteBody": "Pesan dihapus untuk semua orang dan tidak bisa dibatalkan.",
     "pinAsInstruction": "Sematkan sebagai instruksi",

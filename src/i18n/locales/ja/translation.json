@@ -418,7 +418,7 @@
     "emptyHintAdmin": "この地図についての伝道者からのメモがここに表示されます。回る人のために指示を固定できます。",
     "scrollToLatest": "最新へ移動",
     "seen": "既読",
-    "options": "{{name}}さんの{{time}}のメッセージのオプション",
+    "deleteLabel": "{{name}}さんの{{time}}のメッセージを削除",
     "deleteTitle": "このメッセージを削除しますか？",
     "deleteBody": "全員の画面から削除され、元に戻せません。",
     "pinAsInstruction": "指示として固定",

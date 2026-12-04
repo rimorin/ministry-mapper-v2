@@ -418,7 +418,7 @@
     "emptyHintAdmin": "Aquí aparecen las notas de los publicadores sobre este mapa. Fija una instrucción para quien lo trabaje.",
     "scrollToLatest": "Ir al más reciente",
     "seen": "Visto",
-    "options": "Opciones del mensaje de {{name}} a las {{time}}",
+    "deleteLabel": "Eliminar el mensaje de {{name}} de las {{time}}",
     "deleteTitle": "¿Eliminar este mensaje?",
     "deleteBody": "Se elimina para todos y no se puede deshacer.",
     "pinAsInstruction": "Fijar como instrucción",

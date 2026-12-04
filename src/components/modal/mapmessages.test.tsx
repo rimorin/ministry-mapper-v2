@@ -136,11 +136,11 @@ describe("UpdateMapMessages", () => {
       MESSAGE_TYPES.ADMIN
     );
 
-    const [first] = await screen.findAllByRole("button", {
-      name: /^Options for/
-    });
-    await user.click(first);
-    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: /^Delete the .* message from Sam Lee$/
+      })
+    );
     expect(pb.deleteDataById).not.toHaveBeenCalled();
 
     await user.click(await screen.findByRole("button", { name: "Delete" }));

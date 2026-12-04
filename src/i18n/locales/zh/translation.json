@@ -418,7 +418,7 @@
     "emptyHintAdmin": "发布者关于此地图的留言会显示在这里。可以为处理此地图的人置顶一条指示。",
     "scrollToLatest": "跳到最新",
     "seen": "已读",
-    "options": "{{name}} 于 {{time}} 发送的消息的选项",
+    "deleteLabel": "删除 {{name}} 于 {{time}} 发送的消息",
     "deleteTitle": "删除这条消息？",
     "deleteBody": "所有人都将看不到它，且无法撤销。",
     "pinAsInstruction": "置顶为指示",
