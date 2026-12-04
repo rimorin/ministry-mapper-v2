@@ -7,6 +7,7 @@ import {
 } from "../utils/pocketbase";
 import useNotification, { formatErrorMessage } from "./useNotification";
 import { mapPbAuthError } from "../utils/helpers/pbErrors";
+import normalizeEmail from "../utils/helpers/normalizeemail";
 
 export default function usePasswordReset() {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function usePasswordReset() {
   const handleForgotPassword = async (email: string) => {
     try {
       setIsProcessing(true);
-      await requestPasswordReset(email);
+      await requestPasswordReset(normalizeEmail(email));
       return true;
     } catch (error) {
       notifyError(mapPbAuthError(error, t) ?? error);

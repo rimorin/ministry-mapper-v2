@@ -105,7 +105,7 @@ describe("useSignup", () => {
           target: { id: "name", value: "John Doe" }
         } as React.ChangeEvent<HTMLInputElement>);
         result.current.handleInputChange({
-          target: { id: "email", value: "john@example.com" }
+          target: { id: "email", value: " John@Example.com " }
         } as React.ChangeEvent<HTMLInputElement>);
         result.current.handleInputChange({
           target: { id: "password", value: "SecurePass123" }
