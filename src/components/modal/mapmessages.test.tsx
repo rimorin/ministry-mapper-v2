@@ -127,6 +127,32 @@ describe("UpdateMapMessages", () => {
     );
   });
 
+  it("asks before an administrator deletes a message", async () => {
+    const user = userEvent.setup();
+    pb.deleteDataById.mockResolvedValue(true);
+    open(
+      USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE,
+      "Alpha Admin",
+      MESSAGE_TYPES.ADMIN
+    );
+
+    const [first] = await screen.findAllByRole("button", {
+      name: /^Options for/
+    });
+    await user.click(first);
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    expect(pb.deleteDataById).not.toHaveBeenCalled();
+
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await waitFor(() =>
+      expect(pb.deleteDataById).toHaveBeenCalledWith(
+        "messages",
+        "m2",
+        expect.anything()
+      )
+    );
+  });
+
   it("offers no pinning to a publisher", async () => {
     const user = userEvent.setup();
     open(USER_ACCESS_LEVELS.PUBLISHER.CODE, "Sam Lee", MESSAGE_TYPES.PUBLISHER);
