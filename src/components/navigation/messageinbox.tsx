@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/item";
 import ListPanel from "../common/list-panel";
 import { resolveLocalized } from "../../utils/resolveLocalized";
+import { daysAgo } from "../../utils/helpers/daysago";
 import type { InboxThread } from "../../hooks/useMessageInbox";
 
 interface MessageInboxProps {
@@ -33,7 +34,6 @@ const MessageInbox = ({
   onOpenThread
 }: MessageInboxProps) => {
   const { t, i18n } = useTranslation();
-  const today = new Date().toDateString();
 
   return (
     <ListPanel
@@ -82,11 +82,8 @@ const MessageInbox = ({
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions className="flex-col items-end gap-1 self-start">
-                  <time
-                    dateTime={created.toISOString()}
-                    className="text-xs text-muted-foreground"
-                  >
-                    {created.toDateString() === today
+                  <time className="text-xs text-muted-foreground">
+                    {daysAgo(created) === 0
                       ? created.toLocaleTimeString(i18n.language, {
                           hour: "numeric",
                           minute: "2-digit"

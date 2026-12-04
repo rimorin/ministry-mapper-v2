@@ -1,6 +1,6 @@
 import NiceModal from "@ebay/nice-modal-react";
 
-import { useState, useEffect, useRef, type KeyboardEvent } from "react";
+import { useState, useEffect, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -77,6 +77,7 @@ import {
 import useRealtimeSubscription from "../../hooks/useRealtime";
 import ComponentAuthorizer from "../navigation/authorizer";
 import { useIsMobile } from "../../hooks/use-mobile";
+import { daysAgo } from "../../utils/helpers/daysago";
 
 const toMessage = (record: RecordModel): MapMessage => ({
   id: record.id,
@@ -88,14 +89,11 @@ const toMessage = (record: RecordModel): MapMessage => ({
   type: record.type
 });
 
-const isUnread = (msg: MapMessage) =>
-  !msg.read && msg.type !== MESSAGE_TYPES.ADMIN;
-
 // An administrator who opens a map's messages has read what publishers and
 // conductors wrote there, including whatever arrives while it is open.
 const useMessages = (
   mapId: string,
-  markRead: (msg: MapMessage) => void,
+  markRead: (messages: MapMessage[]) => void,
   assignmentId?: string
 ) => {
   const [messages, setMessages] = useState<Array<MapMessage>>([]);
@@ -109,7 +107,7 @@ const useMessages = (
     });
     const loaded = records.map(toMessage);
     setMessages(loaded);
-    loaded.forEach(markRead);
+    markRead(loaded);
   };
 
   useEffect(() => {
@@ -122,7 +120,7 @@ const useMessages = (
     "messages",
     ({ action, record }) => {
       const msg = toMessage(record);
-      if (action === "create") markRead(msg);
+      if (action === "create") markRead([msg]);
       setMessages((prev) => {
         switch (action) {
           case "update":
@@ -150,24 +148,15 @@ const useMessages = (
   return messages;
 };
 
-const startOfDay = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-
 const UpdateMapMessages = NiceModal.create(
   ({
     name,
     mapId,
     policy,
     messageType,
-    assignmentId,
-    onClose
+    assignmentId
   }: UpdateAddressFeedbackModalProps) => {
-    // The reads still under way when the dialog closes, so whoever asked to
-    // hear of the close (the inbox) counts them as done.
-    const reads = useRef<Promise<void>[]>([]);
-    const { dialogProps, contentProps } = useBaseUiDialog({
-      onClose: onClose && (() => void Promise.all(reads.current).then(onClose))
-    });
+    const { dialogProps, contentProps } = useBaseUiDialog();
     const isMobile = useIsMobile();
     const { t, i18n } = useTranslation();
     const { runAction } = useNotification();
@@ -177,30 +166,34 @@ const UpdateMapMessages = NiceModal.create(
     const isAdmin =
       policy.userRole === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
 
-    const markRead = (msg: MapMessage) => {
-      if (!isAdmin || !isUnread(msg)) return;
-      reads.current.push(
-        runAction(() =>
-          updateDataById(
-            "messages",
-            msg.id,
-            { read: true },
-            { requestKey: `msg-read-${msg.id}` }
+    const markRead = (loaded: MapMessage[]) => {
+      if (!isAdmin) return;
+      const unread = loaded.filter(
+        (msg) => !msg.read && msg.type !== MESSAGE_TYPES.ADMIN
+      );
+      if (unread.length === 0) return;
+      void runAction(() =>
+        Promise.all(
+          unread.map((msg) =>
+            updateDataById(
+              "messages",
+              msg.id,
+              { read: true },
+              { requestKey: `msg-read-${msg.id}` }
+            )
           )
         )
       );
     };
     const messages = useMessages(mapId, markRead, assignmentId);
 
-    // Pinned instructions stay above the conversation instead of in it.
     const isInstruction = (msg: MapMessage) =>
       msg.pinned && msg.type === MESSAGE_TYPES.ADMIN;
     const instructions = messages.filter(isInstruction);
     const thread = messages.filter((msg) => !isInstruction(msg));
 
-    const today = startOfDay(new Date());
     const dayLabel = (date: Date) => {
-      const days = Math.round((today - startOfDay(date)) / 86_400_000);
+      const days = daysAgo(date);
       if (days === 0) return t("messages.today", "Today");
       if (days === 1) return t("messages.yesterday", "Yesterday");
       return date.toLocaleDateString(i18n.language, {
@@ -230,6 +223,8 @@ const UpdateMapMessages = NiceModal.create(
             { requestKey: `create-msg-${mapId}` }
           );
           trackEvent(ANALYTICS_EVENTS.MESSAGE_SENT, { role: messageType });
+          if (pin)
+            trackEvent(ANALYTICS_EVENTS.MESSAGE_PINNED, { pinned: true });
           setText("");
           setPin(false);
         },
@@ -366,7 +361,8 @@ const UpdateMapMessages = NiceModal.create(
                       const prev = thread[index - 1];
                       const newDay =
                         !prev ||
-                        startOfDay(prev.created) !== startOfDay(msg.created);
+                        prev.created.toDateString() !==
+                          msg.created.toDateString();
                       const newSender =
                         newDay ||
                         prev.created_by !== msg.created_by ||
@@ -400,22 +396,22 @@ const UpdateMapMessages = NiceModal.create(
                                 </BubbleContent>
                               </Bubble>
                               <MessageFooter className="gap-1.5">
-                                <time dateTime={msg.created.toISOString()}>
-                                  {timeOf(msg.created)}
-                                </time>
+                                <time>{timeOf(msg.created)}</time>
                                 {mine && !isAdmin && msg.read && (
                                   <span>· {t("messages.seen", "Seen")}</span>
                                 )}
-                                {isAdmin && <span aria-hidden="true">·</span>}
                                 {isAdmin && (
-                                  <Button
-                                    type="button"
-                                    variant="link"
-                                    className="h-auto p-0 text-xs text-muted-foreground hover:text-destructive"
-                                    onClick={() => void remove(msg.id)}
-                                  >
-                                    {t("common.delete", "Delete")}
-                                  </Button>
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <Button
+                                      type="button"
+                                      variant="link"
+                                      className="h-auto p-0 text-xs text-muted-foreground hover:text-destructive"
+                                      onClick={() => void remove(msg.id)}
+                                    >
+                                      {t("common.delete", "Delete")}
+                                    </Button>
+                                  </>
                                 )}
                               </MessageFooter>
                             </MessageContent>

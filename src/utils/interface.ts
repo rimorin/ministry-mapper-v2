@@ -487,7 +487,6 @@ export interface UpdateAddressFeedbackModalProps
   policy: Policy;
   messageType: string;
   assignmentId?: string;
-  onClose?: () => void;
 }
 
 export interface QueuedOp {

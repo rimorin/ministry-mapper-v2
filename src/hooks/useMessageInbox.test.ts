@@ -5,9 +5,9 @@ const { mockCallFunction } = vi.hoisted(() => ({
   mockCallFunction: vi.fn()
 }));
 
-vi.mock("../utils/pocketbase", () => ({
-  callFunction: mockCallFunction,
-  isAbortError: () => false
+vi.mock("../utils/pocketbase", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../utils/pocketbase")>()),
+  callFunction: mockCallFunction
 }));
 
 const { default: useMessageInbox } = await import("./useMessageInbox");
@@ -51,7 +51,7 @@ describe("useMessageInbox", () => {
     await waitFor(() => expect(result.current.threads).toHaveLength(1));
 
     mockCallFunction.mockRejectedValueOnce(new Error("offline"));
-    await expect(result.current.refresh()).rejects.toThrow("offline");
+    await result.current.refresh();
 
     expect(result.current.threads).toEqual([thread]);
   });

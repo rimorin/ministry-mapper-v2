@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { callFunction, isAbortError } from "../utils/pocketbase";
+import { callFunction } from "../utils/pocketbase";
 import useOnTabFocus from "./useOnTabFocus";
 
 export interface InboxThread {
@@ -32,11 +32,15 @@ export default function useMessageInbox(
         requestKey: "message-inbox"
       })) as { threads: InboxThread[] };
       setThreads(response.threads);
-    } catch (error) {
-      // A refresh that a newer one replaced leaves the list to that one.
-      if (!isAbortError(error)) throw error;
+    } catch {
+      // Polled on load, tab focus and opening the panel, so a failed or
+      // replaced refresh keeps the list it had and the next one tries again.
     }
   };
+
+  // Opening a map's messages reads them all, so it leaves the inbox at once.
+  const dismiss = (map: string) =>
+    setThreads((current) => current.filter((thread) => thread.map !== map));
 
   useEffect(() => {
     void refresh();
@@ -45,5 +49,5 @@ export default function useMessageInbox(
 
   useOnTabFocus(() => void refresh());
 
-  return { threads, refresh };
+  return { threads, refresh, dismiss };
 }

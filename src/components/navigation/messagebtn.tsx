@@ -73,8 +73,7 @@ const MessageButtonGroup: React.FC<PersonalButtonGroupProps> = ({
   policy
 }) => {
   const mapId = addressElement.id;
-  const userRole = policy.userRole;
-  const isAdmin = userRole === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
+  const isAdmin = policy.userRole === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
   const msgType = isAdmin ? MESSAGE_TYPES.ADMIN : MESSAGE_TYPES.CONDUCTOR;
   const { showModal } = useModalManagement();
   const unreadMsgCount = useUnreadMessages(mapId);

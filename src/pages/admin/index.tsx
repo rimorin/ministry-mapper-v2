@@ -581,12 +581,12 @@ function Admin({ user }: adminProps) {
 
   const handleOpenThread = (thread: InboxThread) => {
     trackEvent(ANALYTICS_EVENTS.MESSAGES_OPENED, { role: MESSAGE_TYPES.ADMIN });
+    inbox.dismiss(thread.map);
     showModal(UpdateMapMessages, {
       name: resolveLocalized(thread.map_name, i18n.language),
       mapId: thread.map,
       policy,
-      messageType: MESSAGE_TYPES.ADMIN,
-      onClose: inbox.refresh
+      messageType: MESSAGE_TYPES.ADMIN
     });
   };
 
