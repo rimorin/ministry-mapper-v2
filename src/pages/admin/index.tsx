@@ -13,11 +13,13 @@ import {
 } from "../../utils/interface";
 import { LinkSession, Policy } from "../../utils/policies";
 import { sortByCode } from "../../utils/helpers/sorthelpers";
+import { resolveLocalized } from "../../utils/resolveLocalized";
 import {
   USER_ACCESS_LEVELS,
   DEFAULT_CONGREGATION_MAX_TRIES,
   PB_FIELDS,
-  DEFAULT_REPORT_ROLLING_DAYS
+  DEFAULT_REPORT_ROLLING_DAYS,
+  MESSAGE_TYPES
 } from "../../utils/constants";
 import useNotification from "../../hooks/useNotification";
 import useConfirm from "../../hooks/useConfirm";
@@ -29,6 +31,7 @@ import useUIState from "../../hooks/useUIManagement";
 import useRealtimeSubscription from "../../hooks/useRealtime";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
 import useMyLinks from "../../hooks/useMyLinks";
+import useMessageInbox, { type InboxThread } from "../../hooks/useMessageInbox";
 import { useModalManagement } from "../../hooks/useModalManagement";
 import useAdminData, { type AccountKind } from "../../hooks/useAdminData";
 import { ANALYTICS_EVENTS, trackEvent } from "../../utils/analytics";
@@ -41,6 +44,7 @@ import useAnalyticsIdentity from "../../hooks/useAnalyticsIdentity";
 
 import TerritoryListing from "../../components/navigation/territorylist";
 import UserListing from "../../components/navigation/userlist";
+import MessageInbox from "../../components/navigation/messageinbox";
 import Loader from "../../components/statics/loader";
 import SuspenseComponent from "../../components/utils/suspense";
 import CongListing from "../../components/navigation/conglist";
@@ -84,6 +88,9 @@ const PublisherDashboard = SuspenseComponent(
   lazy(() => import("../publisher/index"))
 );
 const UpdateUser = lazy(() => import("../../components/modal/updateuser"));
+const UpdateMapMessages = lazy(
+  () => import("../../components/modal/mapmessages")
+);
 const AssistantModal = lazy(() => import("../../components/modal/assistant"));
 
 const PUBLISHER_VIEW_KEY = "publisherView";
@@ -115,7 +122,7 @@ const ConfigureTerritoryCoordinates = lazy(
 );
 
 function Admin({ user }: adminProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { notifyError, notifyWarning } = useNotification();
   const { confirm } = useConfirm();
   const userId = user?.id as string;
@@ -190,6 +197,11 @@ function Admin({ user }: adminProps) {
   // Fetched here once: the sidebar counts them and the panel lists them.
   const myLinks = useMyLinks();
   useLaunchDarklyContext(memberships, congregationCode, myLinks.groups);
+  const inbox = useMessageInbox(
+    congregationCode,
+    userAccessLevel === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE
+  );
+  const [showInbox, setShowInbox] = useState(false);
   const [account, setAccount] = useState<AccountKind>("loading");
   // A staff account looking at the links given to it, in place of a territory.
   // Kept for the tab so coming back from a map lands on the links again, and
@@ -562,6 +574,21 @@ function Admin({ user }: adminProps) {
 
   const handleShowMyLinks = () => togglePublisherView(!showPublisherView);
 
+  const handleShowInbox = () => {
+    setShowInbox(true);
+    void inbox.refresh();
+  };
+
+  const handleOpenThread = (thread: InboxThread) => {
+    trackEvent(ANALYTICS_EVENTS.MESSAGES_OPENED, { role: MESSAGE_TYPES.ADMIN });
+    showModal(UpdateMapMessages, {
+      name: resolveLocalized(thread.map_name, i18n.language),
+      mapId: thread.map,
+      policy,
+      messageType: MESSAGE_TYPES.ADMIN
+    });
+  };
+
   const handleShowAssignments = () => {
     getAssignments(congregationCode, getUser("id") as string);
   };
@@ -886,6 +913,12 @@ function Admin({ user }: adminProps) {
             : undefined
         }
       />
+      <MessageInbox
+        open={showInbox}
+        onClose={() => setShowInbox(false)}
+        threads={inbox.threads}
+        onOpenThread={handleOpenThread}
+      />
       <CongListing
         showListing={showCongregationListing}
         congregations={userCongregationAccesses}
@@ -949,6 +982,8 @@ function Admin({ user }: adminProps) {
         showMyLinks={isPublisherRoleEnabled || myLinks.links.length > 0}
         isShowingMyLinks={showPublisherView}
         myLinksCount={myLinks.links.length}
+        onShowMessages={handleShowInbox}
+        messagesCount={inbox.threads.length}
         onOpenAssistant={
           enableAdminAssistant === true ? handleOpenAssistant : undefined
         }

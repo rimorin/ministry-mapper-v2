@@ -478,16 +478,9 @@ describe("AssistantProposalCard for records", () => {
     expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
   });
 
-  it("warns that a pinned instruction is emailed", () => {
-    show(
-      record({
-        kind: "pin_message",
-        value: "Knock softly",
-        warnings: ["emails_everyone"]
-      })
-    );
+  it("shows the instruction it will pin", () => {
+    show(record({ kind: "pin_message", value: "Knock softly" }));
     expect(screen.getByText("Knock softly")).toBeInTheDocument();
-    expect(screen.getByText(/emailed to everyone/)).toBeInTheDocument();
   });
 
   it("cannot undo the report once it is sent", () => {

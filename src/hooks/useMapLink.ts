@@ -45,7 +45,6 @@ export default function useMapLink() {
   const [policy, setPolicy] = useState<Policy>(new Policy());
   const [mapDetails, setMapDetails] = useState<addressDetails>();
   const [territoryId, setTerritoryId] = useState("");
-  const [hasPinnedMessages, setHasPinnedMessages] = useState(false);
   const linkIdRef = useRef<string | undefined>(undefined);
 
   // A link past its time ended because of it, whatever reported the end: the
@@ -123,7 +122,6 @@ export default function useMapLink() {
       coordinates: mapData.coordinates
     } as addressDetails;
 
-    setHasPinnedMessages(response.has_pinned_messages);
     setMapDetails(details);
     setTerritoryId(mapData.territory || "");
 
@@ -174,8 +172,6 @@ export default function useMapLink() {
     mapDetails,
     setMapDetails,
     territoryId,
-    hasPinnedMessages,
-    setHasPinnedMessages,
     getMapData,
     markLinkExpired
   };

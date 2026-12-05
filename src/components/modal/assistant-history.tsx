@@ -37,17 +37,10 @@ import {
 } from "../../hooks/useAssistant";
 import { isAbortError } from "../../utils/pocketbase";
 import { STEADY_HOVER } from "./assistant-shared";
+import { daysAgo } from "../../utils/helpers/daysago";
 
 // Mirrors maxConversationTitle in the backend.
 const MAX_TITLE_LENGTH = 120;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const startOfDay = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-
-// How many whole days ago a time was, by the reader's calendar.
-const daysAgo = (iso: string, now: Date) =>
-  Math.round((startOfDay(now) - startOfDay(new Date(iso))) / DAY_MS);
 
 interface AssistantHistoryProps {
   congregation: string;

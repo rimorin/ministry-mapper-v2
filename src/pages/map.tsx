@@ -1,6 +1,7 @@
 import { useEffect, useState, use, lazy } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  MessageSquare,
   MessageSquareDot,
   Navigation,
   Languages,
@@ -9,8 +10,10 @@ import {
   ListFilter,
   LocateFixed,
   Ellipsis,
-  Map as MapIcon
+  Map as MapIcon,
+  Pin
 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +48,7 @@ import LanguageSelector from "../i18n/LanguageSelector";
 import { useModalManagement } from "../hooks/useModalManagement";
 import useRealtimeSubscription from "../hooks/useRealtime";
 import useMapLink from "../hooks/useMapLink";
+import useMapMessages, { isInstruction } from "../hooks/useMapMessages";
 import useMyLinks from "../hooks/useMyLinks";
 import { ANALYTICS_EVENTS, trackEvent } from "../utils/analytics";
 import { useSmartSync, SmartSyncProvider } from "../hooks/useSmartSync";
@@ -65,10 +69,12 @@ const Map = () => {
   const { currentLanguage, changeLanguage, languageOptions } =
     use(LanguageContext);
   const [mapView, setMapView] = useState(false);
-  const [readPinnedMessages, setReadPinnedMessages] = useLocalStorage(
-    `${id}-readPinnedMessages`,
-    "false"
+  const [messagesSeen, setMessagesSeen] = useLocalStorage(
+    `${id}-messagesSeen`,
+    ""
   );
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [mapId, setMapId] = useState<string | undefined>();
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [nextSlot, setNextSlot] = useState<HTMLElement | null>(null);
   const [addressFilter, setAddressFilter] = useAddressFilter(id ?? "");
@@ -86,11 +92,29 @@ const Map = () => {
     mapDetails,
     setMapDetails,
     territoryId,
-    hasPinnedMessages,
-    setHasPinnedMessages,
     getMapData,
     markLinkExpired
   } = useMapLink();
+
+  // Instructions sit above the addresses; the dot says staff wrote since the
+  // messages were last opened.
+  const messages = useMapMessages(
+    isLinkExpired ? "" : (mapId ?? ""),
+    false,
+    id
+  );
+  const instructions = messages.filter(isInstruction);
+  const lastStaffMessage =
+    messages
+      .filter((msg) => msg.type !== MESSAGE_TYPES.PUBLISHER)
+      .at(-1)
+      ?.created.toISOString() ?? "";
+
+  // What staff write while the messages are open is read there.
+  useEffect(() => {
+    if (messagesOpen) setMessagesSeen(lastStaffMessage);
+    // eslint-disable-next-line @eslint-react/exhaustive-deps -- React Compiler memoizes setMessagesSeen
+  }, [messagesOpen, lastStaffMessage]);
 
   const toggleLanguageSelector = () => {
     setShowLanguageSelector(
@@ -98,21 +122,19 @@ const Map = () => {
     );
   };
 
-  const handleMessageClick = () => {
-    if (hasPinnedMessages) {
-      setReadPinnedMessages("true");
-      setHasPinnedMessages(false);
-    }
+  const handleMessageClick = async () => {
     trackEvent(ANALYTICS_EVENTS.MESSAGES_OPENED, {
       role: MESSAGE_TYPES.PUBLISHER
     });
-    showModal(UpdateMapMessages, {
+    setMessagesOpen(true);
+    await showModal(UpdateMapMessages, {
       name: mapDetails?.name,
       mapId: mapDetails?.id,
       policy,
       messageType: MESSAGE_TYPES.PUBLISHER,
       assignmentId: id
     });
+    setMessagesOpen(false);
   };
 
   const toggleMapView = () => {
@@ -143,7 +165,6 @@ const Map = () => {
     showModal(ThemeSettingsModal, {});
   };
 
-  const [mapId, setMapId] = useState<string | undefined>();
   const [preloadedAddresses, setPreloadedAddresses] = useState<
     mapAddressResponse[] | undefined
   >();
@@ -274,6 +295,26 @@ const Map = () => {
           onTokenExpired={() => markLinkExpired("expired")}
           showMyLinks={!!getUser("id")}
         />
+        {instructions.length > 0 && (
+          <Alert variant="info" className="mx-auto my-2 max-w-2xl shrink-0">
+            <Pin aria-hidden="true" />
+            <AlertTitle>
+              {t("messages.instructions", "Instructions")}
+            </AlertTitle>
+            <AlertDescription>
+              <ul className="space-y-1 text-foreground">
+                {instructions.map((msg) => (
+                  <li
+                    key={msg.id}
+                    className="line-clamp-2 whitespace-pre-wrap wrap-break-word"
+                  >
+                    {msg.message}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
         <div className="flex-1 overflow-hidden relative">
           {mapDetails && (
             <SmartSyncProvider value={smartSync}>
@@ -362,14 +403,11 @@ const Map = () => {
                 aria-label={t("common.messages", "Messages")}
                 whileTap={tapFeedback}
               >
-                <MessageSquareDot
-                  className={cn(
-                    "size-5",
-                    hasPinnedMessages &&
-                      readPinnedMessages === "false" &&
-                      "text-primary"
-                  )}
-                />
+                {lastStaffMessage > messagesSeen ? (
+                  <MessageSquareDot className="size-5 [&>circle]:fill-(--mm-warning) [&>circle]:stroke-(--mm-warning)" />
+                ) : (
+                  <MessageSquare className="size-5" />
+                )}
                 <span className="text-xs leading-none">
                   {t("common.messages", "Messages")}
                 </span>

@@ -352,10 +352,6 @@ const AssistantProposalCard = ({
       "assistant.action.warnAlreadyAssigned",
       "This map already has an active link."
     ),
-    emails_everyone: t(
-      "assistant.action.warnEmailsEveryone",
-      "Pinned instructions are emailed to everyone in the congregation except administrators, within half an hour."
-    ),
     more_unread: t(
       "assistant.action.warnMoreUnread",
       "There are more unread messages; ask again for the rest."
