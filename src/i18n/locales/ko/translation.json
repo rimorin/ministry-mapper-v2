@@ -413,6 +413,7 @@
     "today": "오늘",
     "yesterday": "어제",
     "instructions": "지시 사항",
+    "moreInstructions": "외 {{count}}개",
     "unpin": "고정 해제",
     "emptyHint": "호수 번호 오류나 잠긴 출입문처럼 이 지도에서 고쳐야 할 점을 관리자에게 알려 주세요.",
     "emptyHintAdmin": "이 지도에 대한 출판자의 메모가 여기에 표시됩니다. 이 지도를 맡을 사람을 위해 지시 사항을 고정하세요.",

@@ -413,6 +413,7 @@
     "today": "Hari ini",
     "yesterday": "Semalam",
     "instructions": "Arahan",
+    "moreInstructions": "+{{count}} lagi",
     "unpin": "Nyahsemat",
     "emptyHint": "Beritahu pentadbir tentang apa-apa di peta ini yang perlu dibetulkan, seperti nombor unit yang salah atau pagar yang berkunci.",
     "emptyHintAdmin": "Nota daripada penerbit tentang peta ini dipaparkan di sini. Semat arahan untuk sesiapa yang mengerjakannya.",

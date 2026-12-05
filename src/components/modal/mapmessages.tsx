@@ -188,7 +188,7 @@ const UpdateMapMessages = NiceModal.create(
         </DialogDescription>
 
         {instructions.length > 0 && (
-          <div className="border-b p-3">
+          <div className="max-h-[40%] overflow-y-auto border-b p-3">
             <Alert variant="info">
               <Pin aria-hidden="true" />
               <AlertTitle>
@@ -225,7 +225,7 @@ const UpdateMapMessages = NiceModal.create(
         )}
 
         {thread.length === 0 ? (
-          <Empty className="min-h-0 flex-1 p-6">
+          <Empty className="min-h-0 flex-1 justify-center-safe overflow-y-auto p-6">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <MessageSquare aria-hidden="true" />

@@ -387,6 +387,7 @@
     "today": "Hari ini",
     "yesterday": "Kemarin",
     "instructions": "Instruksi",
+    "moreInstructions": "+{{count}} lainnya",
     "unpin": "Lepas sematan",
     "emptyHint": "Beri tahu admin tentang apa pun di peta ini yang perlu diperbaiki, seperti nomor unit yang salah atau gerbang yang terkunci.",
     "emptyHintAdmin": "Catatan dari penerbit tentang peta ini muncul di sini. Sematkan instruksi untuk siapa pun yang mengerjakannya.",

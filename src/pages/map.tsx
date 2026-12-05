@@ -303,16 +303,30 @@ const Map = () => {
             </AlertTitle>
             <AlertDescription>
               <ul className="space-y-1 text-foreground">
-                {instructions.map((msg) => (
+                {instructions.slice(-2).map((msg) => (
                   <li
                     key={msg.id}
-                    className="line-clamp-2 whitespace-pre-wrap wrap-break-word"
+                    className={cn(
+                      "wrap-break-word",
+                      instructions.length > 1 ? "line-clamp-1" : "line-clamp-2"
+                    )}
                   >
                     {msg.message}
                   </li>
                 ))}
               </ul>
+              {instructions.length > 2 &&
+                t("messages.moreInstructions", "+{{count}} more", {
+                  count: instructions.length - 2
+                })}
             </AlertDescription>
+            <button
+              type="button"
+              aria-label={t("common.messages", "Messages")}
+              disabled={!isOnline}
+              className="absolute inset-0 cursor-pointer rounded-lg outline-none hover:bg-info/5 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none"
+              onClick={handleMessageClick}
+            />
           </Alert>
         )}
         <div className="flex-1 overflow-hidden relative">

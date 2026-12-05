@@ -413,6 +413,7 @@
     "today": "今日",
     "yesterday": "昨日",
     "instructions": "指示",
+    "moreInstructions": "他{{count}}件",
     "unpin": "固定を解除",
     "emptyHint": "部屋番号の誤りや施錠された門など、この地図で直すべきことを管理者に伝えましょう。",
     "emptyHintAdmin": "この地図についての伝道者からのメモがここに表示されます。回る人のために指示を固定できます。",
