@@ -1,5 +1,26 @@
 # Notas de versión (Español)
 
+## 2026-12-05
+
+[NEW:ADMIN] Los mensajes en un solo lugar, e instrucciones que los publicadores ven al instante.
+  Bandeja de mensajes (administradores):
+  - Toque Mensajes en el menú para ver cada mapa con mensajes sin leer, los más recientes primero.
+  - El número de al lado se actualiza solo.
+  - Toque un mapa para abrir sus mensajes. Quedan marcados como leídos.
+
+  Mensajes en un mapa:
+  - Los mensajes se muestran como una conversación, agrupados por día.
+  - Los publicadores ven Visto cuando usted ha leído su mensaje.
+
+  Instrucciones (administradores):
+  - Active Fijar como instrucción antes de enviar, o toque el pin en uno de sus mensajes anteriores.
+  - Los publicadores la ven enseguida en la parte superior del mapa.
+  - Toque Desfijar para quitarla.
+
+  Las instrucciones ya no se envían por correo. Los publicadores las ven en el mapa.
+
+---
+
 ## 2026-12-02
 
 [NEW:ADMIN] Asistente de Mapper.

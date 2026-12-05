@@ -120,6 +120,27 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
 ---
 
+## 2026-12-05
+
+[NEW:ADMIN] Messages in one place, and instructions publishers see at once.
+  Messages inbox (administrators):
+  - Tap Messages in the menu to see every map with unread messages, newest first.
+  - The count beside it updates by itself.
+  - Tap a map to open its messages. They are then marked read.
+
+  Messages on a map:
+  - Messages show as a conversation, grouped by day.
+  - Publishers see Seen once you have read their message.
+
+  Instructions (administrators):
+  - Turn on Pin as instruction before you send, or tap the pin on one of your earlier messages.
+  - Publishers see it at the top of the map straight away.
+  - Tap Unpin to take it down.
+
+  Instructions are no longer emailed. Publishers see them on the map instead.
+
+---
+
 ## 2026-12-02
 
 [NEW:ADMIN] Mapper Assistant.
