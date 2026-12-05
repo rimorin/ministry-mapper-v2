@@ -36,11 +36,12 @@ Playwright MCP, mostly through `browser_run_code_unsafe`:
 - Desktop admin screens: 1280×800. Phone screens: a new context `{ viewport: 390×844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }`; open share links (`/map/<id>`) in a fresh context so they load signed out. Dark mode: `colorScheme: "dark"` on the context.
 - Before each shot hide the `[aria-label="dev environment"]` badge. Crop dialogs to their `[role="dialog"]` box plus 16 px so they are not mostly blurred backdrop.
 - Keep the existing file names when a screen still exists; every image in the folder is referenced by a page and nothing else is. Review each shot (contact sheets with PIL save time) before using it.
+- Numbered markers: `admin_dashboard.png` (1 sidebar, 2 header, 3 map name) and `map_row_buttons.png` (1–6 on Personal to Address, cropped from the same screen) match the numbered lists in `give-out-maps.md`. Before the shot, add 24 px `position: fixed` circles to the page: fill `#e5484d`, white bold number, 2 px white ring, on empty space or a button's top-left corner (never the app's own black count badges). Take both at `deviceScaleFactor: 2` and scale `admin_dashboard.png` down to 1280×800.
 - Retake a shot only when its screen changed. The **Next** button shows past 90% or with a filter on; Map View pins need address coordinates.
 
 ## 4. Pages
 
-The requirements live in `../ministry-mapper-doc/CLAUDE.md`. Read it first; it holds the quality bar, the look and the safety rules. Agents run from this repo and do not load that file, so give every agent its **Requirements** section word for word.
+Diagrams come from `tools/diagrams.py` in the docs repo; change a diagram there and run it. The requirements live in `../ministry-mapper-doc/CLAUDE.md`. Read it first; it holds the quality bar, the look and the safety rules. Agents run from this repo and do not load that file, so give every agent its **Requirements** section word for word.
 
 Splitting the work across agents in parallel works: technical (architecture, data models), deployment (deployment, backend setup, self-hosting), setup and reference (frontend setup, getting started, FAQ, legal), and the user guide pages (`docs/user-guide/`) with features and home. Give each the scope, the Requirements section and the screenshot list.
 
