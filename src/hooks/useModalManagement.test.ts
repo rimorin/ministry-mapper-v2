@@ -26,6 +26,15 @@ describe("useModalManagement", () => {
   });
 
   describe("showModal", () => {
+    // Handlers built on showModal are passed to every map row, so a new one
+    // each render would re-render the whole grid.
+    it("keeps the same showModal across renders", () => {
+      const { result, rerender } = renderHook(() => useModalManagement());
+      const { showModal } = result.current;
+      rerender();
+      expect(result.current.showModal).toBe(showModal);
+    });
+
     it("should show modal with props", () => {
       const { result } = renderHook(() => useModalManagement());
       const MockComponent = () => null;

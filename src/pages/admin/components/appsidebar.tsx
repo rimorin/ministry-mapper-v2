@@ -14,6 +14,7 @@ import {
   LogOut,
   Map,
   MapPin,
+  MessageSquare,
   Pentagon,
   Plus,
   RotateCcw,
@@ -215,6 +216,9 @@ interface AppSidebarProps {
   showMyLinks?: boolean;
   isShowingMyLinks: boolean;
   myLinksCount: number;
+  // Administrators only: maps with messages nobody has read yet.
+  onShowMessages: () => void;
+  messagesCount: number;
   // Present only when the assistant is enabled for the congregation.
   onOpenAssistant?: () => void;
   // The docked assistant is open, so its button shows as pressed.
@@ -244,6 +248,8 @@ export function AppSidebar({
   showMyLinks = true,
   isShowingMyLinks,
   myLinksCount,
+  onShowMessages,
+  messagesCount,
   onAccountActions,
   onOpenAssistant,
   assistantOpen = false
@@ -362,6 +368,28 @@ export function AppSidebar({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )}
+
+                <ComponentAuthorizer
+                  requiredPermission={USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE}
+                  userPermission={userAccessLevel}
+                >
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={handleAction(onShowMessages)}
+                      className="gap-2"
+                    >
+                      <MessageSquare className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {t("messages.messages", "Messages")}
+                      </span>
+                      {messagesCount > 0 && (
+                        <span className="rounded-full bg-(--mm-warning) px-1.5 text-xs font-medium text-black tabular-nums">
+                          {messagesCount}
+                        </span>
+                      )}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </ComponentAuthorizer>
 
                 {onOpenAssistant && (
                   <SidebarMenuItem>

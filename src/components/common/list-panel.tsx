@@ -20,11 +20,16 @@ interface ListPanelProps {
   actions?: ReactNode;
   // Off where tabs follow the header and draw their own edge.
   bordered?: boolean;
+  // After the closing animation, for a panel shown through NiceModal.
+  onClosed?: () => void;
+  // Sizes the dialog on a wider screen.
+  className?: string;
   children: ReactNode;
 }
 
-// The territory, congregation and people lists: a full-height sheet from the
-// bottom on a phone, a centred dialog on a wider screen, as Send link is.
+// The territory, congregation and people lists and a map's messages: a
+// full-height sheet from the bottom on a phone, a centred dialog on a wider
+// screen, as Send link is.
 // Sheet and Dialog share Base UI's dialog, so only the frame changes.
 const ListPanel = ({
   open,
@@ -32,6 +37,8 @@ const ListPanel = ({
   title,
   actions,
   bordered = true,
+  onClosed,
+  className,
   children
 }: ListPanelProps) => {
   const { t } = useTranslation();
@@ -40,7 +47,7 @@ const ListPanel = ({
     <>
       <SheetHeader className={cn("px-4 py-3", bordered && "border-b")}>
         <div className="flex items-center gap-3">
-          <SheetTitle className="fluid-text mr-auto text-left font-bold">
+          <SheetTitle className="fluid-text mr-auto line-clamp-2 min-w-0 text-left font-bold">
             {title}
           </SheetTitle>
           {actions}
@@ -59,7 +66,11 @@ const ListPanel = ({
   );
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      onOpenChangeComplete={(next) => !next && onClosed?.()}
+    >
       {isMobile ? (
         <SheetContent
           side="bottom"
@@ -69,7 +80,12 @@ const ListPanel = ({
           {body}
         </SheetContent>
       ) : (
-        <DialogContent className="flex h-[min(85dvh,48rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[700px]">
+        <DialogContent
+          className={cn(
+            "flex h-[min(85dvh,48rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[700px]",
+            className
+          )}
+        >
           {body}
         </DialogContent>
       )}

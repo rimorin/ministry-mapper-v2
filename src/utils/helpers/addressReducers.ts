@@ -112,3 +112,31 @@ export function applyAddressOptionsEvent(
   next.set(addressId, { ...unit, type: newType });
   return next;
 }
+
+/**
+ * Merges a full snapshot of the map's addresses into the current state,
+ * keeping the previous object for every unit whose content is unchanged so
+ * only the rows that changed re-render. A refetch follows every sync, and
+ * usually changes nothing the realtime events had not already applied.
+ *
+ * Returns `prev` (same reference) when nothing changed at all. Comparing by
+ * JSON errs only one way: a unit whose key order differs counts as changed and
+ * re-renders, never the reverse.
+ */
+export function keepUnchangedUnits(
+  prev: Map<string, unitDetails>,
+  next: Map<string, unitDetails>
+): Map<string, unitDetails> {
+  let changed = prev.size !== next.size;
+  const merged = new Map<string, unitDetails>();
+  for (const [id, unit] of next) {
+    const old = prev.get(id);
+    if (old && JSON.stringify(old) === JSON.stringify(unit)) {
+      merged.set(id, old);
+    } else {
+      merged.set(id, unit);
+      changed = true;
+    }
+  }
+  return changed ? merged : prev;
+}

@@ -1,5 +1,26 @@
 # Nota Pelepasan (Bahasa Melayu)
 
+## 2026-12-05
+
+[NEW:ADMIN] Mesej di satu tempat, dan arahan yang terus dilihat penyiar.
+  Peti mesej (pentadbir):
+  - Ketik Mesej dalam menu untuk melihat setiap peta yang ada mesej belum dibaca, yang terbaru di atas.
+  - Bilangan di sebelahnya dikemas kini sendiri.
+  - Ketik peta untuk membuka mesejnya. Mesej itu kemudian ditanda sudah dibaca.
+
+  Mesej pada peta:
+  - Mesej dipaparkan sebagai perbualan, dikumpulkan mengikut hari.
+  - Penyiar melihat Dilihat selepas anda membaca mesej mereka.
+
+  Arahan (pentadbir):
+  - Hidupkan Semat sebagai arahan sebelum menghantar, atau ketik pin pada salah satu mesej anda yang lalu.
+  - Penyiar terus melihatnya di bahagian atas peta.
+  - Ketik Nyahsemat untuk menurunkannya.
+
+  Arahan tidak lagi dihantar melalui e-mel. Penyiar melihatnya pada peta.
+
+---
+
 ## 2026-12-02
 
 [NEW:ADMIN] Pembantu Mapper.

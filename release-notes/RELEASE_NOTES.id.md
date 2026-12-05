@@ -1,5 +1,26 @@
 # Catatan Rilis (Bahasa Indonesia)
 
+## 2026-12-05
+
+[NEW:ADMIN] Pesan di satu tempat, dan instruksi yang langsung dilihat penyiar.
+  Kotak pesan (administrator):
+  - Ketuk Pesan di menu untuk melihat setiap peta yang punya pesan belum dibaca, yang terbaru di atas.
+  - Angka di sebelahnya diperbarui sendiri.
+  - Ketuk sebuah peta untuk membuka pesannya. Pesan itu lalu ditandai sudah dibaca.
+
+  Pesan di peta:
+  - Pesan ditampilkan sebagai percakapan, dikelompokkan per hari.
+  - Penyiar melihat Dilihat setelah Anda membaca pesan mereka.
+
+  Instruksi (administrator):
+  - Nyalakan Sematkan sebagai instruksi sebelum mengirim, atau ketuk pin pada salah satu pesan Anda sebelumnya.
+  - Penyiar langsung melihatnya di bagian atas peta.
+  - Ketuk Lepas sematan untuk menghapusnya.
+
+  Instruksi tidak lagi dikirim lewat email. Penyiar melihatnya di peta.
+
+---
+
 ## 2026-12-02
 
 [NEW:ADMIN] Asisten Mapper.

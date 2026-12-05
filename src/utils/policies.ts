@@ -71,16 +71,14 @@ export class Policy {
   isAvailable(unit: unitDetails): boolean {
     return this.isCountable(unit) && !this.isCompleted(unit);
   }
-  getUnitColor(unit: unitDetails, progress: number): string {
+  getUnitColor(unit: unitDetails, endgame: boolean): string {
     if (!this.isAvailable(unit)) return "";
-    return isEndgame(progress) ? "available cell-highlight" : "available";
+    return endgame ? "available cell-highlight" : "available";
   }
   // Markers sit on tiles, not on an opaque cell, so they carry their own classes.
-  getMarkerColor(unit: unitDetails, progress: number): string {
+  getMarkerColor(unit: unitDetails, endgame: boolean): string {
     if (!this.isAvailable(unit)) return "";
-    return isEndgame(progress)
-      ? "marker-available marker-endgame"
-      : "marker-available";
+    return endgame ? "marker-available marker-endgame" : "marker-available";
   }
   isFromAdmin(): boolean {
     return (
