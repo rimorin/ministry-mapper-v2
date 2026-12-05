@@ -175,6 +175,7 @@ const PublicTerritoryTable = ({
       .size > 1;
   const aggregatesValue =
     addressDetails.aggregates?.value || DEFAULT_AGGREGATES.value;
+  const endgame = isEndgame(aggregatesValue);
   const isFiltered = countAddressFilters(filter) > 0;
   const isMatch = (unit: unitDetails) => matchesAddressFilter(unit, filter);
   const { containerRef, remaining, targetId, goToNext } = useNextAvailable(
@@ -248,7 +249,7 @@ const PublicTerritoryTable = ({
                   item={item}
                   rowIndex={rowIndex}
                   moreThanOneFloor={moreThanOneFloor}
-                  endgame={isEndgame(aggregatesValue)}
+                  endgame={endgame}
                   policy={policy}
                   isFiltered={isFiltered}
                   isMatch={isMatch}

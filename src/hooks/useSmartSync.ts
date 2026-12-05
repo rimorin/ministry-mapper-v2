@@ -141,13 +141,10 @@ async function sendQueuedOps(
 ): Promise<void> {
   // Guard IDB read — if the read fails (storage pressure, terminated
   // connection) treat it as transient so the 15s retry fires.
-  let ops: Awaited<ReturnType<typeof readScopeQueue>>;
-  try {
-    ops = await readScopeQueue(scope);
-  } catch {
+  const ops = await readScopeQueue(scope).catch(() => {
     outcome.hadTransientFailures = true;
-    ops = [];
-  }
+    return [];
+  });
   for (const op of ops) {
     if (outcome.authExpired) break;
     try {
@@ -209,12 +206,7 @@ async function sendQueuedOps(
           await removeFromQueue(op.opKey);
           outcome.flushedCount++;
         } catch (existenceError) {
-          if (
-            existenceError &&
-            typeof existenceError === "object" &&
-            "status" in existenceError &&
-            (existenceError as { status: number }).status === 404
-          ) {
+          if (getErrorStatus(existenceError) === 404) {
             // Genuine 400 (validation failure, bad payload). Count against budget.
             const fails = await incrementFailCount(op.opKey);
             if (fails >= MAX_FAIL_COUNT) {
@@ -260,14 +252,20 @@ export interface UseSmartSyncResult {
   writeCreate: (params: WriteCreateParams) => Promise<void>;
 }
 
-export function useSmartSync(scope?: SmartSyncScope): UseSmartSyncResult {
-  // Stable string extracted from scope — safe to use as effect dep without
-  // triggering re-runs when the caller passes a new object with the same value.
-  const scopeId = scope
-    ? "mapId" in scope
-      ? scope.mapId
-      : scope.congregationId
-    : undefined;
+export function useSmartSync(target?: SmartSyncScope): UseSmartSyncResult {
+  // Rebuilt from plain strings so the React Compiler caches it on them: the
+  // scope, and every function built on it, then keeps its identity when a
+  // caller passes a new object each render (the admin page does).
+  const scopeMapId = target && "mapId" in target ? target.mapId : undefined;
+  const scopeCongregationId =
+    target && "congregationId" in target ? target.congregationId : undefined;
+  const scope: SmartSyncScope | undefined =
+    scopeMapId !== undefined
+      ? { mapId: scopeMapId }
+      : scopeCongregationId !== undefined
+        ? { congregationId: scopeCongregationId }
+        : undefined;
+  const scopeId = scopeMapId ?? scopeCongregationId;
 
   const { isOnline, isSlow, lastHealthyAt } = useNetworkStatusContext();
   const [pendingCount, setPendingCount] = useState(0);
