@@ -139,7 +139,7 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
   Instructions are no longer emailed. Publishers see them on the map instead.
 
-![Messages inbox](https://assets.ministry-mapper.com/release-notes/2026-12-05/messages-inbox.png)
+![Messages inbox](https://assets.ministry-mapper.com/release-notes/2026-12-05/inbox.png)
 
 ---
 
