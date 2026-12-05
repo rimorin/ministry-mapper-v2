@@ -15,6 +15,20 @@ import type {
 import { EMPTY_ADDRESS_FILTER } from "../../hooks/useAddressFilter";
 import PublicTerritoryTable from "./publictable";
 
+const cellRenders = vi.hoisted(() => ({ count: 0 }));
+
+vi.mock("./address", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./address")>();
+  const AddressStatus = actual.default;
+  return {
+    ...actual,
+    default: (props: React.ComponentProps<typeof AddressStatus>) => {
+      cellRenders.count++;
+      return <AddressStatus {...props} />;
+    }
+  };
+});
+
 const policy = new Policy("tester", [
   {
     id: "t1",
@@ -97,6 +111,29 @@ describe("PublicTerritoryTable floor tallies", () => {
   it("shows no tallies on a single-floor map", () => {
     setup(95, [{ floor: 1, units: [unit("a"), unit("b")] }]);
     expect(tallies()).toHaveLength(0);
+  });
+});
+
+describe("PublicTerritoryTable rendering", () => {
+  // Every status change moves the map's progress, and the cells only care
+  // whether it has crossed into the endgame.
+  it("re-renders no address cell when progress moves short of the endgame", () => {
+    const floorList = floors();
+    const onUpdate = vi.fn();
+    const table = (progress: number) => (
+      <PublicTerritoryTable
+        floors={floorList}
+        filter={EMPTY_ADDRESS_FILTER}
+        addressDetails={addressDetails(progress)}
+        policy={policy}
+        maxUnitLength={2}
+        handleUnitStatusUpdate={onUpdate}
+      />
+    );
+    const { rerender } = render(table(40));
+    cellRenders.count = 0;
+    rerender(table(41));
+    expect(cellRenders.count).toBe(0);
   });
 });
 

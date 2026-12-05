@@ -1,4 +1,4 @@
-import { Policy, LinkSession, LinkDetails } from "./policies";
+import { Policy, LinkSession, LinkDetails, isEndgame } from "./policies";
 import { HHOptionProps, unitDetails } from "./interface";
 import {
   STATUS_CODES,
@@ -6,7 +6,8 @@ import {
   LINK_TYPES,
   DEFAULT_CONGREGATION_MAX_TRIES,
   DEFAULT_MAP_DIRECTION_CONGREGATION_LOCATION,
-  DEFAULT_SELF_DESTRUCT_HOURS
+  DEFAULT_SELF_DESTRUCT_HOURS,
+  ENDGAME_PROGRESS_THRESHOLD
 } from "./constants";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 
@@ -345,7 +346,7 @@ describe("Policy class", () => {
         floor: 0,
         sequence: 0
       };
-      expect(policy.getUnitColor(unit, 50)).toBe("");
+      expect(policy.getUnitColor(unit, false)).toBe("");
     });
 
     it("should return empty string for non-countable units", () => {
@@ -360,10 +361,10 @@ describe("Policy class", () => {
         floor: 0,
         sequence: 0
       };
-      expect(policy.getUnitColor(unit, 50)).toBe("");
+      expect(policy.getUnitColor(unit, false)).toBe("");
     });
 
-    it("should return 'available' for countable incomplete units with low progress", () => {
+    it("should return 'available' for countable incomplete units before the endgame", () => {
       const unit: unitDetails = {
         id: "unit1",
         number: "1",
@@ -375,10 +376,10 @@ describe("Policy class", () => {
         floor: 0,
         sequence: 0
       };
-      expect(policy.getUnitColor(unit, 50)).toBe("available");
+      expect(policy.getUnitColor(unit, false)).toBe("available");
     });
 
-    it("should return 'available cell-highlight' for countable incomplete units with high progress", () => {
+    it("should return 'available cell-highlight' for countable incomplete units in the endgame", () => {
       const unit: unitDetails = {
         id: "unit1",
         number: "1",
@@ -390,37 +391,19 @@ describe("Policy class", () => {
         floor: 0,
         sequence: 0
       };
-      expect(policy.getUnitColor(unit, 95)).toBe("available cell-highlight");
+      expect(policy.getUnitColor(unit, true)).toBe("available cell-highlight");
+    });
+  });
+
+  describe("isEndgame", () => {
+    it("starts at the endgame threshold", () => {
+      expect(isEndgame(ENDGAME_PROGRESS_THRESHOLD)).toBe(true);
+      expect(isEndgame(100)).toBe(true);
     });
 
-    it("should handle edge case at 90% progress", () => {
-      const unit: unitDetails = {
-        id: "unit1",
-        number: "1",
-        note: "",
-        dnctime: 0,
-        status: STATUS_CODES.DEFAULT,
-        type: [{ id: "1", code: "type1" }],
-        nhcount: "0",
-        floor: 0,
-        sequence: 0
-      };
-      expect(policy.getUnitColor(unit, 90)).toBe("available cell-highlight");
-    });
-
-    it("should handle edge case just below 90% progress", () => {
-      const unit: unitDetails = {
-        id: "unit1",
-        number: "1",
-        note: "",
-        dnctime: 0,
-        status: STATUS_CODES.DEFAULT,
-        type: [{ id: "1", code: "type1" }],
-        nhcount: "0",
-        floor: 0,
-        sequence: 0
-      };
-      expect(policy.getUnitColor(unit, 89)).toBe("available");
+    it("stays off just below the threshold", () => {
+      expect(isEndgame(ENDGAME_PROGRESS_THRESHOLD - 1)).toBe(false);
+      expect(isEndgame(0)).toBe(false);
     });
   });
 
@@ -464,28 +447,26 @@ describe("Policy class", () => {
     });
 
     it("should return empty string for units needing no call", () => {
-      expect(policy.getMarkerColor(unitWith(STATUS_CODES.DONE), 50)).toBe("");
-    });
-
-    it("should return 'marker-available' below the endgame threshold", () => {
-      const unit = unitWith(STATUS_CODES.DEFAULT);
-      expect(policy.getMarkerColor(unit, 50)).toBe("marker-available");
-      expect(policy.getMarkerColor(unit, 89)).toBe("marker-available");
-    });
-
-    it("should add 'marker-endgame' from the threshold upwards", () => {
-      const unit = unitWith(STATUS_CODES.DEFAULT);
-      expect(policy.getMarkerColor(unit, 90)).toBe(
-        "marker-available marker-endgame"
+      expect(policy.getMarkerColor(unitWith(STATUS_CODES.DONE), false)).toBe(
+        ""
       );
-      expect(policy.getMarkerColor(unit, 95)).toBe(
+    });
+
+    it("should return 'marker-available' before the endgame", () => {
+      expect(policy.getMarkerColor(unitWith(STATUS_CODES.DEFAULT), false)).toBe(
+        "marker-available"
+      );
+    });
+
+    it("should add 'marker-endgame' in the endgame", () => {
+      expect(policy.getMarkerColor(unitWith(STATUS_CODES.DEFAULT), true)).toBe(
         "marker-available marker-endgame"
       );
     });
 
     it("should never emit the table's cell classes", () => {
       expect(
-        policy.getMarkerColor(unitWith(STATUS_CODES.DEFAULT), 95)
+        policy.getMarkerColor(unitWith(STATUS_CODES.DEFAULT), true)
       ).not.toContain("cell-highlight");
     });
   });
@@ -836,12 +817,12 @@ describe("Integration tests", () => {
       expect(policy.isCompleted(units[3])).toBe(true); // Not home, at max tries
 
       // Test color coding
-      expect(policy.getUnitColor(units[0], 50)).toBe("available");
-      expect(policy.getUnitColor(units[0], 95)).toBe(
+      expect(policy.getUnitColor(units[0], false)).toBe("available");
+      expect(policy.getUnitColor(units[0], true)).toBe(
         "available cell-highlight"
       );
-      expect(policy.getUnitColor(units[2], 50)).toBe(""); // Completed unit
-      expect(policy.getUnitColor(units[3], 50)).toBe(""); // Completed unit
+      expect(policy.getUnitColor(units[2], false)).toBe(""); // Completed unit
+      expect(policy.getUnitColor(units[3], false)).toBe(""); // Completed unit
 
       // Test policy properties
       expect(policy.hasOptions()).toBe(true);

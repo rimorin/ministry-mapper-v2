@@ -115,6 +115,137 @@ async function commitAndClearIfUnedited(
 
 export type SmartSyncScope = { mapId: string } | { congregationId: string };
 
+async function readScopeQueue(scope: SmartSyncScope) {
+  if ("mapId" in scope) return getQueue(scope.mapId);
+  const ops = await getAllPendingOps();
+  return ops.filter((op) => op.congregation === scope.congregationId);
+}
+
+interface FlushOutcome {
+  flushedCount: number;
+  discardedCount: number;
+  hadTransientFailures: boolean;
+  // Set on first 401 — stops the loop and keeps all ops queued for retry
+  // after the user re-authenticates. Dispatched as a single event after the
+  // loop so the UI can prompt the user once, not once per pending op.
+  authExpired: boolean;
+}
+
+// Sends the scope's queued ops in order, recording progress in `outcome` as it
+// goes so the caller can still act on it if an IDB call throws midway. Lives
+// outside the hook because the React Compiler cannot compile try statements
+// like these, and one would leave the whole hook uncompiled.
+async function sendQueuedOps(
+  scope: SmartSyncScope,
+  outcome: FlushOutcome
+): Promise<void> {
+  // Guard IDB read — if the read fails (storage pressure, terminated
+  // connection) treat it as transient so the 15s retry fires.
+  let ops: Awaited<ReturnType<typeof readScopeQueue>>;
+  try {
+    ops = await readScopeQueue(scope);
+  } catch {
+    outcome.hadTransientFailures = true;
+    ops = [];
+  }
+  for (const op of ops) {
+    if (outcome.authExpired) break;
+    try {
+      if (op.kind === "create" && op.createPayload) {
+        await commitAndClearIfUnedited(op.opKey, () =>
+          batchCreateAddress({
+            addressId: op.addressId,
+            mapId: op.assignmentId,
+            createPayload: op.createPayload!,
+            updateData: op.updateData,
+            optionIds: op.desiredOptionIds
+          })
+        );
+        outcome.flushedCount++;
+        continue;
+      }
+
+      const { toDeleteAoIds, toAddOptionIds } = await resolveOptionChanges(
+        op.initialOptionIds,
+        op.desiredOptionIds,
+        op.addressId,
+        op.assignmentId
+      );
+
+      await commitAndClearIfUnedited(op.opKey, () =>
+        batchUpdateAddress({
+          addressId: op.addressId,
+          mapId: op.assignmentId,
+          updateData: op.updateData,
+          toDeleteAoIds,
+          toAddOptionIds
+        })
+      );
+      // Count the server write regardless — mm-flush-complete fires even
+      // when the IDB op was superseded and kept for the drain pass.
+      outcome.flushedCount++;
+    } catch (error) {
+      // Clear in-flight marker — op stays queued for retry.
+      try {
+        await clearInFlight(op.opKey);
+      } catch {
+        // IDB unavailable — op stays queued; retry on next flush.
+      }
+      if (isUnauthorizedError(error)) {
+        // Auth expired — stop processing and leave all remaining ops queued.
+        outcome.authExpired = true;
+      } else if (op.kind === "create" && getErrorStatus(error) === 400) {
+        // A 400 on a create op could be a crash-retry duplicate: the batch
+        // succeeded on a previous attempt but the app crashed before
+        // removeFromQueue completed. Since the batch is atomic
+        // (address + address_options succeed or fail together), checking
+        // whether the address record exists is sufficient to distinguish
+        // "already created" from a genuine validation failure.
+        try {
+          await pb
+            .collection("addresses")
+            .getOne(op.addressId, { fields: "id" });
+          // Record exists — previous attempt succeeded. Treat as flushed.
+          await removeFromQueue(op.opKey);
+          outcome.flushedCount++;
+        } catch (existenceError) {
+          if (
+            existenceError &&
+            typeof existenceError === "object" &&
+            "status" in existenceError &&
+            (existenceError as { status: number }).status === 404
+          ) {
+            // Genuine 400 (validation failure, bad payload). Count against budget.
+            const fails = await incrementFailCount(op.opKey);
+            if (fails >= MAX_FAIL_COUNT) {
+              await removeFromQueue(op.opKey);
+              outcome.discardedCount++;
+            }
+          } else {
+            // Network or IDB error during the existence check — treat as transient.
+            outcome.hadTransientFailures = true;
+          }
+        }
+      } else if (isPermanentError(error) || getErrorStatus(error) === 400) {
+        // 400/403/404/422 — count against retry budget; retrying
+        // the same payload will never succeed.
+        try {
+          const fails = await incrementFailCount(op.opKey);
+          if (fails >= MAX_FAIL_COUNT) {
+            await removeFromQueue(op.opKey);
+            outcome.discardedCount++;
+          }
+        } catch {
+          // IDB failure — treat as transient so the op is retried.
+          outcome.hadTransientFailures = true;
+        }
+      } else {
+        outcome.hadTransientFailures = true;
+      }
+    }
+  }
+}
+
 export interface UseSmartSyncResult {
   isOnline: boolean;
   isSlow: boolean;
@@ -166,29 +297,20 @@ export function useSmartSync(scope?: SmartSyncScope): UseSmartSyncResult {
   // Stable ref to latest flushQueue — lets effects and callbacks always call
   // the current closure without capturing a stale one.
   const flushQueueRef = useRef<() => Promise<void>>(async () => {});
-  // Refs for values needed inside async callbacks. Assigned during render so
-  // async reads (event handlers, timers) always see the latest value without
-  // an extra effect scheduling round-trip.
+  // Latest values for async callbacks (event handlers, timers), kept current
+  // by the layout effect below.
   const isOnlineRef = useRef(isOnline);
   const isSlowRef = useRef(isSlow);
   const scopeIdRef = useRef(scopeId);
-  isOnlineRef.current = isOnline;
-  isSlowRef.current = isSlow;
-  scopeIdRef.current = scopeId;
 
   // refreshCount is self-resilient: IDB errors are swallowed so callers (enqueue,
-  // flushQueue.finally, scope effect) never need their own try-catch.
+  // the flush's finally step, scope effect) never need their own try-catch.
   // If IDB is unavailable we preserve last-known state rather than lying to the UI.
   const refreshCount = async () => {
     if (!scope) return;
     const capturedScopeId = scopeId;
     try {
-      const ops =
-        "mapId" in scope
-          ? await getQueue(scope.mapId)
-          : (await getAllPendingOps()).filter(
-              (op) => op.congregation === scope.congregationId
-            );
+      const ops = await readScopeQueue(scope);
       // Discard stale result if scope changed while the IDB read was in flight.
       if (capturedScopeId !== scopeIdRef.current) return;
       setPendingCount(ops.length);
@@ -254,129 +376,19 @@ export function useSmartSync(scope?: SmartSyncScope): UseSmartSyncResult {
     const runFlush = async () => {
       isFlushing.current = true;
       enqueuedDuringFlushRef.current = false;
-      let flushedCount = 0;
-      let discardedCount = 0;
-      let hadTransientFailures = false;
-      // Set on first 401 — stops the loop and keeps all ops queued for retry
-      // after the user re-authenticates. Dispatched as a single event after the
-      // loop so the UI can prompt the user once, not once per pending op.
-      let authExpired = false;
-      try {
-        // Guard IDB read — if the read fails (storage pressure, terminated
-        // connection) treat it as transient so the 15s retry fires.
-        let ops: Awaited<ReturnType<typeof getQueue>>;
-        try {
-          ops =
-            "mapId" in scope
-              ? await getQueue(scope.mapId)
-              : (await getAllPendingOps()).filter(
-                  (op) => op.congregation === scope.congregationId
-                );
-        } catch {
-          hadTransientFailures = true;
-          ops = [];
-        }
-        for (const op of ops) {
-          if (authExpired) break;
-          try {
-            if (op.kind === "create" && op.createPayload) {
-              await commitAndClearIfUnedited(op.opKey, () =>
-                batchCreateAddress({
-                  addressId: op.addressId,
-                  mapId: op.assignmentId,
-                  createPayload: op.createPayload!,
-                  updateData: op.updateData,
-                  optionIds: op.desiredOptionIds
-                })
-              );
-              flushedCount++;
-              continue;
-            }
-
-            const { toDeleteAoIds, toAddOptionIds } =
-              await resolveOptionChanges(
-                op.initialOptionIds,
-                op.desiredOptionIds,
-                op.addressId,
-                op.assignmentId
-              );
-
-            await commitAndClearIfUnedited(op.opKey, () =>
-              batchUpdateAddress({
-                addressId: op.addressId,
-                mapId: op.assignmentId,
-                updateData: op.updateData,
-                toDeleteAoIds,
-                toAddOptionIds
-              })
-            );
-            // Count the server write regardless — mm-flush-complete fires even
-            // when the IDB op was superseded and kept for the drain pass.
-            flushedCount++;
-          } catch (error) {
-            // Clear in-flight marker — op stays queued for retry.
-            try {
-              await clearInFlight(op.opKey);
-            } catch {
-              // IDB unavailable — op stays queued; retry on next flush.
-            }
-            if (isUnauthorizedError(error)) {
-              // Auth expired — stop processing and leave all remaining ops queued.
-              authExpired = true;
-            } else if (op.kind === "create" && getErrorStatus(error) === 400) {
-              // A 400 on a create op could be a crash-retry duplicate: the batch
-              // succeeded on a previous attempt but the app crashed before
-              // removeFromQueue completed. Since the batch is atomic
-              // (address + address_options succeed or fail together), checking
-              // whether the address record exists is sufficient to distinguish
-              // "already created" from a genuine validation failure.
-              try {
-                await pb
-                  .collection("addresses")
-                  .getOne(op.addressId, { fields: "id" });
-                // Record exists — previous attempt succeeded. Treat as flushed.
-                await removeFromQueue(op.opKey);
-                flushedCount++;
-              } catch (existenceError) {
-                if (
-                  existenceError &&
-                  typeof existenceError === "object" &&
-                  "status" in existenceError &&
-                  (existenceError as { status: number }).status === 404
-                ) {
-                  // Genuine 400 (validation failure, bad payload). Count against budget.
-                  const fails = await incrementFailCount(op.opKey);
-                  if (fails >= MAX_FAIL_COUNT) {
-                    await removeFromQueue(op.opKey);
-                    discardedCount++;
-                  }
-                } else {
-                  // Network or IDB error during the existence check — treat as transient.
-                  hadTransientFailures = true;
-                }
-              }
-            } else if (
-              isPermanentError(error) ||
-              getErrorStatus(error) === 400
-            ) {
-              // 400/403/404/422 — count against retry budget; retrying
-              // the same payload will never succeed.
-              try {
-                const fails = await incrementFailCount(op.opKey);
-                if (fails >= MAX_FAIL_COUNT) {
-                  await removeFromQueue(op.opKey);
-                  discardedCount++;
-                }
-              } catch {
-                // IDB failure — treat as transient so the op is retried.
-                hadTransientFailures = true;
-              }
-            } else {
-              hadTransientFailures = true;
-            }
-          }
-        }
-      } finally {
+      const outcome: FlushOutcome = {
+        flushedCount: 0,
+        discardedCount: 0,
+        hadTransientFailures: false,
+        authExpired: false
+      };
+      await sendQueuedOps(scope, outcome).finally(async () => {
+        const {
+          flushedCount,
+          discardedCount,
+          hadTransientFailures,
+          authExpired
+        } = outcome;
         // refreshCount is resilient — will not throw.
         await refreshCount();
         // Capture before clearing isFlushing: any enqueues during refreshCount
@@ -426,7 +438,7 @@ export function useSmartSync(scope?: SmartSyncScope): UseSmartSyncResult {
             void flushQueueRef.current();
           }
         }
-      }
+      });
     };
 
     // Serialize flush across tabs — ifAvailable skips immediately if another
@@ -460,11 +472,14 @@ export function useSmartSync(scope?: SmartSyncScope): UseSmartSyncResult {
     }
   };
 
-  // Keep flushQueueRef pointing at the latest flushQueue. useLayoutEffect
-  // (no deps) runs after every committed render, safely after concurrent
-  // React may have discarded uncommitted work.
+  // Keep the refs pointing at the latest values. useLayoutEffect (no deps)
+  // runs after every committed render, before any of the effects below,
+  // safely after concurrent React may have discarded uncommitted work.
   useLayoutEffect(() => {
     flushQueueRef.current = flushQueue;
+    isOnlineRef.current = isOnline;
+    isSlowRef.current = isSlow;
+    scopeIdRef.current = scopeId;
   });
 
   // Flush when online AND not slow AND scope is ready.

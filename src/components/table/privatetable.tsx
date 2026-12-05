@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { territorySingleProps, unitDetails } from "../../utils/interface";
 import { DEFAULT_AGGREGATES, USER_ACCESS_LEVELS } from "../../utils/constants";
+import { isEndgame } from "../../utils/policies";
 import AddressStatus, { PendingSyncDot } from "./address";
 import ComponentAuthorizer from "../navigation/authorizer";
 import * as m from "motion/react-m";
@@ -22,7 +23,9 @@ const PrivateTerritoryTable = ({
   handleAddMoreClick,
   pendingAddressIds
 }: territorySingleProps) => {
-  const aggregates = addressDetails?.aggregates;
+  const progress =
+    addressDetails?.aggregates?.value || DEFAULT_AGGREGATES.value;
+  const endgame = isEndgame(progress);
   const isFiltered = countAddressFilters(filter) > 0;
   const isMatch = (unit: unitDetails) => matchesAddressFilter(unit, filter);
   const { containerRef, remaining, targetId, goToNext } = useNextAvailable(
@@ -82,10 +85,7 @@ const PrivateTerritoryTable = ({
                         "flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-bold fluid-text transition-colors duration-150 border-t border-border",
                         isFiltered
                           ? isMatch(element) && "address-match"
-                          : policy?.getUnitColor(
-                              element,
-                              aggregates?.value || DEFAULT_AGGREGATES.value
-                            )
+                          : policy?.getUnitColor(element, endgame)
                       )}
                     >
                       <AddressStatus
@@ -122,7 +122,7 @@ const PrivateTerritoryTable = ({
       </div>
       <NextAvailable
         remaining={remaining}
-        progress={aggregates?.value || DEFAULT_AGGREGATES.value}
+        progress={progress}
         isFiltered={isFiltered}
         onClick={goToNext}
       />
