@@ -8,12 +8,19 @@ const { mockGetList, mockUpdate, realtime } = vi.hoisted(() => ({
   mockUpdate: vi.fn(),
   realtime: {} as {
     onEvent?: (e: { action: string; record: RecordModel }) => void;
+    onReconnect?: () => void;
+    reconnectEnabled?: boolean;
   }
 }));
 
 vi.mock("./useRealtime", () => ({
   default: (_collection: string, onEvent: typeof realtime.onEvent) =>
     Object.assign(realtime, { onEvent })
+}));
+
+vi.mock("./useOnSSEReconnect", () => ({
+  default: (onReconnect: () => void, reconnectEnabled: boolean) =>
+    Object.assign(realtime, { onReconnect, reconnectEnabled })
 }));
 
 vi.mock("../utils/pocketbase", async (importOriginal) => ({
@@ -91,6 +98,7 @@ describe("useMapMessages", () => {
     rerender({ mapId: "" });
 
     expect(result.current).toEqual([]);
+    expect(realtime.reconnectEnabled).toBe(false);
   });
 
   it("adds a created message the first load already had only once", async () => {
@@ -108,6 +116,15 @@ describe("useMapMessages", () => {
     await waitFor(() => expect(mockGetList).toHaveBeenCalledTimes(1));
 
     act(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    await waitFor(() => expect(mockGetList).toHaveBeenCalledTimes(2));
+  });
+
+  it("loads again when the live connection comes back", async () => {
+    renderHook(() => useMapMessages("mapA", false));
+    await waitFor(() => expect(mockGetList).toHaveBeenCalledTimes(1));
+
+    act(() => realtime.onReconnect?.());
 
     await waitFor(() => expect(mockGetList).toHaveBeenCalledTimes(2));
   });

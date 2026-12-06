@@ -19,8 +19,7 @@ export default function useMessageInbox(
   congregation: string,
   enabled: boolean
 ) {
-  // Kept with the congregation it was loaded for, so switching never shows
-  // the last one's threads, even when the new load fails.
+  // Keyed by congregation, so a switch never shows the last one's threads.
   const [inbox, setInbox] = useState<{
     congregation: string;
     threads: InboxThread[];

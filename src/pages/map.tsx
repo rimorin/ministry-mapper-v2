@@ -104,6 +104,7 @@ const Map = () => {
     id
   );
   const instructions = messages.filter(isInstruction);
+  const shownInstructions = instructions.slice(-2);
   const lastStaffMessage =
     messages
       .filter((msg) => msg.type !== MESSAGE_TYPES.PUBLISHER)
@@ -303,7 +304,7 @@ const Map = () => {
             </AlertTitle>
             <AlertDescription>
               <ul className="space-y-1 text-foreground">
-                {instructions.slice(-2).map((msg) => (
+                {shownInstructions.map((msg) => (
                   <li
                     key={msg.id}
                     className={cn(
@@ -315,9 +316,9 @@ const Map = () => {
                   </li>
                 ))}
               </ul>
-              {instructions.length > 2 &&
+              {instructions.length > shownInstructions.length &&
                 t("messages.moreInstructions", "+{{count}} more", {
-                  count: instructions.length - 2
+                  count: instructions.length - shownInstructions.length
                 })}
             </AlertDescription>
             <button

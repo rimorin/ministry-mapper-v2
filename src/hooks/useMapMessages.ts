@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { RecordModel, RecordSubscribeOptions } from "pocketbase";
+import useOnSSEReconnect from "./useOnSSEReconnect";
 import useOnTabFocus from "./useOnTabFocus";
 import useRealtimeSubscription from "./useRealtime";
 import {
@@ -31,8 +32,7 @@ export default function useMapMessages(
   isAdmin: boolean,
   assignmentId?: string
 ) {
-  // Kept with the map it was loaded for, so another map, or none once the
-  // link expires, never shows this one's messages, even when its own load fails.
+  // Keyed by map, so a switch or an expired link never shows another map's.
   const [list, setList] = useState<{ mapId: string; messages: Message[] }>({
     mapId,
     messages: []
@@ -73,7 +73,6 @@ export default function useMapMessages(
     markRead(loaded);
   };
 
-  // Offline or failing, the list stays as it was until the next load.
   const load = () => {
     if (mapId) ignoreAbort(fetchMessages)().catch(() => {});
   };
@@ -83,7 +82,9 @@ export default function useMapMessages(
     // oxlint-disable-next-line react/exhaustive-deps -- React Compiler memoizes load
   }, [mapId]);
 
-  // Resubscribing on return does not replay what was missed while away.
+  // Resubscribing does not replay what was missed while away, whether the
+  // connection dropped or a background tab stalled it.
+  useOnSSEReconnect(load, !!mapId);
   useOnTabFocus(load);
 
   useRealtimeSubscription(
@@ -94,27 +95,15 @@ export default function useMapMessages(
       setList((prev) => {
         // Before this map's first load lands, events start its list.
         const messages = prev.mapId === mapId ? prev.messages : [];
-        switch (action) {
-          case "update":
-            return {
-              mapId,
-              messages: messages.map((item) =>
-                item.id === msg.id ? msg : item
-              )
-            };
-          case "delete":
-            return {
-              mapId,
-              messages: messages.filter((item) => item.id !== msg.id)
-            };
-          case "create":
-            // The first load may already have it.
-            return messages.some((item) => item.id === msg.id)
-              ? prev
-              : { mapId, messages: [...messages, msg] };
-          default:
-            return prev;
-        }
+        return {
+          mapId,
+          messages:
+            action === "delete"
+              ? messages.filter((item) => item.id !== msg.id)
+              : messages.some((item) => item.id === msg.id)
+                ? messages.map((item) => (item.id === msg.id ? msg : item))
+                : [...messages, msg]
+        };
       });
     },
     {
