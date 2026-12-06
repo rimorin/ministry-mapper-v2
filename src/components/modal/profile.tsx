@@ -28,7 +28,7 @@ import { UpdateProfileModalProps } from "../../utils/interface";
 import { updateDataById } from "../../utils/pocketbase";
 
 const GetProfile = NiceModal.create(
-  ({ user, notifications = false }: UpdateProfileModalProps) => {
+  ({ user, notifications }: UpdateProfileModalProps) => {
     const { t } = useTranslation();
     const { notifySuccess, runAction } = useNotification();
     const form = useForm<{ name: string; emailOnAssignment: boolean }>({

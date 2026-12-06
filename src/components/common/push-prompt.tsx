@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,37 +9,22 @@ import {
   ItemMedia,
   ItemTitle
 } from "@/components/ui/item";
+import useLocalStorage from "../../hooks/useLocalStorage";
 import usePushNotifications from "../../hooks/usePushNotifications";
 import { isInstalled, isTouchScreen } from "../../utils/install";
-
-const DISMISSED_KEY = "mm-push-prompt-dismissed";
-
-const wasDismissed = () => {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
 
 const PushPrompt = () => {
   const { t } = useTranslation();
   const { state, isBusy, turnOn } = usePushNotifications();
-  const [dismissed, setDismissed] = useState(wasDismissed);
+  const [dismissed, setDismissed] = useLocalStorage(
+    "mm-push-prompt-dismissed",
+    false
+  );
 
   // A phone gets the Home Screen card first; this one follows in the app.
   if (dismissed || state !== "off" || (isTouchScreen() && !isInstalled())) {
     return null;
   }
-
-  const dismiss = () => {
-    setDismissed(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, "1");
-    } catch {
-      // Storage blocked: offered again next time.
-    }
-  };
 
   return (
     <Item variant="outline" className="items-start rounded-xl bg-card">
@@ -64,7 +48,7 @@ const PushPrompt = () => {
           <Button size="sm" disabled={isBusy} onClick={turnOn}>
             {t("push.turnOn", "Turn on")}
           </Button>
-          <Button size="sm" variant="ghost" onClick={dismiss}>
+          <Button size="sm" variant="ghost" onClick={() => setDismissed(true)}>
             {t("push.notNow", "Not now")}
           </Button>
         </ItemActions>

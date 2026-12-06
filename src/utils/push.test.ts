@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { callFunction, account } = vi.hoisted(() => ({
+const { callFunction, account, backend } = vi.hoisted(() => ({
   callFunction: vi.fn(),
-  account: { id: "user-a" }
+  account: { id: "user-a" },
+  backend: { key: "BBBB" }
 }));
 
 vi.mock("./pocketbase", () => ({ callFunction, getUser: () => account.id }));
@@ -73,8 +74,13 @@ const load = () => import("./push");
 describe("push", () => {
   beforeEach(() => {
     vi.resetModules();
-    callFunction.mockReset().mockResolvedValue(undefined);
+    callFunction
+      .mockReset()
+      .mockImplementation(async (path: string) =>
+        path === "/push/key" ? { key: backend.key } : undefined
+      );
     account.id = "user-a";
+    backend.key = KEY;
     localStorage.clear();
     device.permission = "default";
     device.answer = "granted";
@@ -97,7 +103,6 @@ describe("push", () => {
     const { getPushKey } = await load();
 
     expect(await getPushKey()).toBe("");
-    callFunction.mockResolvedValue({ key: KEY });
     expect(await getPushKey()).toBe(KEY);
     expect(await getPushKey()).toBe(KEY);
     expect(callFunction).toHaveBeenCalledTimes(2);
@@ -106,8 +111,9 @@ describe("push", () => {
   describe("readPushState", () => {
     it("offers nothing where the backend has no key", async () => {
       install();
+      backend.key = "";
       const { readPushState } = await load();
-      expect(await readPushState("")).toBe("unavailable");
+      expect(await readPushState()).toBe("unavailable");
     });
 
     it("asks for the Home Screen app on an iPhone browser tab", async () => {
@@ -115,12 +121,12 @@ describe("push", () => {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)"
       );
       const { readPushState } = await load();
-      expect(await readPushState(KEY)).toBe("install");
+      expect(await readPushState()).toBe("install");
     });
 
     it("offers nothing on a browser without push", async () => {
       const { readPushState } = await load();
-      expect(await readPushState(KEY)).toBe("unavailable");
+      expect(await readPushState()).toBe("unavailable");
     });
 
     it("offers nothing without a service worker", async () => {
@@ -129,7 +135,7 @@ describe("push", () => {
         undefined
       );
       const { readPushState } = await load();
-      expect(await readPushState(KEY)).toBe("unavailable");
+      expect(await readPushState()).toBe("unavailable");
     });
 
     it("reports blocked, off and on", async () => {
@@ -137,15 +143,15 @@ describe("push", () => {
       const { readPushState } = await load();
 
       device.permission = "denied";
-      expect(await readPushState(KEY)).toBe("blocked");
+      expect(await readPushState()).toBe("blocked");
 
       device.permission = "default";
-      expect(await readPushState(KEY)).toBe("off");
+      expect(await readPushState()).toBe("off");
 
       device.permission = "granted";
       device.subscription = subscriptionFor(KEY);
       localStorage.setItem("mm-push-owner", "user-a");
-      expect(await readPushState(KEY)).toBe("on");
+      expect(await readPushState()).toBe("on");
     });
 
     it("reports off for a subscription made with an older key", async () => {
@@ -155,7 +161,7 @@ describe("push", () => {
       localStorage.setItem("mm-push-owner", "user-a");
       const { readPushState } = await load();
 
-      expect(await readPushState(KEY)).toBe("off");
+      expect(await readPushState()).toBe("off");
     });
 
     it("reports off for the next account on a shared phone", async () => {
@@ -166,7 +172,7 @@ describe("push", () => {
       account.id = "user-b";
       const { readPushState } = await load();
 
-      expect(await readPushState(KEY)).toBe("off");
+      expect(await readPushState()).toBe("off");
     });
   });
 
@@ -175,7 +181,7 @@ describe("push", () => {
       install();
       const { turnOnPush } = await load();
 
-      expect(await turnOnPush(KEY)).toBe("on");
+      expect(await turnOnPush()).toBe("on");
 
       expect(device.subscribe).toHaveBeenCalledWith({
         userVisibleOnly: true,
@@ -199,7 +205,7 @@ describe("push", () => {
       device.answer = "denied";
       const { turnOnPush } = await load();
 
-      expect(await turnOnPush(KEY)).toBe("blocked");
+      expect(await turnOnPush()).toBe("blocked");
       expect(device.subscribe).not.toHaveBeenCalled();
       expect(callFunction).not.toHaveBeenCalled();
     });
@@ -210,7 +216,7 @@ describe("push", () => {
       device.subscription = old;
       const { turnOnPush } = await load();
 
-      await turnOnPush(KEY);
+      await turnOnPush();
 
       expect(old.unsubscribe).toHaveBeenCalled();
       expect(device.subscribe).toHaveBeenCalled();
@@ -242,17 +248,46 @@ describe("push", () => {
     );
   });
 
-  it("does not hold up signing out when the backend cannot be reached", async () => {
-    vi.useFakeTimers();
+  it("saves the subscription again once a visit", async () => {
     install();
     device.subscription = subscriptionFor(KEY);
-    callFunction.mockReturnValue(new Promise(() => {}));
-    const { releasePush } = await load();
+    const { resyncPush } = await load();
 
-    const released = vi.fn();
-    void releasePush().then(released);
-    await vi.advanceTimersByTimeAsync(3000);
+    await resyncPush();
+    await resyncPush();
 
-    expect(released).toHaveBeenCalled();
+    expect(
+      callFunction.mock.calls.filter(([path]) => path === "/push/subscribe")
+    ).toHaveLength(1);
+  });
+
+  it("tries the save again on the next visit to the screen after a failure", async () => {
+    install();
+    device.subscription = subscriptionFor(KEY);
+    callFunction.mockRejectedValueOnce(new Error("offline"));
+    const { resyncPush } = await load();
+
+    await expect(resyncPush()).rejects.toThrow("offline");
+    await resyncPush();
+    await resyncPush();
+
+    expect(
+      callFunction.mock.calls.filter(([path]) => path === "/push/subscribe")
+    ).toHaveLength(2);
+  });
+
+  it("cancels an earlier account's subscription when someone else signs in", async () => {
+    install();
+    const subscription = subscriptionFor(KEY);
+    device.subscription = subscription;
+    localStorage.setItem("mm-push-owner", "user-a");
+    const { releaseEarlierAccount } = await load();
+
+    await releaseEarlierAccount("user-a");
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+
+    await releaseEarlierAccount("user-b");
+    expect(subscription.unsubscribe).toHaveBeenCalled();
+    expect(localStorage.getItem("mm-push-owner")).toBeNull();
   });
 });

@@ -1,12 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { order } = vi.hoisted(() => ({ order: [] as string[] }));
-
-vi.mock("./push", () => ({
-  releasePush: vi.fn(async () => {
-    order.push("push");
-  })
+const { order, turnOffPush } = vi.hoisted(() => ({
+  order: [] as string[],
+  turnOffPush: vi.fn()
 }));
+
+vi.mock("./push", () => ({ turnOffPush }));
 vi.mock("./pocketbase", () => ({
   cleanupSession: vi.fn(() => {
     order.push("session");
@@ -16,8 +15,27 @@ vi.mock("./pocketbase", () => ({
 const { default: signOut } = await import("./signOut");
 
 describe("signOut", () => {
+  afterEach(() => {
+    order.length = 0;
+    vi.useRealTimers();
+  });
+
   it("releases this device's notifications before clearing the session", async () => {
+    turnOffPush.mockImplementation(async () => {
+      order.push("push");
+    });
     await signOut();
     expect(order).toEqual(["push", "session"]);
+  });
+
+  it("does not wait long on a backend that cannot be reached", async () => {
+    vi.useFakeTimers();
+    turnOffPush.mockReturnValue(new Promise(() => {}));
+
+    const done = signOut();
+    await vi.advanceTimersByTimeAsync(3000);
+    await done;
+
+    expect(order).toEqual(["session"]);
   });
 });

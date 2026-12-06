@@ -3,9 +3,7 @@ import { callFunction, getUser } from "./pocketbase";
 
 export type PushState = "unavailable" | "install" | "off" | "on" | "blocked";
 
-const SIGN_OUT_WAIT_MS = 3000;
-// The account this device's subscription was saved for. A session that ended
-// without signing out leaves it behind, and the next account must opt in itself.
+// The account this device's subscription was saved for.
 const OWNER_KEY = "mm-push-owner";
 
 const isSupported = () =>
@@ -17,10 +15,10 @@ let keyRequest: Promise<string> | null = null;
 
 // Empty when the backend has no keys.
 export const getPushKey = () => {
-  keyRequest ??= Promise.resolve()
-    .then(() =>
-      callFunction("/push/key", { method: "POST", requestKey: "push-key" })
-    )
+  keyRequest ??= callFunction("/push/key", {
+    method: "POST",
+    requestKey: "push-key"
+  })
     .then((response: { key?: string }) => response.key ?? "")
     .catch(() => {
       keyRequest = null;
@@ -64,7 +62,13 @@ const save = async (subscription: PushSubscription) => {
   localStorage.setItem(OWNER_KEY, getUser("id") as string);
 };
 
-export const readPushState = async (key: string): Promise<PushState> => {
+// Set at sign-in; the push state waits for it, so a new account never picks
+// up a subscription that is about to be cancelled.
+let earlierAccountReleased = Promise.resolve();
+
+export const readPushState = async (): Promise<PushState> => {
+  await earlierAccountReleased;
+  const key = await getPushKey();
   if (!key) return "unavailable";
   if (!isSupported()) {
     // An iPhone or iPad offers push only to the app on the Home Screen.
@@ -83,11 +87,13 @@ export const readPushState = async (key: string): Promise<PushState> => {
 };
 
 // Asks permission first, within the tap that called it, as Safari requires.
-export const turnOnPush = async (key: string): Promise<PushState> => {
+export const turnOnPush = async (): Promise<PushState> => {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
     return permission === "denied" ? "blocked" : "off";
   }
+  await earlierAccountReleased;
+  const key = await getPushKey();
   const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (subscription && !sameKey(subscription, key)) {
@@ -115,15 +121,26 @@ export const turnOffPush = async () => {
   });
 };
 
-// A subscription can change under the app; saving it again keeps it current.
+let resynced = false;
+
+// A subscription can change under the app; saving it once a visit keeps it current.
 export const resyncPush = async () => {
+  if (resynced) return;
   const subscription = await currentSubscription();
   if (subscription) await save(subscription);
+  resynced = true;
 };
 
-// So the next person on a shared phone does not get this account's maps.
-export const releasePush = () =>
-  Promise.race([
-    turnOffPush().catch(() => {}),
-    new Promise((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS))
-  ]);
+// A session that ended without signing out (an expired sign-in) leaves its
+// subscription on the phone. When someone else signs in, cancelling it there
+// stops the earlier account's maps reaching them; the backend forgets it at
+// its next send.
+export const releaseEarlierAccount = (userId: string) => {
+  const owner = localStorage.getItem(OWNER_KEY);
+  if (!owner || owner === userId) return earlierAccountReleased;
+  earlierAccountReleased = (async () => {
+    await (await currentSubscription())?.unsubscribe();
+    localStorage.removeItem(OWNER_KEY);
+  })().catch(() => {});
+  return earlierAccountReleased;
+};

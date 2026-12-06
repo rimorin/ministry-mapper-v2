@@ -5,7 +5,7 @@ const readNotification = (event) => {
   try {
     const message = event.data ? event.data.json() : null;
     const notification =
-      message && message.web_push === 8030 ? message.notification : message;
+      message && message.web_push === 8030 && message.notification;
     return notification && notification.title ? notification : null;
   } catch {
     return null;
@@ -33,21 +33,23 @@ self.addEventListener("notificationclick", (event) => {
   const target = new URL(navigate, self.location.origin);
   if (target.origin !== self.location.origin) return;
   event.waitUntil(
-    self.clients
-      .matchAll({ type: "window", includeUncontrolled: true })
-      .then(async (windows) => {
-        const open = windows.find(
-          (client) => new URL(client.url).origin === target.origin
-        );
-        if (open) {
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true
+      });
+      const open = windows.find(
+        (client) => new URL(client.url).origin === target.origin
+      );
+      if (open) {
+        try {
           await open.focus();
-          try {
-            return await open.navigate(target.href);
-          } catch {
-            return self.clients.openWindow(target.href);
-          }
+          return await open.navigate(target.href);
+        } catch {
+          // A window that cannot be moved to the map gives way to a new one.
         }
-        return self.clients.openWindow(target.href);
-      })
+      }
+      return self.clients.openWindow(target.href);
+    })()
   );
 });
