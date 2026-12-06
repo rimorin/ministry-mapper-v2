@@ -18,6 +18,7 @@ vi.mock("../../utils/pocketbase", async (importOriginal) => ({
 }));
 
 vi.mock("../../hooks/useRealtime", () => ({ default: vi.fn() }));
+vi.mock("../../hooks/useOnSSEReconnect", () => ({ default: vi.fn() }));
 
 const record = (
   id: string,
