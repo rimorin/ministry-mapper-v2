@@ -19,11 +19,18 @@ export default function useMessageInbox(
   congregation: string,
   enabled: boolean
 ) {
-  const [threads, setThreads] = useState<InboxThread[]>([]);
+  // Kept with the congregation it was loaded for, so switching never shows
+  // the last one's threads, even when the new load fails.
+  const [inbox, setInbox] = useState<{
+    congregation: string;
+    threads: InboxThread[];
+  }>({ congregation, threads: [] });
 
   const refresh = async () => {
     if (!enabled || !congregation) {
-      setThreads((current) => (current.length ? [] : current));
+      setInbox((current) =>
+        current.threads.length ? { congregation, threads: [] } : current
+      );
       return;
     }
     try {
@@ -32,7 +39,7 @@ export default function useMessageInbox(
         body: { congregation },
         requestKey: "message-inbox"
       })) as { threads: InboxThread[] };
-      setThreads(response.threads);
+      setInbox({ congregation, threads: response.threads });
     } catch {
       // A failed or replaced refresh keeps the list it had; the next nudge,
       // tab focus or opening the panel tries again.
@@ -56,5 +63,8 @@ export default function useMessageInbox(
     enabled && !!congregation
   );
 
-  return { threads, refresh };
+  return {
+    threads: inbox.congregation === congregation ? inbox.threads : [],
+    refresh
+  };
 }

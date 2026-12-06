@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { RecordModel, RecordSubscribeOptions } from "pocketbase";
-import useNotification from "./useNotification";
+import useOnTabFocus from "./useOnTabFocus";
 import useRealtimeSubscription from "./useRealtime";
 import {
   MESSAGE_TYPES,
@@ -31,11 +31,16 @@ export default function useMapMessages(
   isAdmin: boolean,
   assignmentId?: string
 ) {
-  const [messages, setMessages] = useState<Array<Message>>([]);
+  // Kept with the map it was loaded for, so another map, or none once the
+  // link expires, never shows this one's messages, even when its own load fails.
+  const [list, setList] = useState<{ mapId: string; messages: Message[] }>({
+    mapId,
+    messages: []
+  });
   // The map page and its messages panel each keep a list; a shared key would
-  // let one cancel the other's load.
+  // let one cancel the other's load. One key across maps lets the next map's
+  // load cancel a slower one for the last.
   const instance = useId();
-  const { runAction } = useNotification();
 
   const markRead = (loaded: Message[]) => {
     if (!isAdmin) return;
@@ -43,52 +48,70 @@ export default function useMapMessages(
       (msg) => !msg.read && msg.type !== MESSAGE_TYPES.ADMIN
     );
     if (unread.length === 0) return;
-    void runAction(() =>
-      Promise.all(
-        unread.map((msg) =>
-          updateDataById(
-            "messages",
-            msg.id,
-            { read: true },
-            { requestKey: `msg-read-${msg.id}` }
-          )
+    // Silent: the next load marks whatever this misses.
+    Promise.all(
+      unread.map((msg) =>
+        updateDataById(
+          "messages",
+          msg.id,
+          { read: true },
+          { requestKey: `msg-read-${msg.id}` }
         )
       )
-    );
+    ).catch(() => {});
   };
 
   const fetchMessages = async () => {
     const records = await getList("messages", {
       filter: `map="${mapId}"`,
       sort: "created",
-      requestKey: `map-messages-${mapId}-${instance}`,
+      requestKey: `map-messages-${instance}`,
       fields: PB_FIELDS.MESSAGES
     });
     const loaded = records.map(toMessage);
-    setMessages(loaded);
+    setList({ mapId, messages: loaded });
     markRead(loaded);
   };
 
+  // Offline or failing, the list stays as it was until the next load.
+  const load = () => {
+    if (mapId) ignoreAbort(fetchMessages)().catch(() => {});
+  };
+
   useEffect(() => {
-    if (!mapId) return;
-    // Offline or failing, the list stays as it was until the next load.
-    ignoreAbort(fetchMessages)().catch(() => {});
-    // eslint-disable-next-line @eslint-react/exhaustive-deps -- React Compiler memoizes fetchMessages
+    load();
+    // oxlint-disable-next-line react/exhaustive-deps -- React Compiler memoizes load
   }, [mapId]);
+
+  // Resubscribing on return does not replay what was missed while away.
+  useOnTabFocus(load);
 
   useRealtimeSubscription(
     "messages",
     ({ action, record }) => {
       const msg = toMessage(record);
       if (action === "create") markRead([msg]);
-      setMessages((prev) => {
+      setList((prev) => {
+        // Before this map's first load lands, events start its list.
+        const messages = prev.mapId === mapId ? prev.messages : [];
         switch (action) {
           case "update":
-            return prev.map((item) => (item.id === msg.id ? msg : item));
+            return {
+              mapId,
+              messages: messages.map((item) =>
+                item.id === msg.id ? msg : item
+              )
+            };
           case "delete":
-            return prev.filter((item) => item.id !== msg.id);
+            return {
+              mapId,
+              messages: messages.filter((item) => item.id !== msg.id)
+            };
           case "create":
-            return [...prev, msg];
+            // The first load may already have it.
+            return messages.some((item) => item.id === msg.id)
+              ? prev
+              : { mapId, messages: [...messages, msg] };
           default:
             return prev;
         }
@@ -105,5 +128,5 @@ export default function useMapMessages(
     !!mapId
   );
 
-  return messages;
+  return list.mapId === mapId ? list.messages : [];
 }

@@ -80,4 +80,18 @@ describe("useMessageInbox", () => {
 
     expect(result.current.threads).toEqual([thread]);
   });
+
+  it("drops the last congregation's threads when the next fails to load", async () => {
+    const { result, rerender } = renderHook(
+      ({ congregation }) => useMessageInbox(congregation, true),
+      { initialProps: { congregation: "cong1" } }
+    );
+    await waitFor(() => expect(result.current.threads).toHaveLength(1));
+
+    mockCallFunction.mockRejectedValueOnce(new Error("offline"));
+    rerender({ congregation: "cong2" });
+    await waitFor(() => expect(mockCallFunction).toHaveBeenCalledTimes(2));
+
+    expect(result.current.threads).toEqual([]);
+  });
 });
