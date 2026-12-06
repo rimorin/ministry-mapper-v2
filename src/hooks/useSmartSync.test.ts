@@ -197,6 +197,24 @@ describe("useSmartSync", () => {
       });
       expect(result.current.pendingCount).toBe(1);
     });
+
+    // The map grid's click handler is built on writeUpdate, so a new one would
+    // re-render every row each time the pending count moves. The scope is a new
+    // object on every render, as the admin page passes it.
+    it("keeps writeUpdate and writeCreate across renders", async () => {
+      const { result } = renderHook(() =>
+        useSmartSync({ congregationId: "cong-1" })
+      );
+      await runAllTimers();
+      const { writeUpdate, writeCreate } = result.current;
+      vi.mocked(getAllPendingOps).mockResolvedValue([makeOp()]);
+      await act(async () => {
+        await result.current.enqueue(makeOp());
+      });
+      expect(result.current.pendingCount).toBe(1);
+      expect(result.current.writeUpdate).toBe(writeUpdate);
+      expect(result.current.writeCreate).toBe(writeCreate);
+    });
   });
 
   // ── Flush — guard conditions ──────────────────────────────────────────────────

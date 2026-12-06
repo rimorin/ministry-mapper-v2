@@ -33,6 +33,7 @@ import { getNextSequence } from "../../utils/helpers/maphelpers";
 import {
   applyAddressEvent,
   applyAddressOptionsEvent,
+  keepUnchangedUnits,
   RealtimeEvent
 } from "../../utils/helpers/addressReducers";
 import {
@@ -223,7 +224,7 @@ const useAddresses = (
     // The snapshot supersedes any events buffered before it arrived —
     // replaying them on top would regress fresher data.
     discardPendingEvents();
-    setAddresses(addressMap);
+    setAddresses((prev) => keepUnchangedUnits(prev, addressMap));
   };
 
   // Plain async closure, not ignoreAbort-wrapped: passing a ref-touching
@@ -493,12 +494,15 @@ const MainTable = ({
     );
   const { floorList, maxUnitLength } = useFloorList(addresses);
 
-  // Latest addresses for read-at-click-time handlers. Keeping `addresses`
-  // out of the handlers' closures keeps their identity stable across
-  // realtime commits, so unchanged table rows bail out of re-rendering.
+  // Latest addresses and map details for read-at-click-time handlers. Keeping
+  // them out of the handlers' closures keeps their identity stable across
+  // realtime commits (each status change also updates the map's progress), so
+  // unchanged table rows bail out of re-rendering.
   const addressesRef = useRef(addresses);
+  const addressDetailsRef = useRef(addressDetails);
   useEffect(() => {
     addressesRef.current = addresses;
+    addressDetailsRef.current = addressDetails;
   });
 
   const onOpDiscarded = useEffectEvent((e: Event) => {
@@ -554,7 +558,7 @@ const MainTable = ({
   const handleUpdateUnitStatus = (unitDetails?: unitDetails) => {
     if (!unitDetails) return;
     showModal(UpdateUnitStatus, {
-      addressData: addressDetails,
+      addressData: addressDetailsRef.current,
       unitDetails,
       policy: policy,
       writeUpdate,
@@ -632,7 +636,7 @@ const MainTable = ({
     const units = Array.from(addressesRef.current.values());
     const nextSequence = getNextSequence(units.map((u) => u.sequence));
     showModal(CreateAddress, {
-      addressData: addressDetails,
+      addressData: addressDetailsRef.current,
       policy,
       sequence: nextSequence,
       existingCodes: new Set(units.map((u) => u.number)),

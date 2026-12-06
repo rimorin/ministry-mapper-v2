@@ -33,7 +33,8 @@ const FILES = [
   "maskable-icon-512x512.png",
   "pwa-64x64.png",
   "pwa-192x192.png",
-  "pwa-512x512.png"
+  "pwa-512x512.png",
+  "og-image-1200x630.png"
 ];
 // Google shows this on its "Sign in with Google" screen. It is uploaded by hand
 // in Google Cloud, not to R2: square, 120 px, under 1 MB.
@@ -164,6 +165,24 @@ async function main() {
     .composite([{ input: art, gravity: "center" }])
     .png()
     .toBuffer();
+  // The link preview in chat apps, at the 1.91:1 size they show as a banner.
+  const cardArt = await sharp(Buffer.from(master))
+    .resize(420, 420)
+    .png()
+    .toBuffer();
+  await sharp({
+    create: {
+      width: 1200,
+      height: 630,
+      channels: 4,
+      background: brand.tile.light
+    }
+  })
+    .composite([{ input: cardArt, gravity: "center" }])
+    .png()
+    .toFile(path.join(BRAND, "og-image-1200x630.png"));
+  step("Made the link preview card");
+
   const googleChanged = !(
     fs.existsSync(path.join(BRAND, GOOGLE_LOGO)) &&
     fs.readFileSync(path.join(BRAND, GOOGLE_LOGO)).equals(googleLogo)

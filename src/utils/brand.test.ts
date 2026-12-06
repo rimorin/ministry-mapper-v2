@@ -17,7 +17,7 @@ describe("logo files", () => {
       "favicon.ico",
       "favicon.svg",
       "apple-touch-icon-180x180.png",
-      "maskable-icon-512x512.png"
+      "og-image-1200x630.png"
     ]) {
       expect(html).toContain(`${BRAND_URL}/${file}`);
     }

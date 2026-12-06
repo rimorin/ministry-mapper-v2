@@ -83,3 +83,34 @@ describe("Router transitions", () => {
     expect(await screen.findByText("signup")).toBeInTheDocument();
   });
 });
+
+describe("Router preload", () => {
+  const loadedAt = async (path: string) => {
+    const loaded: string[] = [];
+    vi.doMock("./map", () => (loaded.push("map"), stub("map")));
+    vi.doMock(
+      "./frontpage",
+      () => (loaded.push("frontpage"), stub("frontpage"))
+    );
+    window.history.pushState({}, "", path);
+    vi.resetModules();
+    await import("./router");
+    await vi.dynamicImportSettled();
+    window.history.pushState({}, "", "/");
+    vi.doUnmock("./map");
+    vi.doUnmock("./frontpage");
+    return loaded;
+  };
+
+  it("starts loading a map link's page before it renders", async () => {
+    expect(await loadedAt("/map/abc")).toEqual(["map"]);
+  });
+
+  it("starts loading the front page before it renders", async () => {
+    expect(await loadedAt("/")).toEqual(["frontpage"]);
+  });
+
+  it("starts nothing for other pages", async () => {
+    expect(await loadedAt("/maps/abc")).toEqual([]);
+  });
+});

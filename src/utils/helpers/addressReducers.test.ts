@@ -4,6 +4,7 @@ import {
   applyAddressEvent,
   applyAddressOptionsEvent,
   createUnitDetails,
+  keepUnchangedUnits,
   RealtimeEvent
 } from "./addressReducers";
 import { unitDetails, HHOptionProps } from "../interface";
@@ -561,5 +562,49 @@ describe("applyAddressOptionsEvent — guards", () => {
       optionsRegistry
     );
     expect(next).toBe(prev);
+  });
+});
+
+describe("keepUnchangedUnits", () => {
+  it("keeps the previous object for each unit whose content is unchanged", () => {
+    const same = makeUnit({ id: "addr-1" });
+    const prev = buildMap([same, makeUnit({ id: "addr-2" })]);
+    const changed = makeUnit({ id: "addr-2", status: STATUS_CODES.DONE });
+    const next = keepUnchangedUnits(
+      prev,
+      buildMap([makeUnit({ id: "addr-1" }), changed])
+    );
+    expect(next).not.toBe(prev);
+    expect(next.get("addr-1")).toBe(same);
+    expect(next.get("addr-2")).toBe(changed);
+  });
+
+  it("returns the previous map when nothing changed", () => {
+    const prev = buildMap([makeUnit({ id: "addr-1" })]);
+    expect(
+      keepUnchangedUnits(prev, buildMap([makeUnit({ id: "addr-1" })]))
+    ).toBe(prev);
+  });
+
+  it("drops units the new snapshot no longer has", () => {
+    const kept = makeUnit({ id: "addr-1" });
+    const prev = buildMap([kept, makeUnit({ id: "addr-2" })]);
+    const next = keepUnchangedUnits(
+      prev,
+      buildMap([makeUnit({ id: "addr-1" })])
+    );
+    expect([...next.keys()]).toEqual(["addr-1"]);
+    expect(next.get("addr-1")).toBe(kept);
+  });
+
+  it("treats a changed household type as a change", () => {
+    const prev = buildMap([makeUnit({ id: "addr-1" })]);
+    const retyped = makeUnit({
+      id: "addr-1",
+      type: [{ id: "opt-bilingual", code: "BL", aoId: "ao-2" }]
+    });
+    expect(keepUnchangedUnits(prev, buildMap([retyped])).get("addr-1")).toBe(
+      retyped
+    );
   });
 });

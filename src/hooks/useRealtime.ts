@@ -1,11 +1,10 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent } from "react";
 import {
   RecordModel,
   RecordSubscribeOptions,
   RecordSubscription
 } from "pocketbase";
 import { setupRealtimeListener, isAbortError } from "../utils/pocketbase";
-import useOnTabFocus from "./useOnTabFocus";
 
 /**
  * Custom hook to manage a PocketBase real-time subscription.
@@ -36,9 +35,6 @@ export default function useRealtimeSubscription(
     callback(data);
   });
   const getOptions = useEffectEvent(() => options);
-
-  const [resubscribeKey, setResubscribeKey] = useState(0);
-  useOnTabFocus(() => setResubscribeKey((k) => k + 1));
 
   useEffect(() => {
     if (!enabled) return;
@@ -82,7 +78,6 @@ export default function useRealtimeSubscription(
     debounceMs,
     collectionName,
     topic,
-    resubscribeKey,
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- spread deps are caller-controlled
     ...dependencies
   ]);

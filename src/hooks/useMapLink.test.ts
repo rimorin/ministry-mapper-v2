@@ -73,8 +73,7 @@ const mockResponse: LinkMapResponse = {
       updated_by: "",
       options: []
     }
-  ],
-  has_pinned_messages: false
+  ]
 };
 
 describe("useMapLink", () => {
@@ -92,7 +91,6 @@ describe("useMapLink", () => {
       expect(result.current.isLoading).toBe(true);
       expect(result.current.coordinates).toEqual(DEFAULT_COORDINATES.Singapore);
       expect(result.current.mapDetails).toBeUndefined();
-      expect(result.current.hasPinnedMessages).toBe(false);
     });
   });
 
@@ -217,20 +215,6 @@ describe("useMapLink", () => {
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
       expect(res).toBeUndefined();
-    });
-
-    it("should set hasPinnedMessages from response", async () => {
-      vi.spyOn(pocketbase, "callFunction").mockResolvedValue({
-        ...mockResponse,
-        has_pinned_messages: true
-      });
-      const { result } = renderHook(() => useMapLink());
-
-      await result.current.getMapData("link123");
-
-      await waitFor(() => {
-        expect(result.current.hasPinnedMessages).toBe(true);
-      });
     });
 
     it("should save response to cache (excluding addresses)", async () => {
@@ -422,16 +406,6 @@ describe("useMapLink", () => {
 
       expect(result.current.mapDetails?.id).toBe("map456");
       expect(result.current.mapDetails?.name).toBe("Updated Map");
-    });
-
-    it("should allow updating hasPinnedMessages", () => {
-      const { result } = renderHook(() => useMapLink());
-
-      act(() => {
-        result.current.setHasPinnedMessages(true);
-      });
-
-      expect(result.current.hasPinnedMessages).toBe(true);
     });
   });
 });

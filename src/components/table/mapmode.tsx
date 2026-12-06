@@ -25,6 +25,7 @@ import {
   matchesAddressFilter
 } from "../../hooks/useAddressFilter";
 import escapeHtml from "../../utils/helpers/escapehtml";
+import { isEndgame } from "../../utils/policies";
 
 // Inline SVG strings for Leaflet divIcon markers — avoids react-dom/server entirely.
 // SVG paths sourced from lucide-icons/lucide@main. Tailwind classes are applied by the
@@ -58,7 +59,9 @@ const TerritoryMapView = ({
   handleHouseUpdate
 }: territorySingleProps) => {
   const mapCoordinates = addressDetails?.coordinates;
-  const aggregates = addressDetails?.aggregates;
+  const endgame = isEndgame(
+    addressDetails?.aggregates?.value || DEFAULT_AGGREGATES.value
+  );
   const { t } = useTranslation();
   const { currentLocation } = useGeolocation();
   const [center, setCenter] = useState(
@@ -84,10 +87,7 @@ const TerritoryMapView = ({
           element.type?.map((type) => type.code).join(", ") || "";
         const isMatch = matchesAddressFilter(element, filter);
         const className = !isFiltered
-          ? policy?.getMarkerColor(
-              element,
-              aggregates?.value || DEFAULT_AGGREGATES.value
-            ) || ""
+          ? policy?.getMarkerColor(element, endgame) || ""
           : isMatch
             ? "address-match"
             : "address-dimmed";
@@ -128,7 +128,7 @@ const TerritoryMapView = ({
           />
         );
       }),
-    [houses?.units, filter, isFiltered, aggregates, policy, handleHouseUpdate]
+    [houses?.units, filter, isFiltered, endgame, policy, handleHouseUpdate]
   );
 
   return (

@@ -52,8 +52,18 @@ const LazyLoad = (
 // the resolved path so the token never reaches analytics.
 const MAP_ROUTE = "/map/:id";
 
-const Map = lazy(() => import("./map"));
-const FrontPage = lazy(() => import("./frontpage"));
+// The opening page's code starts downloading at module load, while index.tsx
+// waits on LaunchDarkly, instead of after it. lazy() takes the same promise,
+// so a failed load is reported, and counted by stale-deploy recovery, once.
+const { pathname } = window.location;
+const openingMap = pathname.startsWith("/map/") ? import("./map") : null;
+const openingFrontPage = pathname === "/" ? import("./frontpage") : null;
+// Handled by lazy() later; this keeps it from counting as unhandled meanwhile.
+openingMap?.catch(() => {});
+openingFrontPage?.catch(() => {});
+
+const Map = lazy(() => openingMap ?? import("./map"));
+const FrontPage = lazy(() => openingFrontPage ?? import("./frontpage"));
 const SignupPage = lazy(() => import("./signup"));
 const ForgotPage = lazy(() => import("./forgot"));
 const UserManagement = lazy(() => import("./usrmgmt"));

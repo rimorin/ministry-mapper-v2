@@ -37,7 +37,7 @@ interface FloorRowProps {
   item: floorDetails;
   rowIndex: number;
   moreThanOneFloor: boolean;
-  aggregatesValue: number;
+  endgame: boolean;
   policy: Policy;
   isFiltered: boolean;
   isMatch: (unit: unitDetails) => boolean;
@@ -54,7 +54,7 @@ const FloorRow = ({
   item,
   rowIndex,
   moreThanOneFloor,
-  aggregatesValue,
+  endgame,
   policy,
   isFiltered,
   isMatch,
@@ -70,9 +70,7 @@ const FloorRow = ({
   // Same rule as the next-address button: before the endgame almost every
   // floor has something left, so a count on each one says nothing.
   const showTally =
-    moreThanOneFloor &&
-    availableCount > 0 &&
-    (isFiltered || isEndgame(aggregatesValue));
+    moreThanOneFloor && availableCount > 0 && (isFiltered || endgame);
   return (
     <tr className="h-16">
       <m.th
@@ -123,7 +121,7 @@ const FloorRow = ({
             "map-cell",
             isFiltered
               ? isMatch(element) && "address-match"
-              : policy?.getUnitColor(element, aggregatesValue),
+              : policy?.getUnitColor(element, endgame),
             element.id === targetId && "map-target-ring",
             !isMatch(element) && "pointer-events-none"
           )}
@@ -177,6 +175,7 @@ const PublicTerritoryTable = ({
       .size > 1;
   const aggregatesValue =
     addressDetails.aggregates?.value || DEFAULT_AGGREGATES.value;
+  const endgame = isEndgame(aggregatesValue);
   const isFiltered = countAddressFilters(filter) > 0;
   const isMatch = (unit: unitDetails) => matchesAddressFilter(unit, filter);
   const { containerRef, remaining, targetId, goToNext } = useNextAvailable(
@@ -250,7 +249,7 @@ const PublicTerritoryTable = ({
                   item={item}
                   rowIndex={rowIndex}
                   moreThanOneFloor={moreThanOneFloor}
-                  aggregatesValue={aggregatesValue}
+                  endgame={endgame}
                   policy={policy}
                   isFiltered={isFiltered}
                   isMatch={isMatch}
