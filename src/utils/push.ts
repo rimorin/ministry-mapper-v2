@@ -2,7 +2,7 @@ import { isAppleMobile, isInstalled } from "./install";
 import { callFunction, getUser } from "./pocketbase";
 import { safeStorage } from "./safeStorage";
 
-export type PushState = "unavailable" | "install" | "off" | "on" | "blocked";
+type PushState = "unavailable" | "install" | "off" | "on" | "blocked";
 type ShownState = PushState | "checking";
 
 // The account this device's subscription was saved for.
@@ -13,11 +13,11 @@ const isSupported = () =>
   "PushManager" in window &&
   "Notification" in window;
 
-let keyRequest: Promise<string> | null = null;
-
 // An iPhone or iPad offers push only to the app on the Home Screen.
 export const needsHomeScreenForPush = () =>
   !isSupported() && isAppleMobile() && !isInstalled();
+
+let keyRequest: Promise<string> | null = null;
 
 // Empty when the backend has no keys.
 const getPushKey = () => {
@@ -155,13 +155,13 @@ export const turnOnPush = async (): Promise<PushState> => {
   }
   await earlierAccountReleased;
   const key = await getPushKey();
-  const registration = await navigator.serviceWorker.ready;
-  let subscription = await registration.pushManager.getSubscription();
+  const worker = await navigator.serviceWorker.ready;
+  let subscription = await worker.pushManager.getSubscription();
   if (subscription && !sameKey(subscription, key)) {
     await subscription.unsubscribe();
     subscription = null;
   }
-  subscription ??= await registration.pushManager.subscribe({
+  subscription ??= await worker.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: decodeKey(key)
   });

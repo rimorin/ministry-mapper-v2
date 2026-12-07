@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import PushSetting from "../common/push-setting";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import SubmitButton from "../common/submit-button";
+import PushSetting from "../common/push-setting";
 import useNotification from "../../hooks/useNotification";
 import { UpdateProfileModalProps } from "../../utils/interface";
 import { updateDataById } from "../../utils/pocketbase";
