@@ -121,14 +121,18 @@ export const turnOffPush = async () => {
   });
 };
 
-let resynced = false;
+let resync: Promise<void> | null = null;
 
 // A subscription can change under the app; saving it once a visit keeps it current.
-export const resyncPush = async () => {
-  if (resynced) return;
-  const subscription = await currentSubscription();
-  if (subscription) await save(subscription);
-  resynced = true;
+export const resyncPush = () => {
+  resync ??= (async () => {
+    const subscription = await currentSubscription();
+    if (subscription) await save(subscription);
+  })().catch((error: unknown) => {
+    resync = null;
+    throw error;
+  });
+  return resync;
 };
 
 // A session that ended without signing out (an expired sign-in) leaves its

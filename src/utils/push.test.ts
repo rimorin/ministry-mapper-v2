@@ -253,7 +253,7 @@ describe("push", () => {
     device.subscription = subscriptionFor(KEY);
     const { resyncPush } = await load();
 
-    await resyncPush();
+    await Promise.all([resyncPush(), resyncPush()]);
     await resyncPush();
 
     expect(
