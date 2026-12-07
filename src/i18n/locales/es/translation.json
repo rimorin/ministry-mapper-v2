@@ -1231,6 +1231,7 @@
   "install": {
     "title": "Ten tus mapas a un toque",
     "body": "Agrega Ministry Mapper a tu pantalla de inicio.",
+    "bodyPush": "Agrégalo a tu pantalla de inicio para recibir un aviso cuando te asignen un mapa.",
     "add": "Agregar a inicio",
     "notNow": "Ahora no",
     "stepShare": "Toca <share/> <b>Compartir</b>",

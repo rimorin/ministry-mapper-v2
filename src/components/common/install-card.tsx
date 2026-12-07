@@ -11,6 +11,7 @@ import {
   ItemTitle
 } from "@/components/ui/item";
 import { listItemPresence } from "@/lib/motion";
+import usePushNotifications from "../../hooks/usePushNotifications";
 import { BRAND_URL } from "../../utils/constants";
 import {
   canOfferInstall,
@@ -58,9 +59,10 @@ const InstallCard = () => {
     () => false
   );
   const [dismissed, setDismissed] = useState(wasDismissed);
+  const { state: pushState } = usePushNotifications();
 
   const way =
-    dismissed || isInstalled() || !isTouchScreen()
+    dismissed || isInstalled() || !isTouchScreen() || pushState === "checking"
       ? null
       : canOffer
         ? "offer"
@@ -108,10 +110,15 @@ const InstallCard = () => {
                   {t("install.title", "Keep your maps one tap away")}
                 </ItemTitle>
                 <ItemDescription className="text-sm text-balance">
-                  {t(
-                    "install.body",
-                    "Add Ministry Mapper to your Home Screen."
-                  )}
+                  {pushState === "install"
+                    ? t(
+                        "install.bodyPush",
+                        "Add it to your Home Screen to get notified when you're given a map."
+                      )
+                    : t(
+                        "install.body",
+                        "Add Ministry Mapper to your Home Screen."
+                      )}
                 </ItemDescription>
               </div>
               <Button

@@ -1231,6 +1231,7 @@
   "install": {
     "title": "一键打开您的地图",
     "body": "将 Ministry Mapper 添加到主屏幕。",
+    "bodyPush": "添加到主屏幕，分配到地图时即可收到通知。",
     "add": "添加到主屏幕",
     "notNow": "暂不",
     "stepShare": "点按 <share/> <b>共享</b>",

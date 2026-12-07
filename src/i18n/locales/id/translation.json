@@ -1231,6 +1231,7 @@
   "install": {
     "title": "Buka peta Anda dengan sekali ketuk",
     "body": "Tambahkan Ministry Mapper ke Layar Utama.",
+    "bodyPush": "Tambahkan ke Layar Utama agar Anda mendapat notifikasi saat diberi peta.",
     "add": "Tambah ke Layar Utama",
     "notNow": "Nanti saja",
     "stepShare": "Ketuk <share/> <b>Bagikan</b>",
