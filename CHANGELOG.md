@@ -1,3 +1,21 @@
+## [2.18.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.2...v2.18.0) (2026-12-06)
+
+### Features
+
+* messages inbox, live instructions banner and chat thread ([ee8afee](https://github.com/rimorin/ministry-mapper-v2/commit/ee8afeeaeee4fecb16b372ed36e520ee67b9d1fc))
+
+### Bug Fixes
+
+* keep map messages and the inbox to their own map and congregation ([99fa8e8](https://github.com/rimorin/ministry-mapper-v2/commit/99fa8e8764d3a6b20aef565f1a13d812f6f7e128))
+* keep pinned instructions from crowding the map and messages ([647e58d](https://github.com/rimorin/ministry-mapper-v2/commit/647e58d7ec16bde308a30d9428185007b2c10e4a))
+* use a wide link preview image instead of the square app icon ([51a1f6d](https://github.com/rimorin/ministry-mapper-v2/commit/51a1f6d698fa8d82638edebf0b8790f63eeb3fcb))
+
+### Performance Improvements
+
+* keep realtime subscriptions when the tab comes back ([39f6de0](https://github.com/rimorin/ministry-mapper-v2/commit/39f6de0933666961071aca3461706137799f54ee))
+* load the opening page's code during the flag check ([10df3cc](https://github.com/rimorin/ministry-mapper-v2/commit/10df3cc77d4bd32f9545a5e7c4a20c4a56e906ef))
+* re-render only the changed row when an address status changes ([098769f](https://github.com/rimorin/ministry-mapper-v2/commit/098769f372c00e98a28eb66f4735d0c00d25d381))
+
 ## [2.17.2](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.1...v2.17.2) (2026-12-04)
 
 ### Bug Fixes
