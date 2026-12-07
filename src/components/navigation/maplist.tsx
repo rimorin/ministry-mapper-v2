@@ -677,7 +677,7 @@ const MapListing: React.FC<MapListingProps> = ({
 
   return (
     <List
-      className="virtual-map-container map-container-flush min-h-0 flex-1"
+      className="virtual-map-container map-container-flush min-h-0 flex-1 pb-[env(safe-area-inset-bottom)]"
       listRef={listRef}
       onScroll={handleScroll}
       onRowsRendered={(visible) => {

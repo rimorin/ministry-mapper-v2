@@ -1231,10 +1231,21 @@
   "install": {
     "title": "Ten tus mapas a un toque",
     "body": "Agrega Ministry Mapper a tu pantalla de inicio.",
+    "bodyPush": "Agrégalo a tu pantalla de inicio para recibir un aviso cuando te asignen un mapa.",
     "add": "Agregar a inicio",
     "notNow": "Ahora no",
     "stepShare": "Toca <share/> <b>Compartir</b>",
     "stepAdd": "Elige <add/> <b>Agregar a inicio</b>",
     "stepShareHint": "¿No ves Compartir? Toca ⋯ primero."
+  },
+  "push": {
+    "promptTitle": "Recibe un aviso cuando te asignen un mapa",
+    "promptBody": "Te enterarás de los mapas nuevos aunque la aplicación esté cerrada.",
+    "turnOn": "Activar",
+    "notNow": "Ahora no",
+    "installBody": "Primero agrega Ministry Mapper a tu pantalla de inicio: toca Compartir y luego Agregar a inicio. Ábrelo desde ahí para activar los avisos.",
+    "setting": "Avisarme en este dispositivo cuando me asignen un mapa",
+    "blocked": "Los avisos están bloqueados para esta aplicación. Permítelos en los ajustes del dispositivo y vuelve.",
+    "turnedOn": "Los avisos están activados en este dispositivo."
   }
 }

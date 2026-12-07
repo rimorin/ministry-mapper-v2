@@ -1231,10 +1231,21 @@
   "install": {
     "title": "Buka peta anda dengan satu ketikan",
     "body": "Tambah Ministry Mapper ke Skrin Utama.",
+    "bodyPush": "Tambahkannya ke Skrin Utama untuk mendapat pemberitahuan apabila anda diberi peta.",
     "add": "Tambah ke Skrin Utama",
     "notNow": "Bukan sekarang",
     "stepShare": "Ketik <share/> <b>Kongsi</b>",
     "stepAdd": "Pilih <add/> <b>Tambah ke Skrin Utama</b>",
     "stepShareHint": "Tidak nampak Kongsi? Ketik ⋯ dahulu."
+  },
+  "push": {
+    "promptTitle": "Dapatkan pemberitahuan apabila anda diberi peta",
+    "promptBody": "Anda akan dimaklumkan tentang peta baharu walaupun aplikasi ditutup.",
+    "turnOn": "Hidupkan",
+    "notNow": "Bukan sekarang",
+    "installBody": "Tambah Ministry Mapper ke Skrin Utama dahulu: ketik Kongsi, kemudian Tambah ke Skrin Utama. Buka dari situ untuk menghidupkan pemberitahuan.",
+    "setting": "Maklumkan saya di peranti ini apabila saya diberi peta",
+    "blocked": "Pemberitahuan disekat untuk aplikasi ini. Benarkan dalam tetapan peranti, kemudian kembali.",
+    "turnedOn": "Pemberitahuan dihidupkan untuk peranti ini."
   }
 }

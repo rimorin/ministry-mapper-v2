@@ -470,7 +470,10 @@ export interface NewUnitModalProps
   defaultType: string;
 }
 
-export type UpdateProfileModalProps = userInterface;
+export interface UpdateProfileModalProps extends userInterface {
+  // Offer push notifications: the account can be given maps.
+  notifications?: boolean;
+}
 
 export interface ConfirmSlipDetailsModalProps {
   addressElement: addressDetails;

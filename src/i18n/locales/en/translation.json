@@ -1231,10 +1231,21 @@
   "install": {
     "title": "Keep your maps one tap away",
     "body": "Add Ministry Mapper to your Home Screen.",
+    "bodyPush": "Add it to your Home Screen to get notified when you're given a map.",
     "add": "Add to Home Screen",
     "notNow": "Not now",
     "stepShare": "Tap <share/> <b>Share</b>",
     "stepAdd": "Choose <add/> <b>Add to Home Screen</b>",
     "stepShareHint": "Don't see Share? Tap ⋯ first."
+  },
+  "push": {
+    "promptTitle": "Get notified when you're given a map",
+    "promptBody": "You'll hear about new maps even when the app is closed.",
+    "turnOn": "Turn on",
+    "notNow": "Not now",
+    "installBody": "Add Ministry Mapper to your Home Screen first: tap Share, then Add to Home Screen. Open it from there to turn on notifications.",
+    "setting": "Notify me on this device when I'm given a map",
+    "blocked": "Notifications are blocked for this app. Allow them in your device's settings, then come back.",
+    "turnedOn": "Notifications are on for this device."
   }
 }

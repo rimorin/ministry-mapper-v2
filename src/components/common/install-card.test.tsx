@@ -59,6 +59,17 @@ describe("InstallCard", () => {
     vi.restoreAllMocks();
   });
 
+  it("tells an iPhone that the Home Screen app brings notifications", () => {
+    device.apple = true;
+    render(<InstallCard />);
+
+    expect(
+      screen.getByText(
+        "Add it to your Home Screen to get notified when you're given a map."
+      )
+    ).toBeInTheDocument();
+  });
+
   it("walks an iPhone through adding the app from Safari", () => {
     device.apple = true;
     render(<InstallCard />);

@@ -20,6 +20,7 @@ import {
   offerInstall,
   subscribeInstall
 } from "../../utils/install";
+import { needsHomeScreenForPush } from "../../utils/push";
 
 const DISMISSED_KEY = "mm-install-dismissed";
 
@@ -108,10 +109,15 @@ const InstallCard = () => {
                   {t("install.title", "Keep your maps one tap away")}
                 </ItemTitle>
                 <ItemDescription className="text-sm text-balance">
-                  {t(
-                    "install.body",
-                    "Add Ministry Mapper to your Home Screen."
-                  )}
+                  {needsHomeScreenForPush()
+                    ? t(
+                        "install.bodyPush",
+                        "Add it to your Home Screen to get notified when you're given a map."
+                      )
+                    : t(
+                        "install.body",
+                        "Add Ministry Mapper to your Home Screen."
+                      )}
                 </ItemDescription>
               </div>
               <Button

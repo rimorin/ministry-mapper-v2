@@ -73,7 +73,9 @@ const ANALYTICS_EVENTS = {
   ASSIGNMENT_DELETED: "assignment-deleted",
   // Only meaningful as a pair: the offer is the denominator for the use.
   NEXT_ADDRESS_OFFERED: "next-address-offered",
-  NEXT_ADDRESS_USED: "next-address-used"
+  NEXT_ADDRESS_USED: "next-address-used",
+  PUSH_TURNED_ON: "push-turned-on",
+  PUSH_TURNED_OFF: "push-turned-off"
 } as const;
 
 type EventName = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
@@ -152,7 +154,9 @@ const statusData = (body: Record<string, unknown>) =>
  * `/user/search`), and
  * routes already tracked at their call site (`/territory/link` fires
  * QUICK_LINK_GENERATED, `/report/generate` fires REPORT_GENERATED). Listing
- * either here would double-count.
+ * either here would double-count. `/push/subscribe` and `/push/unsubscribe`
+ * also run on app start and sign-out, so usePushNotifications tracks the
+ * choice itself.
  */
 const TRACKED_ROUTES: Record<string, TrackedRoute> = {
   "/address/update": {

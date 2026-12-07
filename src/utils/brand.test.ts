@@ -37,6 +37,13 @@ describe("logo files", () => {
     ).toBe(true);
   });
 
+  it("gives notifications their icons from the current logo folder", () => {
+    const worker = read("public/push-sw.js");
+
+    expect([...new Set(worker.match(linked))]).toEqual([`${BRAND_URL}/`]);
+    expect(worker).toContain(`${BRAND_URL}/badge-96x96.png`);
+  });
+
   it("builds the tab icon from the master logo, in both tile colours", () => {
     const master = read("brand/logo.svg");
     const favicon = read("brand/favicon.svg");

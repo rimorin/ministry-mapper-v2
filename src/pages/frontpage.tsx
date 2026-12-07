@@ -6,6 +6,7 @@ import AuthLayout from "../components/navigation/authlayout";
 import VerificationPage from "../components/navigation/verification";
 import SuspenseComponent from "../components/utils/suspense";
 import { trackPageview } from "../utils/analytics";
+import { releaseEarlierAccount } from "../utils/push";
 
 // All three render at "/", so the URL alone cannot tell them apart.
 const FRONT_PAGE_VIEWS = {
@@ -25,6 +26,11 @@ const FrontPage = () => {
     if (loginUserRef.current) refreshAuth().catch(() => {});
     return authListener((model: AuthModel) => setLoginUser(model));
   }, []);
+
+  const userId = loginUser?.id;
+  useEffect(() => {
+    if (userId) void releaseEarlierAccount(userId);
+  }, [userId]);
 
   // Keyed on the view name rather than loginUser so a re-auth that resolves to
   // the same screen does not report a second pageview.
