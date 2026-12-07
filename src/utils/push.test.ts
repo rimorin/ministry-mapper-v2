@@ -41,31 +41,29 @@ const device = {
   subscribe: vi.fn()
 };
 
-const install = ({ supported = true } = {}) => {
+const install = () => {
   const pushManager = {
     getSubscription: vi.fn(async () => device.subscription),
     subscribe: device.subscribe
   };
   const registration = { pushManager };
-  if (supported) {
-    vi.stubGlobal("PushManager", function PushManager() {});
-    vi.stubGlobal("Notification", {
-      get permission() {
-        return device.permission;
-      },
-      requestPermission: vi.fn(async () => {
-        device.permission = device.answer;
-        return device.answer;
-      })
-    });
-    Object.defineProperty(navigator, "serviceWorker", {
-      configurable: true,
-      value: {
-        getRegistration: vi.fn(async () => registration),
-        ready: Promise.resolve(registration)
-      }
-    });
-  }
+  vi.stubGlobal("PushManager", function PushManager() {});
+  vi.stubGlobal("Notification", {
+    get permission() {
+      return device.permission;
+    },
+    requestPermission: vi.fn(async () => {
+      device.permission = device.answer;
+      return device.answer;
+    })
+  });
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: {
+      getRegistration: vi.fn(async () => registration),
+      ready: Promise.resolve(registration)
+    }
+  });
   return pushManager;
 };
 
@@ -95,7 +93,6 @@ describe("push", () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     Reflect.deleteProperty(navigator, "serviceWorker");
-    vi.useRealTimers();
   });
 
   it("asks the backend for its key once, and again after a failure", async () => {
