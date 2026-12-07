@@ -11,17 +11,9 @@ const push = vi.hoisted(() => ({
 
 vi.mock("../../hooks/usePushNotifications", () => ({ default: () => push }));
 
-const install = vi.hoisted(() => ({ installed: true }));
-
-vi.mock("../../utils/install", () => ({
-  isInstalled: () => install.installed,
-  isTouchScreen: () => true
-}));
-
 describe("PushPrompt", () => {
   beforeEach(() => {
     push.state = "off";
-    install.installed = true;
     push.turnOn.mockReset();
     localStorage.clear();
   });
@@ -34,13 +26,6 @@ describe("PushPrompt", () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Turn on" }));
     expect(push.turnOn).toHaveBeenCalledOnce();
-  });
-
-  it("waits for the Home Screen app on a phone", () => {
-    install.installed = false;
-    render(<PushPrompt />);
-
-    expect(screen.queryByText(/Get notified/)).toBeNull();
   });
 
   it.each(["on", "blocked", "install", "unavailable", "checking"])(

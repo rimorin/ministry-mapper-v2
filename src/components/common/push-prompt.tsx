@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/item";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import usePushNotifications from "../../hooks/usePushNotifications";
-import { isInstalled, isTouchScreen } from "../../utils/install";
 
 const PushPrompt = () => {
   const { t } = useTranslation();
@@ -21,10 +20,7 @@ const PushPrompt = () => {
     false
   );
 
-  // A phone gets the Home Screen card first; this one follows in the app.
-  if (dismissed || state !== "off" || (isTouchScreen() && !isInstalled())) {
-    return null;
-  }
+  if (dismissed || state !== "off") return null;
 
   return (
     <Item variant="outline" className="items-start rounded-xl bg-card">
