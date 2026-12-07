@@ -29,8 +29,15 @@ export type LinkEnd = "expired" | "taken-back" | "unknown";
 
 type GetMapDataResult = {
   mapId: string;
-  preloadedAddresses: mapAddressResponse[];
+  // Left out when the link came from the saved copy: the addresses then come
+  // from theirs.
+  preloadedAddresses?: mapAddressResponse[];
 };
+
+// With a saved copy to fall back on, weak signal gives way to it after this
+// long instead of leaving the page loading. The same limit useNetworkStatus
+// puts on its check.
+const SAVED_COPY_WAIT_MS = 5_000;
 
 export default function useMapLink() {
   const { i18n } = useTranslation();
@@ -75,6 +82,8 @@ export default function useMapLink() {
         requestKey: null
       })) as LinkMapResponse);
 
+    // A link left for another while this one loaded.
+    if (linkIdRef.current !== id) return undefined;
     // Guard against stale cache written in a previous format
     if (!response?.map?.id) return undefined;
 
@@ -133,29 +142,60 @@ export default function useMapLink() {
     return { details, addresses: response.addresses ?? [] };
   };
 
+  // A link shown from its saved copy hands its addresses to onLiveAddresses
+  // once the live link arrives.
   const getMapData = async (
-    linkId: string | undefined
+    linkId: string | undefined,
+    onLiveAddresses?: (addresses: mapAddressResponse[]) => void
   ): Promise<GetMapDataResult | undefined> => {
     if (!linkId) return;
     linkIdRef.current = linkId;
     endTimeRef.current = 0;
+    const cached = loadAssignmentCache<CachedLinkMap>(linkId);
+    // Only a saved copy that can show stands in for a slow live link.
+    const standIn =
+      cached?.map?.id && Date.parse(cached.expiry_date) > Date.now()
+        ? cached
+        : null;
+    const showSavedCopy = async (saved: CachedLinkMap) => {
+      const result = await retrieveLinkData(linkId, saved);
+      return result && { mapId: result.details.id };
+    };
+    const live = retrieveLinkData(linkId);
     try {
-      const result = await retrieveLinkData(linkId);
-      if (!result) return;
-      return { mapId: result.details.id, preloadedAddresses: result.addresses };
+      const result = await (standIn
+        ? Promise.race([
+            live,
+            new Promise<{ saved: CachedLinkMap }>((resolve) =>
+              setTimeout(() => resolve({ saved: standIn }), SAVED_COPY_WAIT_MS)
+            )
+          ])
+        : live);
+      if (result && "saved" in result) {
+        // Not cancelled: the live link replaces the saved copy when it comes.
+        live.then(
+          (late) => late && onLiveAddresses?.(late.addresses),
+          (error) => {
+            if (linkIdRef.current === linkId && isUnauthorizedError(error)) {
+              markLinkExpired();
+            }
+          }
+        );
+        return await showSavedCopy(result.saved);
+      }
+      return (
+        result && {
+          mapId: result.details.id,
+          preloadedAddresses: result.addresses
+        }
+      );
     } catch (error) {
+      if (linkIdRef.current !== linkId) return;
       if (isUnauthorizedError(error)) {
         markLinkExpired();
         return;
       }
-      const cached = loadAssignmentCache<CachedLinkMap>(linkId);
-      if (cached) {
-        const cachedResult = await retrieveLinkData(linkId, cached);
-        if (cachedResult) {
-          return { mapId: cachedResult.details.id, preloadedAddresses: [] };
-        }
-        return;
-      }
+      if (cached) return await showSavedCopy(cached);
       notifyError(error, true);
     } finally {
       setIsLoading(false);

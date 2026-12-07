@@ -176,7 +176,7 @@ const Map = () => {
     if (!id) return;
     const init = async (linkId: string) => {
       configureHeader(linkId);
-      const result = await getMapData(linkId);
+      const result = await getMapData(linkId, setPreloadedAddresses);
       if (result) {
         setMapId(result.mapId);
         setPreloadedAddresses(result.preloadedAddresses);
