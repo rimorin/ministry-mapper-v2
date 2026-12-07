@@ -74,7 +74,6 @@ const ANALYTICS_EVENTS = {
   // Only meaningful as a pair: the offer is the denominator for the use.
   NEXT_ADDRESS_OFFERED: "next-address-offered",
   NEXT_ADDRESS_USED: "next-address-used",
-  // Tracked in usePushNotifications; see TRACKED_ROUTES.
   PUSH_TURNED_ON: "push-turned-on",
   PUSH_TURNED_OFF: "push-turned-off"
 } as const;

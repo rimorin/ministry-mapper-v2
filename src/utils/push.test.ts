@@ -99,12 +99,13 @@ describe("push", () => {
   });
 
   it("asks the backend for its key once, and again after a failure", async () => {
+    install();
     callFunction.mockRejectedValueOnce(new Error("offline"));
-    const { getPushKey } = await load();
+    const { readPushState } = await load();
 
-    expect(await getPushKey()).toBe("");
-    expect(await getPushKey()).toBe(KEY);
-    expect(await getPushKey()).toBe(KEY);
+    expect(await readPushState()).toBe("unavailable");
+    expect(await readPushState()).toBe("off");
+    expect(await readPushState()).toBe("off");
     expect(callFunction).toHaveBeenCalledTimes(2);
   });
 
@@ -248,6 +249,17 @@ describe("push", () => {
     );
   });
 
+  it("turns off on the phone even when the backend is unreachable", async () => {
+    install();
+    const subscription = subscriptionFor(KEY);
+    device.subscription = subscription;
+    callFunction.mockRejectedValue(new Error("offline"));
+    const { turnOffPush } = await load();
+
+    await expect(turnOffPush()).resolves.toBeUndefined();
+    expect(subscription.unsubscribe).toHaveBeenCalled();
+  });
+
   it("saves the subscription again once a visit", async () => {
     install();
     device.subscription = subscriptionFor(KEY);
@@ -267,7 +279,7 @@ describe("push", () => {
     callFunction.mockRejectedValueOnce(new Error("offline"));
     const { resyncPush } = await load();
 
-    await expect(resyncPush()).rejects.toThrow("offline");
+    await resyncPush();
     await resyncPush();
     await resyncPush();
 

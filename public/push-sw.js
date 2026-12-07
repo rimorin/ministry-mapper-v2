@@ -36,13 +36,10 @@ self.addEventListener("notificationclick", (event) => {
   if (target.origin !== self.location.origin) return;
   event.waitUntil(
     (async () => {
-      const windows = await self.clients.matchAll({
+      const [open] = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true
       });
-      const open = windows.find(
-        (client) => new URL(client.url).origin === target.origin
-      );
       if (open) {
         try {
           await open.focus();

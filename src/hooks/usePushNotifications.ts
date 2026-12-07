@@ -23,7 +23,7 @@ export default function usePushNotifications() {
       .then((pushState) => {
         if (!current) return;
         setState(pushState);
-        if (pushState === "on") void resyncPush().catch(() => {});
+        if (pushState === "on") void resyncPush();
       });
     return () => {
       current = false;

@@ -13,10 +13,6 @@ import InstallCard from "./install-card";
 
 const device = { touch: true, installed: false, apple: false };
 
-const push = vi.hoisted(() => ({ state: "unavailable" }));
-
-vi.mock("../../hooks/usePushNotifications", () => ({ default: () => push }));
-
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1";
 const ANDROID =
@@ -42,7 +38,6 @@ describe("InstallCard", () => {
     device.touch = true;
     device.installed = false;
     device.apple = false;
-    push.state = "unavailable";
     vi.spyOn(window, "matchMedia").mockImplementation(
       (query: string) =>
         ({
@@ -66,7 +61,6 @@ describe("InstallCard", () => {
 
   it("tells an iPhone that the Home Screen app brings notifications", () => {
     device.apple = true;
-    push.state = "install";
     render(<InstallCard />);
 
     expect(

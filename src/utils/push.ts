@@ -1,5 +1,6 @@
 import { isAppleMobile, isInstalled } from "./install";
 import { callFunction, getUser } from "./pocketbase";
+import { safeStorage } from "./safeStorage";
 
 export type PushState = "unavailable" | "install" | "off" | "on" | "blocked";
 
@@ -13,8 +14,12 @@ const isSupported = () =>
 
 let keyRequest: Promise<string> | null = null;
 
+// An iPhone or iPad offers push only to the app on the Home Screen.
+export const needsHomeScreenForPush = () =>
+  !isSupported() && isAppleMobile() && !isInstalled();
+
 // Empty when the backend has no keys.
-export const getPushKey = () => {
+const getPushKey = () => {
   keyRequest ??= callFunction("/push/key", {
     method: "POST",
     requestKey: "push-key"
@@ -28,9 +33,7 @@ export const getPushKey = () => {
 };
 
 const decodeKey = (key: string) => {
-  const base64 = (key + "=".repeat((4 - (key.length % 4)) % 4))
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+  const base64 = key.replace(/-/g, "+").replace(/_/g, "/");
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 };
 
@@ -59,7 +62,7 @@ const save = async (subscription: PushSubscription) => {
     body: subscription.toJSON(),
     requestKey: "push-subscribe"
   });
-  localStorage.setItem(OWNER_KEY, getUser("id") as string);
+  safeStorage.set(OWNER_KEY, getUser("id") as string);
 };
 
 // Set at sign-in; the push state waits for it, so a new account never picks
@@ -70,10 +73,8 @@ export const readPushState = async (): Promise<PushState> => {
   await earlierAccountReleased;
   const key = await getPushKey();
   if (!key) return "unavailable";
-  if (!isSupported()) {
-    // An iPhone or iPad offers push only to the app on the Home Screen.
-    return isAppleMobile() && !isInstalled() ? "install" : "unavailable";
-  }
+  if (!isSupported())
+    return needsHomeScreenForPush() ? "install" : "unavailable";
   const worker = await registration();
   if (!worker) return "unavailable";
   if (Notification.permission === "denied") return "blocked";
@@ -82,7 +83,7 @@ export const readPushState = async (): Promise<PushState> => {
     subscription &&
     Notification.permission === "granted" &&
     sameKey(subscription, key) &&
-    localStorage.getItem(OWNER_KEY) === getUser("id");
+    safeStorage.get(OWNER_KEY) === getUser("id");
   return isOn ? "on" : "off";
 };
 
@@ -108,7 +109,8 @@ export const turnOnPush = async (): Promise<PushState> => {
   return "on";
 };
 
-// The phone's subscription goes first, so it lapses even if the backend is unreachable.
+// The phone's subscription goes first, so it lapses even if the backend is
+// unreachable; the backend then forgets it at its next send.
 export const turnOffPush = async () => {
   const subscription = await currentSubscription();
   if (!subscription) return;
@@ -118,7 +120,7 @@ export const turnOffPush = async () => {
     method: "POST",
     body: { endpoint },
     requestKey: "push-unsubscribe"
-  });
+  }).catch(() => {});
 };
 
 let resync: Promise<void> | null = null;
@@ -128,9 +130,8 @@ export const resyncPush = () => {
   resync ??= (async () => {
     const subscription = await currentSubscription();
     if (subscription) await save(subscription);
-  })().catch((error: unknown) => {
+  })().catch(() => {
     resync = null;
-    throw error;
   });
   return resync;
 };
@@ -140,11 +141,11 @@ export const resyncPush = () => {
 // stops the earlier account's maps reaching them; the backend forgets it at
 // its next send.
 export const releaseEarlierAccount = (userId: string) => {
-  const owner = localStorage.getItem(OWNER_KEY);
+  const owner = safeStorage.get(OWNER_KEY);
   if (!owner || owner === userId) return earlierAccountReleased;
   earlierAccountReleased = (async () => {
     await (await currentSubscription())?.unsubscribe();
-    localStorage.removeItem(OWNER_KEY);
+    safeStorage.remove(OWNER_KEY);
   })().catch(() => {});
   return earlierAccountReleased;
 };

@@ -11,7 +11,6 @@ import {
   ItemTitle
 } from "@/components/ui/item";
 import { listItemPresence } from "@/lib/motion";
-import usePushNotifications from "../../hooks/usePushNotifications";
 import { BRAND_URL } from "../../utils/constants";
 import {
   canOfferInstall,
@@ -21,6 +20,7 @@ import {
   offerInstall,
   subscribeInstall
 } from "../../utils/install";
+import { needsHomeScreenForPush } from "../../utils/push";
 
 const DISMISSED_KEY = "mm-install-dismissed";
 
@@ -59,10 +59,9 @@ const InstallCard = () => {
     () => false
   );
   const [dismissed, setDismissed] = useState(wasDismissed);
-  const { state: pushState } = usePushNotifications();
 
   const way =
-    dismissed || isInstalled() || !isTouchScreen() || pushState === "checking"
+    dismissed || isInstalled() || !isTouchScreen()
       ? null
       : canOffer
         ? "offer"
@@ -110,7 +109,7 @@ const InstallCard = () => {
                   {t("install.title", "Keep your maps one tap away")}
                 </ItemTitle>
                 <ItemDescription className="text-sm text-balance">
-                  {pushState === "install"
+                  {needsHomeScreenForPush()
                     ? t(
                         "install.bodyPush",
                         "Add it to your Home Screen to get notified when you're given a map."
