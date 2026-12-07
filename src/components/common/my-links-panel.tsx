@@ -23,20 +23,14 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
       {/* Relative so a state on its way out stays where it was drawn. */}
       <div
         className={cn(
-          "relative mx-auto w-full max-w-2xl space-y-3 p-3 sm:p-4",
+          // The bottom clears the home bar of an app opened from the Home Screen.
+          "relative mx-auto w-full max-w-2xl space-y-3 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))]",
           // An empty page centres its message, as the shell's welcome does.
           isEmpty && "flex min-h-full flex-col justify-center pb-[20%]"
         )}
       >
-        <MyLinks
-          links={links}
-          isLoading={isLoading}
-          hasFailed={hasFailed}
-          isStale={isStale}
-          updatedAt={updatedAt}
-          onRefresh={refresh}
-        />
-        {/* Glides to its new place when the page goes from centred to a list. */}
+        {/* Above the maps, where a long list cannot hide them. Glides to its
+            new place when the page goes from centred to a list. */}
         {!isLoading && (
           <m.div
             layout="position"
@@ -47,6 +41,14 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
             <PushPrompt />
           </m.div>
         )}
+        <MyLinks
+          links={links}
+          isLoading={isLoading}
+          hasFailed={hasFailed}
+          isStale={isStale}
+          updatedAt={updatedAt}
+          onRefresh={refresh}
+        />
       </div>
     </main>
   );
