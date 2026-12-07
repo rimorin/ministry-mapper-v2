@@ -39,11 +39,12 @@ Playwright MCP, mostly through `browser_run_code_unsafe`:
 - Numbered markers: `admin_dashboard.png` (1 sidebar, 2 header, 3 map name) and `map_row_buttons.png` (1–6 on Personal to Address, cropped from the same screen) match the numbered lists in `give-out-maps.md`. Before the shot, add 24 px `position: fixed` circles to the page: fill `#e5484d`, white bold number, 2 px white ring, on empty space or a button's top-left corner (never the app's own black count badges). Take both at `deviceScaleFactor: 2` and scale `admin_dashboard.png` down to 1280×800.
 - Place a marker on a heading by measuring its text with a DOM `Range`: the heading's own box spans the full width.
 - Sign-in and sign-up shots must show **Continue with Apple**. The local backend lists only Google, so add Apple to the `/api/collections/users/auth-methods` reply with `context.route` before loading the page.
+- `assistant_answer.png` and `assistant_card.png` are real replies from the local assistant (it needs the backend's OpenAI key): on T01 open the panel from the sidebar, ask "Which maps in T01 have the most homes not done?" and "Pin on 101 Garden Avenue: use the side gate", wait until the text stops changing, and crop the panel from the question down. Never confirm the card.
 - Retake a shot only when its screen changed. The **Next** button shows past 90% or with a filter on; Map View pins need address coordinates.
 
 ## 4. Pages
 
-Diagrams come from `tools/diagrams.py` in the docs repo; change a diagram there and run it. The requirements live in `../ministry-mapper-doc/CLAUDE.md`. Read it first; it holds the quality bar, the look and the safety rules. Agents run from this repo and do not load that file, so give every agent its **Requirements** section word for word.
+Check the Mapper Assistant page against the backend's `internal/assistant/guide.go` and `policy.go` on `origin/master` (the docs CLAUDE.md says how). Diagrams come from `tools/diagrams.py` in the docs repo; change a diagram there and run it. The requirements live in `../ministry-mapper-doc/CLAUDE.md`. Read it first; it holds the quality bar, the look and the safety rules. Agents run from this repo and do not load that file, so give every agent its **Requirements** section word for word.
 
 Splitting the work across agents in parallel works: technical (architecture, data models), deployment (deployment, backend setup, self-hosting), setup and reference (frontend setup, getting started, FAQ, legal), and the user guide pages (`docs/user-guide/`) with features and home. Give each the scope, the Requirements section and the screenshot list.
 
@@ -52,5 +53,5 @@ Splitting the work across agents in parallel works: technical (architecture, dat
 1. `cd ../ministry-mapper-doc && NO_MKDOCS_2_WARNING=1 mkdocs/bin/mkdocs build --strict -d $S/site-out` (the repo's `mkdocs/` folder is a venv; `site/` is not committed).
 2. Read every changed page top to bottom as a newcomer would, and fix it until every requirement holds: cut anything a reader would skip, split any step that holds two actions, and check `wc -l docs/*.md docs/user-guide/*.md` against the limits.
 3. Serve `$S/site-out` and look at the home page, a user guide page and a technical page in light, dark and at phone width: nothing cramped, cut off or misaligned, and screenshots sharp and framed.
-4. Commit straight to `main` with a `docs:` message, push, `gh run watch` the `ci` run, and confirm the change on doc.ministry-mapper.com. Pages and images cache for 10 minutes, so compare files with `curl` rather than a browser; if the user still sees the old version, it is their cache: tell them to hard refresh.
+4. Commit straight to `main` with a `docs:` message, push, `gh run watch` the `ci` run, wait for the "pages build and deployment" run it starts, and check the live page with `curl "<url>?v=$RANDOM"`: the site caches for 10 minutes, so a plain request or a browser can show the old version. If the user still sees the old version, it is their cache: tell them to hard refresh.
 5. Clean up: stop the servers, `git worktree remove` both checkouts. Leave the Riverside data for next time.
