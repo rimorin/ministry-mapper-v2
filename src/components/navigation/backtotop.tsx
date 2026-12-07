@@ -19,7 +19,7 @@ const BackToTopButton = ({ showButton, onScrollToTop }: backToTopProp) => {
       {showButton && (
         <m.div
           // Clear of the docked assistant when it is open.
-          className="fixed right-[calc(var(--assistant-dock-width,0px)+25px)] bottom-[30px] z-50"
+          className="fixed right-[calc(var(--assistant-dock-width,0px)+25px)] bottom-[max(30px,env(safe-area-inset-bottom))] z-50"
           variants={fadeSlideUp}
           initial="hidden"
           animate="show"

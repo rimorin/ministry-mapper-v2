@@ -29,7 +29,7 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="h-dvh overflow-y-auto flex flex-col items-center bg-background px-6 md:px-10">
+    <div className="h-dvh overflow-y-auto flex flex-col items-center bg-background px-6 pb-[env(safe-area-inset-bottom)] md:px-10">
       <LanguageSelector
         showListing={showLanguageSelector}
         hideFunction={toggleLanguageSelector}
