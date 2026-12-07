@@ -34,13 +34,14 @@ const FILES = [
   "pwa-64x64.png",
   "pwa-192x192.png",
   "pwa-512x512.png",
-  "og-image-1200x630.png"
+  "og-image-1200x630.png",
+  "badge-96x96.png"
 ];
 // Google shows this on its "Sign in with Google" screen. It is uploaded by hand
 // in Google Cloud, not to R2: square, 120 px, under 1 MB.
 const GOOGLE_LOGO = "google-oauth-logo-120x120.png";
 // Every file that names the folder. release.json is what the app imports.
-const POINTERS = ["index.html", "public/site.webmanifest"];
+const POINTERS = ["index.html", "public/site.webmanifest", "public/push-sw.js"];
 
 const fail = (message) => {
   console.error(`\n✘ ${message}`);
@@ -183,6 +184,25 @@ async function main() {
     .toFile(path.join(BRAND, "og-image-1200x630.png"));
   step("Made the link preview card");
 
+  // Android's status bar draws only the shape of a notification's badge, in
+  // white. The art's white details become holes, so the shape still reads as
+  // the logo, and its faint shadow is dropped.
+  const { data, info } = await sharp(Buffer.from(master))
+    .resize(88, 88)
+    .extend({ top: 4, bottom: 4, left: 4, right: 4, background: "#0000" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i += 4) {
+    const white = data[i] > 200 && data[i + 1] > 200 && data[i + 2] > 200;
+    if (white || data[i + 3] < 64) data[i + 3] = 0;
+    data.fill(255, i, i + 3);
+  }
+  await sharp(data, { raw: info })
+    .png()
+    .toFile(path.join(BRAND, "badge-96x96.png"));
+  step("Made the notification badge");
+
   const googleChanged = !(
     fs.existsSync(path.join(BRAND, GOOGLE_LOGO)) &&
     fs.readFileSync(path.join(BRAND, GOOGLE_LOGO)).equals(googleLogo)
@@ -261,8 +281,8 @@ async function main() {
     previous === folder
       ? "\n✔ Nothing changed: this logo is already live in the app."
       : `\n✔ The app now uses ${base}/
-  Next: npm test, check the logo in npm start, then commit brand/, index.html
-  and public/site.webmanifest.
+  Next: npm test, check the logo in npm start, then commit brand/, index.html,
+  public/site.webmanifest and public/push-sw.js.
   Keep ${previous} on R2 until well after the release: phones running an older
   copy of the app still ask for it.`
   );
