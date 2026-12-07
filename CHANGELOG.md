@@ -1,3 +1,19 @@
+## [2.19.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.18.0...v2.19.0) (2026-12-07)
+
+### Features
+
+* explain blocked notifications on My Maps and share one push state ([ecbf456](https://github.com/rimorin/ministry-mapper-v2/commit/ecbf45613085b6512c853d85d2cd50114d4269ab))
+* notify publishers on their phone when they are given a map ([c461e00](https://github.com/rimorin/ministry-mapper-v2/commit/c461e000123325d32cd3b84b5256fcfbc634b9af))
+* show the logo in Android's status bar for map notifications ([c9b020a](https://github.com/rimorin/ministry-mapper-v2/commit/c9b020a1f2b67b383114885e3299c285e5b6056e))
+* tell iPhone users the Home Screen app brings map notifications ([936c7de](https://github.com/rimorin/ministry-mapper-v2/commit/936c7decd005a3863be9fd20a830de726ab58eba))
+
+### Bug Fixes
+
+* keep toasts, back-to-top and list ends clear of the iPhone home bar ([ba2e15a](https://github.com/rimorin/ministry-mapper-v2/commit/ba2e15ac33f9af1fd6e768691fb5ca2dd323197f))
+* offer push in a phone's browser, not only in the installed app ([af2906c](https://github.com/rimorin/ministry-mapper-v2/commit/af2906c8e6e0bb8129c60f1ecbe05dcdad422a6a))
+* put the setup cards above My Maps and clear the iPhone home bar ([ca916f9](https://github.com/rimorin/ministry-mapper-v2/commit/ca916f9790045eaf94f6ad081381d4a7a67a7956))
+* save the push subscription once when two cards resync together ([53f5262](https://github.com/rimorin/ministry-mapper-v2/commit/53f5262720253cb69cab80de82b028505f5c0cf8))
+
 ## [2.18.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.17.2...v2.18.0) (2026-12-06)
 
 ### Features
