@@ -107,7 +107,6 @@ let state: ShownState = "checking";
 let version = 0;
 const listeners = new Set<() => void>();
 
-// Nothing is kept once the last card has gone: the next one reads afresh.
 const show = <State extends ShownState>(next: State) => {
   if (listeners.size === 0) return next;
   version++;
