@@ -260,32 +260,125 @@ describe("push", () => {
     expect(subscription.unsubscribe).toHaveBeenCalled();
   });
 
-  it("saves the subscription again once a visit", async () => {
-    install();
-    device.subscription = subscriptionFor(KEY);
-    const { resyncPush } = await load();
+  describe("shared state", () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const returnToApp = () =>
+      document.dispatchEvent(new Event("visibilitychange"));
+    const saves = () =>
+      callFunction.mock.calls.filter(([path]) => path === "/push/subscribe");
+    const pushIsOn = () => {
+      install();
+      device.permission = "granted";
+      device.subscription = subscriptionFor(KEY);
+      localStorage.setItem("mm-push-owner", account.id);
+    };
 
-    await Promise.all([resyncPush(), resyncPush()]);
-    await resyncPush();
+    beforeEach(() => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    });
 
-    expect(
-      callFunction.mock.calls.filter(([path]) => path === "/push/subscribe")
-    ).toHaveLength(1);
-  });
+    it("tells every card, and reads again when the app comes back", async () => {
+      install();
+      device.permission = "denied";
+      const { getPushState, subscribePush } = await load();
+      const first = vi.fn();
+      const second = vi.fn();
+      const stops = [subscribePush(first), subscribePush(second)];
+      await settle();
 
-  it("tries the save again on the next visit to the screen after a failure", async () => {
-    install();
-    device.subscription = subscriptionFor(KEY);
-    callFunction.mockRejectedValueOnce(new Error("offline"));
-    const { resyncPush } = await load();
+      expect(getPushState()).toBe("blocked");
+      expect(first).toHaveBeenCalled();
+      expect(second).toHaveBeenCalled();
 
-    await resyncPush();
-    await resyncPush();
-    await resyncPush();
+      device.permission = "default";
+      returnToApp();
+      await settle();
+      expect(getPushState()).toBe("off");
+      stops.forEach((stop) => stop());
+    });
 
-    expect(
-      callFunction.mock.calls.filter(([path]) => path === "/push/subscribe")
-    ).toHaveLength(2);
+    it("shows a change made in one card in the others", async () => {
+      install();
+      const { getPushState, subscribePush, turnOnPush } = await load();
+      const stop = subscribePush(() => {});
+      await settle();
+
+      await turnOnPush();
+      expect(getPushState()).toBe("on");
+      stop();
+    });
+
+    it("keeps the newest read when two overlap", async () => {
+      const pushManager = install();
+      const { getPushState, refreshPushState, subscribePush } = await load();
+      const stop = subscribePush(() => {});
+      await settle();
+
+      let finishOlder = (_: FakeSubscription) => {};
+      let finishNewer = (_: null) => {};
+      pushManager.getSubscription
+        .mockImplementationOnce(
+          () => new Promise((resolve) => (finishOlder = resolve))
+        )
+        .mockImplementationOnce(
+          () => new Promise((resolve) => (finishNewer = resolve))
+        );
+      device.permission = "granted";
+      localStorage.setItem("mm-push-owner", account.id);
+      const older = refreshPushState();
+      await settle();
+      const newer = refreshPushState();
+      await settle();
+
+      finishOlder(subscriptionFor(KEY));
+      await older;
+      finishNewer(null);
+      await newer;
+      expect(getPushState()).toBe("off");
+      stop();
+    });
+
+    it("starts from a fresh read once the last card goes", async () => {
+      install();
+      device.permission = "denied";
+      const { getPushState, subscribePush } = await load();
+      const stop = subscribePush(() => {});
+      await settle();
+
+      stop();
+      expect(getPushState()).toBe("checking");
+    });
+
+    it("saves the subscription again once a visit", async () => {
+      pushIsOn();
+      const { getPushState, subscribePush } = await load();
+      const stop = subscribePush(() => {});
+      await settle();
+      returnToApp();
+      await settle();
+
+      expect(getPushState()).toBe("on");
+      expect(saves()).toHaveLength(1);
+      stop();
+    });
+
+    it("tries the save again when the app comes back after a failure", async () => {
+      pushIsOn();
+      callFunction.mockImplementation(async (path: string) => {
+        if (path === "/push/key") return { key: backend.key };
+        if (saves().length === 1) throw new Error("offline");
+      });
+      const { subscribePush } = await load();
+      const stop = subscribePush(() => {});
+      await settle();
+      returnToApp();
+      await settle();
+      returnToApp();
+      await settle();
+
+      expect(saves()).toHaveLength(2);
+      stop();
+    });
   });
 
   it("cancels an earlier account's subscription when someone else signs in", async () => {

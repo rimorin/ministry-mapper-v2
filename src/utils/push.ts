@@ -3,6 +3,7 @@ import { callFunction, getUser } from "./pocketbase";
 import { safeStorage } from "./safeStorage";
 
 export type PushState = "unavailable" | "install" | "off" | "on" | "blocked";
+type ShownState = PushState | "checking";
 
 // The account this device's subscription was saved for.
 const OWNER_KEY = "mm-push-owner";
@@ -87,11 +88,71 @@ export const readPushState = async (): Promise<PushState> => {
   return isOn ? "on" : "off";
 };
 
+let resync: Promise<void> | null = null;
+
+// A subscription can change under the app; saving it once a visit keeps it current.
+const resyncPush = () => {
+  resync ??= (async () => {
+    const subscription = await currentSubscription();
+    if (subscription) await save(subscription);
+  })().catch(() => {
+    resync = null;
+  });
+  return resync;
+};
+
+// One state for the device, shared by every card and switch that shows it.
+let state: ShownState = "checking";
+// Bumped by every change and every read, so only the newest one lands.
+let version = 0;
+const listeners = new Set<() => void>();
+
+// Nothing is kept once the last card has gone: the next one reads afresh.
+const show = <State extends ShownState>(next: State) => {
+  if (listeners.size === 0) return next;
+  version++;
+  state = next;
+  listeners.forEach((listener) => listener());
+  return next;
+};
+
+export const refreshPushState = async () => {
+  const read = ++version;
+  const next = await readPushState().catch(() => "unavailable" as const);
+  if (read !== version) return;
+  show(next);
+  if (next === "on") void resyncPush();
+};
+
+// Read again on return, as after allowing notifications in the settings.
+const refreshWhenVisible = () => {
+  if (document.visibilityState === "visible") void refreshPushState();
+};
+
+export const getPushState = () => state;
+
+// The state is read when the first card mounts and forgotten when the last
+// one goes, so the next account to sign in starts from a fresh read.
+export const subscribePush = (listener: () => void) => {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    void refreshPushState();
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size > 0) return;
+    document.removeEventListener("visibilitychange", refreshWhenVisible);
+    version++;
+    state = "checking";
+  };
+};
+
 // Asks permission first, within the tap that called it, as Safari requires.
 export const turnOnPush = async (): Promise<PushState> => {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
-    return permission === "denied" ? "blocked" : "off";
+    return show(permission === "denied" ? "blocked" : "off");
   }
   await earlierAccountReleased;
   const key = await getPushKey();
@@ -106,7 +167,7 @@ export const turnOnPush = async (): Promise<PushState> => {
     applicationServerKey: decodeKey(key)
   });
   await save(subscription);
-  return "on";
+  return show("on");
 };
 
 // The phone's subscription goes first, so it lapses even if the backend is
@@ -121,19 +182,6 @@ export const turnOffPush = async () => {
     body: { endpoint },
     requestKey: "push-unsubscribe"
   }).catch(() => {});
-};
-
-let resync: Promise<void> | null = null;
-
-// A subscription can change under the app; saving it once a visit keeps it current.
-export const resyncPush = () => {
-  resync ??= (async () => {
-    const subscription = await currentSubscription();
-    if (subscription) await save(subscription);
-  })().catch(() => {
-    resync = null;
-  });
-  return resync;
 };
 
 // A session that ended without signing out (an expired sign-in) leaves its

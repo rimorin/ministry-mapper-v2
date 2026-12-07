@@ -1,46 +1,29 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import useNotification from "./useNotification";
 import { ANALYTICS_EVENTS, trackEvent } from "../utils/analytics";
 import {
-  readPushState,
-  resyncPush,
+  getPushState,
+  refreshPushState,
+  subscribePush,
   turnOffPush,
-  turnOnPush,
-  type PushState
+  turnOnPush
 } from "../utils/push";
 
 export default function usePushNotifications() {
   const { t } = useTranslation();
   const { notifySuccess, runAction } = useNotification();
-  const [state, setState] = useState<PushState | "checking">("checking");
+  const state = useSyncExternalStore(subscribePush, getPushState);
   const [isBusy, setIsBusy] = useState(false);
-
-  useEffect(() => {
-    let current = true;
-    void readPushState()
-      .catch(() => "unavailable" as const)
-      .then((pushState) => {
-        if (!current) return;
-        setState(pushState);
-        if (pushState === "on") void resyncPush();
-      });
-    return () => {
-      current = false;
-    };
-  }, []);
 
   const turnOn = () =>
     runAction(
       async () => {
-        const next = await turnOnPush();
-        setState(next);
-        if (next === "on") {
-          trackEvent(ANALYTICS_EVENTS.PUSH_TURNED_ON);
-          notifySuccess(
-            t("push.turnedOn", "Notifications are on for this device.")
-          );
-        }
+        if ((await turnOnPush()) !== "on") return;
+        trackEvent(ANALYTICS_EVENTS.PUSH_TURNED_ON);
+        notifySuccess(
+          t("push.turnedOn", "Notifications are on for this device.")
+        );
       },
       { setLoading: setIsBusy }
     );
@@ -49,7 +32,7 @@ export default function usePushNotifications() {
     runAction(
       async () => {
         await turnOffPush();
-        setState("off");
+        await refreshPushState();
         trackEvent(ANALYTICS_EVENTS.PUSH_TURNED_OFF);
       },
       { setLoading: setIsBusy }
