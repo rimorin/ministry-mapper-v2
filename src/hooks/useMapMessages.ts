@@ -38,13 +38,11 @@ export default function useMapMessages(
   assignmentId?: string
 ) {
   // Keyed by map, so a switch or an expired link never shows another map's.
-  // No map until a list arrives, so an empty start is never saved. A list
-  // restored from the phone is not saved again, so its age still counts.
-  const [list, setList] = useState<{
-    mapId: string;
-    messages: Message[];
-    restored?: boolean;
-  }>({ mapId: "", messages: [] });
+  // No map until a list arrives, so an empty start is never saved.
+  const [list, setList] = useState<{ mapId: string; messages: Message[] }>({
+    mapId: "",
+    messages: []
+  });
   // The map page and its messages panel each keep a list; a shared key would
   // let one cancel the other's load. One key across maps lets the next map's
   // load cancel a slower one for the last.
@@ -97,16 +95,16 @@ export default function useMapMessages(
         messages: saved.map((msg) => ({
           ...msg,
           created: new Date(msg.created)
-        })),
-        restored: true
+        }))
       });
     }
     load();
     // oxlint-disable-next-line react/exhaustive-deps -- React Compiler memoizes load
   }, [mapId]);
 
+  // Every change is saved, so an instruction pinned live still shows offline.
   useEffect(() => {
-    if (assignmentId && mapId && list.mapId === mapId && !list.restored) {
+    if (assignmentId && mapId && list.mapId === mapId) {
       saveAssignmentCache(linkMessagesKey(assignmentId), list.messages);
     }
     // oxlint-disable-next-line react/exhaustive-deps -- saves each new list

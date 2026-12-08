@@ -155,8 +155,9 @@ const useAddresses = (
   // pre-batching behavior, where every event applied immediately):
   // - Optimistic local writes flush the buffer first, so the user's write
   //   always lands after any earlier-arrived event.
-  // - Full snapshots (fetch/cache) discard the buffer: events that arrived
-  //   before the snapshot are already reflected in it.
+  // - Server snapshots discard the buffer: events that arrived before the
+  //   snapshot are already reflected in it. A saved copy is older than any
+  //   event, so it keeps them.
   const pendingEventsRef = useRef<
     Array<(prev: Map<string, unitDetails>) => Map<string, unitDetails>>
   >([]);
@@ -232,15 +233,16 @@ const useAddresses = (
   };
 
   const showCachedAddresses = async () => {
-    const cached = await loadAddressCache(cacheKey);
-    if (!cached) return;
+    const [cached, pendingOps] = await Promise.all([
+      loadAddressCache(cacheKey),
+      getQueue(mapId)
+    ]);
+    // Any list from the server is newer, even an empty one.
+    if (!cached || serverListMapRef.current === mapId) return;
     // Re-apply pending ops on top of the cached snapshot so the user sees
     // their queued edits, not the last-known server state.
     const cachedMap = new Map(Object.entries(cached.data));
-    const pendingOps = await getQueue(mapId);
     applyPendingOpsToAddressMap(cachedMap, pendingOps, optionCodeMap);
-    // Any list from the server is newer, even an empty one.
-    if (serverListMapRef.current === mapId) return;
     setAddresses(cachedMap);
   };
 

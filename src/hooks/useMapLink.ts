@@ -27,13 +27,6 @@ type CachedLinkMap = Omit<LinkMapResponse, "addresses">;
 // or the server refused it without saying which.
 export type LinkEnd = "expired" | "taken-back" | "unknown";
 
-type GetMapDataResult = {
-  mapId: string;
-  // Left out when the link came from the saved copy: the addresses then come
-  // from theirs.
-  preloadedAddresses?: mapAddressResponse[];
-};
-
 // With a saved copy to fall back on, weak signal gives way to it after this
 // long instead of leaving the page loading. The same limit useNetworkStatus
 // puts on its check.
@@ -142,12 +135,12 @@ export default function useMapLink() {
     return { details, addresses: response.addresses ?? [] };
   };
 
-  // A link shown from its saved copy hands its addresses to onLiveAddresses
-  // once the live link arrives.
+  // The live link's addresses go to onAddresses, after the saved copy when
+  // that showed first.
   const getMapData = async (
     linkId: string | undefined,
-    onLiveAddresses?: (addresses: mapAddressResponse[]) => void
-  ): Promise<GetMapDataResult | undefined> => {
+    onAddresses?: (addresses: mapAddressResponse[]) => void
+  ): Promise<{ mapId: string } | undefined> => {
     if (!linkId) return;
     linkIdRef.current = linkId;
     endTimeRef.current = 0;
@@ -162,33 +155,31 @@ export default function useMapLink() {
       return result && { mapId: result.details.id };
     };
     const live = retrieveLinkData(linkId);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const result = await (standIn
         ? Promise.race([
             live,
-            new Promise<{ saved: CachedLinkMap }>((resolve) =>
-              setTimeout(() => resolve({ saved: standIn }), SAVED_COPY_WAIT_MS)
-            )
+            new Promise<"saved">((resolve) => {
+              timer = setTimeout(() => resolve("saved"), SAVED_COPY_WAIT_MS);
+            })
           ])
         : live);
-      if (result && "saved" in result) {
+      if (result === "saved") {
         // Not cancelled: the live link replaces the saved copy when it comes.
         live.then(
-          (late) => late && onLiveAddresses?.(late.addresses),
+          (late) => late && onAddresses?.(late.addresses),
           (error) => {
             if (linkIdRef.current === linkId && isUnauthorizedError(error)) {
               markLinkExpired();
             }
           }
         );
-        return await showSavedCopy(result.saved);
+        return await showSavedCopy(standIn!);
       }
-      return (
-        result && {
-          mapId: result.details.id,
-          preloadedAddresses: result.addresses
-        }
-      );
+      if (!result) return;
+      onAddresses?.(result.addresses);
+      return { mapId: result.details.id };
     } catch (error) {
       if (linkIdRef.current !== linkId) return;
       if (isUnauthorizedError(error)) {
@@ -198,6 +189,7 @@ export default function useMapLink() {
       if (cached) return await showSavedCopy(cached);
       notifyError(error, true);
     } finally {
+      clearTimeout(timer);
       setIsLoading(false);
     }
   };

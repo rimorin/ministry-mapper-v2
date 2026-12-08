@@ -34,17 +34,24 @@ export interface MyLink {
 // The last list, so My Maps opens without signal. Saved with its account, so
 // another account on the phone never sees it.
 const readSaved = (userId: string) => {
-  const saved = JSON.parse(safeStorage.get(MY_LINKS_KEY) ?? "null") as {
-    userId: string;
-    links: MyLink[];
-    savedAt: number;
-  } | null;
-  if (!userId || saved?.userId !== userId) return null;
-  const now = Date.now();
-  const links = saved.links.filter(
-    (link) => Date.parse(link.expiry_date) > now
-  );
-  return links.length > 0 ? { links, savedAt: new Date(saved.savedAt) } : null;
+  if (!userId) return null;
+  try {
+    const saved = JSON.parse(safeStorage.get(MY_LINKS_KEY) ?? "null") as {
+      userId: string;
+      links: MyLink[];
+      savedAt: number;
+    } | null;
+    if (saved?.userId !== userId) return null;
+    const now = Date.now();
+    const links = saved.links.filter(
+      (link) => Date.parse(link.expiry_date) > now
+    );
+    return links.length > 0
+      ? { links, savedAt: new Date(saved.savedAt) }
+      : null;
+  } catch {
+    return null;
+  }
 };
 
 /**
