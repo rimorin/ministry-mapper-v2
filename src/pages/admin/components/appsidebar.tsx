@@ -309,8 +309,8 @@ export function AppSidebar({
               aria-hidden="true"
               className="loading-delay flex items-center gap-2"
             >
-              <Skeleton className="size-8 rounded-lg bg-sidebar-border" />
-              <Skeleton className="h-4 w-32 bg-sidebar-border" />
+              <Skeleton className="size-8 rounded-lg bg-sidebar-foreground/10" />
+              <Skeleton className="h-4 w-32 bg-sidebar-foreground/10" />
             </div>
           )}
           {pendingCount > 0 && (
