@@ -282,6 +282,11 @@
   }
 }
 
+/* Placeholders wait before showing, so a fast load never flashes one. */
+@utility loading-delay {
+  animation: fade-in var(--motion-fast) ease-out 200ms both;
+}
+
 @utility fluid-text {
   font-size: clamp(0.9rem, 0.741rem + 0.795vi, 1.25rem);
   line-height: 1.5;

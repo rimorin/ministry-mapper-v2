@@ -162,7 +162,9 @@ export const loadCongregationMembers = async (
   return { members, linksLoaded: links !== null };
 };
 
-const getCongregationMembers = async (congregation: string) =>
-  (await loadCongregationMembers(congregation)).members;
+const getCongregationMembers = async (
+  congregation: string,
+  keySuffix?: string
+) => (await loadCongregationMembers(congregation, keySuffix)).members;
 
 export default getCongregationMembers;

@@ -18,12 +18,12 @@ const StatusIcon = ({ status }: { status: string }) => {
 };
 
 const statusMotion = {
-  initial: { opacity: 0, scale: 0 },
+  initial: { opacity: 0, scale: 0.5 },
   animate: { opacity: 1, scale: 1 },
   exit: {
     opacity: 0,
     scale: 0.4,
-    transition: { duration: duration.fast, ease: "easeIn" }
+    transition: { duration: duration.fast, ease: "easeOut" }
   },
   transition: springPop
 } as const;

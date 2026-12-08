@@ -26,6 +26,7 @@ import {
   Users
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
   Collapsible,
@@ -304,7 +305,13 @@ export function AppSidebar({
               <NavBarBranding naming={congregationName} />
             )
           ) : (
-            <Spinner aria-hidden="true" className="text-primary" />
+            <div
+              aria-hidden="true"
+              className="loading-delay flex items-center gap-2"
+            >
+              <Skeleton className="size-8 rounded-lg bg-sidebar-border" />
+              <Skeleton className="h-4 w-32 bg-sidebar-border" />
+            </div>
           )}
           {pendingCount > 0 && (
             <PendingBadge count={pendingCount} className="w-fit" />

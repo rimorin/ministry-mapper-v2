@@ -17,11 +17,12 @@ export const springCalm: Transition = {
 };
 
 // Pop is for small things that should feel tactile: status icons, badges,
-// the completion check.
+// the completion check. Status icons and badges change many times a session,
+// so the overshoot stays small.
 export const springPop: Transition = {
   type: "spring",
   visualDuration: duration.base,
-  bounce: 0.4
+  bounce: 0.2
 };
 
 // The docked panel's contents: in from the edge as the panel widens.
@@ -190,7 +191,7 @@ export const listItemPresence: Variants = {
   exit: {
     opacity: 0,
     scale: 0.98,
-    transition: { duration: duration.fast, ease: "easeIn" }
+    transition: { duration: duration.fast, ease: "easeOut" }
   }
 };
 
@@ -220,7 +221,7 @@ export const countPop: Variants = {
   exit: {
     opacity: 0,
     scale: 0.6,
-    transition: { duration: duration.fast, ease: "easeIn" }
+    transition: { duration: duration.fast, ease: "easeOut" }
   }
 };
 
@@ -229,7 +230,7 @@ export const countPop: Variants = {
 export const exitUp = {
   opacity: 0,
   y: -8,
-  transition: { duration: duration.fast, ease: "easeIn" }
+  transition: { duration: duration.fast, ease: "easeOut" }
 } as const;
 
 // Shared tap/press feedback — scale only (compositor, zero reflow, Safari-safe).

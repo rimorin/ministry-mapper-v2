@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import PendingBadge from "../../../components/navigation/pendingbadge";
 
@@ -36,7 +36,9 @@ export default function AdminNavbar({
         )}
       </span>
       {!congregationName ? (
-        <Spinner aria-hidden="true" className="text-primary" />
+        <div aria-hidden="true" className="loading-delay px-2">
+          <Skeleton className="h-4 w-40" />
+        </div>
       ) : title ? (
         <h1 className="min-w-0 truncate px-2 text-base font-semibold">
           {title}
