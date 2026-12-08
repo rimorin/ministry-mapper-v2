@@ -9,9 +9,9 @@ import NotHomeIcon from "./nothome";
 const StatusIcon = ({ status }: { status: string }) => {
   switch (status) {
     case STATUS_CODES.DONE:
-      return <Check className="size-6 text-status-done stroke-[3]" />;
+      return <Check className="size-6 text-status-done stroke-[2.5]" />;
     case STATUS_CODES.DO_NOT_CALL:
-      return <Ban className="size-5 text-status-dnc stroke-[3]" />;
+      return <Ban className="size-5 text-status-dnc stroke-[2.5]" />;
     default:
       return null;
   }
@@ -55,7 +55,7 @@ const AddressStatus = (props: unitProps) => {
           className="flex items-center justify-center w-full h-full"
           {...statusMotion}
         >
-          <X className="size-5 text-status-invalid stroke-[3]" />
+          <X className="size-5 text-status-invalid stroke-[2.5]" />
         </m.div>
       ) : (
         <m.div
@@ -81,13 +81,13 @@ const AddressStatus = (props: unitProps) => {
               {visible.map((t) => (
                 <span
                   key={t.id}
-                  className="text-sm leading-none bg-foreground/15 border border-foreground/20 text-foreground font-bold px-1.5 py-0.5 rounded min-w-5 text-center"
+                  className="text-sm leading-none bg-foreground/15 border border-foreground/20 text-foreground font-semibold px-1.5 py-0.5 rounded min-w-5 text-center"
                 >
                   {t.code}
                 </span>
               ))}
               {overflow > 0 && (
-                <span className="text-sm leading-none text-foreground font-bold">
+                <span className="text-sm leading-none text-foreground font-semibold">
                   +{overflow}
                 </span>
               )}

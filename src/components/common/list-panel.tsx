@@ -47,7 +47,7 @@ const ListPanel = ({
     <>
       <SheetHeader className={cn("px-4 py-3", bordered && "border-b")}>
         <div className="flex items-center gap-3">
-          <SheetTitle className="fluid-text mr-auto line-clamp-2 min-w-0 text-left font-bold">
+          <SheetTitle className="fluid-text mr-auto line-clamp-2 min-w-0 text-left font-semibold">
             {title}
           </SheetTitle>
           {actions}

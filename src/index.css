@@ -251,6 +251,15 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  th {
+    @apply font-semibold;
+  }
+  [data-slot$="-title"] {
+    text-wrap-style: balance;
+  }
+  [data-slot$="-description"] {
+    text-wrap-style: pretty;
+  }
 }
 
 /* The timing scale from src/lib/motion.ts (duration), for CSS. */

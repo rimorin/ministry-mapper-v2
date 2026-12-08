@@ -41,9 +41,9 @@ const UnboundedTerritories = ({
         <span className="shrink-0 font-semibold">
           {t("territory.noBoundary", "No boundary")}
         </span>
-        <span className="min-w-0 truncate font-bold">{inlineCodes}</span>
+        <span className="min-w-0 truncate font-semibold">{inlineCodes}</span>
         {hiddenCount > 0 && (
-          <span className="shrink-0 font-bold">+{hiddenCount}</span>
+          <span className="shrink-0 font-semibold">+{hiddenCount}</span>
         )}
       </PopoverTrigger>
       <PopoverContent side="top" align="end" className="gap-2 p-2">

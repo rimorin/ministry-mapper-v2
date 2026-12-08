@@ -75,14 +75,14 @@ const PrivateTerritoryTable = ({
                   >
                     {pendingAddressIds?.has(element.id) && <PendingSyncDot />}
                     <div
-                      className="overflow-hidden px-[0.10rem] py-[0.10rem] text-ellipsis whitespace-nowrap leading-tight font-bold fluid-text"
+                      className="overflow-hidden px-[0.10rem] py-[0.10rem] text-ellipsis whitespace-nowrap leading-tight font-semibold fluid-text"
                       title={element.number}
                     >
                       {element.number}
                     </div>
                     <div
                       className={cn(
-                        "flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-bold fluid-text transition-colors duration-150 border-t border-border",
+                        "flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-semibold fluid-text transition-colors duration-150 border-t border-border",
                         isFiltered
                           ? isMatch(element) && "address-match"
                           : policy?.getUnitColor(element, endgame)

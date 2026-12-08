@@ -238,7 +238,7 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
               ) : (
                 <Footprints className="size-4 text-muted-foreground shrink-0" />
               )}
-              <span className="text-sm font-bold tabular-nums">
+              <span className="text-sm font-semibold tabular-nums">
                 {formatDuration(routeInfo.duration)}
               </span>
               <span className="text-muted-foreground text-sm">·</span>

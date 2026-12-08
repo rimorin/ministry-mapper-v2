@@ -18,7 +18,7 @@ const NavBarBranding = ({
       {naming && (
         <span
           className={cn(
-            "font-bold text-sm truncate",
+            "font-semibold text-sm truncate",
             hideNameOnMobile && "hidden sm:inline"
           )}
         >

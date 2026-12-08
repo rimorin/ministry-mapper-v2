@@ -201,7 +201,7 @@ const MapView: React.FC<MapViewProps> = ({
                   the glyph and colour its status uses on the unit tiles. */}
               <div className="grid grid-cols-2 divide-x">
                 <div className="flex flex-col items-center py-3">
-                  <span className="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-status-notdone">
+                  <span className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-status-notdone">
                     <Circle className="size-4 shrink-0" aria-hidden="true" />
                     {selectedAddress.aggregates.notDone}
                   </span>
@@ -210,7 +210,7 @@ const MapView: React.FC<MapViewProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-col items-center py-3">
-                  <span className="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-status-nothome">
+                  <span className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-status-nothome">
                     <NotHomeIcon iconClassName="size-4 shrink-0" />
                     {selectedAddress.aggregates.notHome}
                   </span>

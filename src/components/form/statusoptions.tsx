@@ -22,7 +22,7 @@ export const useStatusOptions = (nhcount?: string) => {
     {
       value: STATUS_CODES.DONE,
       label: t("address.done", "Done"),
-      icon: <Check className="size-5 text-status-done stroke-[3]" />,
+      icon: <Check className="size-5 text-status-done stroke-[2.5]" />,
       pressedClass:
         "data-[pressed]:bg-status-done/20 data-[pressed]:ring-status-done/50"
     },
@@ -36,14 +36,14 @@ export const useStatusOptions = (nhcount?: string) => {
     {
       value: STATUS_CODES.DO_NOT_CALL,
       label: t("address.dnc", "DNC"),
-      icon: <Ban className="size-5 text-status-dnc stroke-[3]" />,
+      icon: <Ban className="size-5 text-status-dnc stroke-[2.5]" />,
       pressedClass:
         "data-[pressed]:bg-status-dnc/20 data-[pressed]:ring-status-dnc/50"
     },
     {
       value: STATUS_CODES.INVALID,
       label: t("address.invalid", "Invalid"),
-      icon: <X className="size-5 text-status-invalid stroke-[3]" />,
+      icon: <X className="size-5 text-status-invalid stroke-[2.5]" />,
       pressedClass:
         "data-[pressed]:bg-status-invalid/20 data-[pressed]:ring-status-invalid/50"
     }
