@@ -176,7 +176,7 @@ function Sidebar({
         <Dialog.Portal>
           <Dialog.Backdrop
             data-slot="sidebar-overlay"
-            className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0"
+            className="fixed inset-0 z-50 bg-black/20 transition-opacity duration-200 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0"
           />
           <Dialog.Popup
             data-sidebar="sidebar"

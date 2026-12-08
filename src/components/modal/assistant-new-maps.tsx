@@ -11,7 +11,6 @@ import type {
 import { useModalManagement } from "../../hooks/useModalManagement";
 import { geocodeAddress, type GeocodeMatch } from "../../utils/geocode";
 import { mapPlans, type MapPlan } from "../../utils/assistantActions";
-import { STEADY_HOVER } from "./assistant-shared";
 
 const ChangeMapGeolocation = lazy(() => import("./changegeolocation"));
 
@@ -161,7 +160,6 @@ const PlaceRow = ({
               <Button
                 type="button"
                 size="sm"
-                className={STEADY_HOVER}
                 onClick={() => onLocation({ lat: match.lat, lng: match.lng })}
               >
                 {t("assistant.action.useThis", "Use this")}
@@ -171,7 +169,6 @@ const PlaceRow = ({
               type="button"
               variant="outline"
               size="sm"
-              className={STEADY_HOVER}
               onClick={() => void pickOnMap()}
             >
               <MapPin />
@@ -283,7 +280,6 @@ export const AssistantMapPlaces = ({
                 type="button"
                 variant="outline"
                 size="sm"
-                className={STEADY_HOVER}
                 aria-pressed={filtering}
                 onClick={() => setOnlyUnplaced(!filtering)}
               >
@@ -296,7 +292,6 @@ export const AssistantMapPlaces = ({
               <Button
                 type="button"
                 size="sm"
-                className={STEADY_HOVER}
                 onClick={() => setLocations(Object.fromEntries(found))}
               >
                 {t("assistant.action.useAllFound", "Use all {{count}} found", {

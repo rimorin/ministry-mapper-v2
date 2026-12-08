@@ -179,7 +179,7 @@ const ChangeMapGeolocation = NiceModal.create(
                 )}
                 {addressLocation && name && (
                   <CustomControl position="bottomleft">
-                    <div className="max-w-80 rounded-lg border border-border bg-card text-[0.9rem] text-card-foreground shadow-[0_2px_8px_rgba(0,0,0,0.15)]">
+                    <div className="max-w-80 rounded-lg border border-border bg-card text-[0.9rem] text-card-foreground shadow-md">
                       <div className="flex items-center gap-2 p-3">
                         <i
                           className="bi bi-geo-alt-fill text-primary"

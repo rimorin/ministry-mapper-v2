@@ -32,7 +32,7 @@ function DialogOverlay({
       data-slot="dialog-overlay"
       forceRender={forceRender}
       className={cn(
-        "fixed inset-0 isolate z-[2000] bg-black/10 transition-opacity duration-200 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0",
+        "fixed inset-0 isolate z-[2000] bg-black/20 transition-opacity duration-200 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ function DialogContent({
         className={cn(
           "fixed z-[2000] outline-none transition bg-popover text-sm text-popover-foreground",
           !fullscreen &&
-            "top-1/2 left-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl p-6 ring-1 ring-foreground/10 sm:max-w-md duration-200 data-starting-style:opacity-0 data-starting-style:scale-95 data-starting-style:blur-sm data-ending-style:opacity-0 data-ending-style:scale-95 data-ending-style:blur-sm",
+            "top-1/2 left-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl p-6 shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10 sm:max-w-md duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
           fullscreen &&
             "top-0 left-0 h-full max-h-none w-full max-w-none rounded-none flex flex-col p-0 gap-0 duration-300 data-starting-style:opacity-0 data-starting-style:translate-y-full data-ending-style:opacity-0 data-ending-style:translate-y-full",
           className

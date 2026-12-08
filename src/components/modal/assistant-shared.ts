@@ -35,11 +35,6 @@ import {
 } from "lucide-react";
 import type { AssistantProposal } from "../../hooks/useAssistant";
 
-// The app's buttons lift on hover. Under a pointer resting on the bottom edge
-// the lift moves the button away, ends the hover and drops it back: a flicker.
-// The panel's buttons stay put so their hit area never moves.
-export const STEADY_HOVER = "hover:not-aria-[haspopup]:translate-y-0";
-
 // Each card's icon, also shown beside the function that prepared it.
 export const KIND_ICONS: Record<AssistantProposal["kind"], LucideIcon> = {
   role_change: UserCog,

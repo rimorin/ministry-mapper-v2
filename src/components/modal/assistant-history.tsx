@@ -7,7 +7,6 @@ import {
   RefreshCcw,
   Trash2
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,7 +35,6 @@ import {
   type PastConversation
 } from "../../hooks/useAssistant";
 import { isAbortError } from "../../utils/pocketbase";
-import { STEADY_HOVER } from "./assistant-shared";
 import { daysAgo } from "../../utils/helpers/daysago";
 
 // Mirrors maxConversationTitle in the backend.
@@ -182,7 +180,7 @@ const AssistantHistory = ({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className={cn(STEADY_HOVER, "shrink-0")}
+            className="shrink-0"
             aria-label={t(
               "assistant.history.options",
               "Options for {{title}}",
@@ -240,7 +238,6 @@ const AssistantHistory = ({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className={STEADY_HOVER}
           aria-label={t("assistant.canvas.backToChat", "Back to chat")}
           onClick={onBack}
         >
@@ -269,7 +266,6 @@ const AssistantHistory = ({
             type="button"
             variant="ghost"
             size="sm"
-            className={STEADY_HOVER}
             onClick={() => void load()}
           >
             <RefreshCcw />
@@ -364,7 +360,7 @@ const AssistantHistory = ({
               type="button"
               variant="ghost"
               size="sm"
-              className={cn(STEADY_HOVER, "self-center")}
+              className="self-center"
               disabled={loadingMore}
               onClick={() => void showMore()}
             >
