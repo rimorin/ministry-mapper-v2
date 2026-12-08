@@ -145,6 +145,11 @@ const OAUTH2_PENDING_KEY = "pendingOAuth2";
 
 const OAUTH2_REDIRECT_PATH = "/auth/callback";
 
+// What an account leaves on the phone so its links open without signal.
+// Sign-out removes both: a link's id opens its map.
+const MY_LINKS_KEY = "mm-my-links";
+const PUBLISHER_ACCOUNT_KEY = "mm-publisher-account";
+
 // The logo's files on R2. `npm run brand` moves release.json to each new logo's
 // folder, so this, index.html and the manifest always agree.
 const BRAND_URL = `https://assets.ministry-mapper.com/${release.folder}`;
@@ -185,6 +190,8 @@ export {
   PREFERRED_TRAVEL_MODE_KEY,
   OAUTH2_PENDING_KEY,
   OAUTH2_REDIRECT_PATH,
+  MY_LINKS_KEY,
+  PUBLISHER_ACCOUNT_KEY,
   USER_GUIDE_URL,
   BRAND_URL
 };

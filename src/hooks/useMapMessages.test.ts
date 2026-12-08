@@ -46,7 +46,29 @@ const record = (id: string, map = "mapA") =>
 describe("useMapMessages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     mockGetList.mockResolvedValue([record("m1")]);
+  });
+
+  it("shows a link's saved messages without signal", async () => {
+    const first = renderHook(() => useMapMessages("mapA", false, "link1"));
+    await waitFor(() => expect(first.result.current).toHaveLength(1));
+    first.unmount();
+
+    mockGetList.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => useMapMessages("mapA", false, "link1"));
+
+    expect(result.current.map((msg) => msg.id)).toEqual(["m1"]);
+    expect(result.current[0].created).toBeInstanceOf(Date);
+    await waitFor(() => expect(mockGetList).toHaveBeenCalledTimes(2));
+    expect(result.current.map((msg) => msg.id)).toEqual(["m1"]);
+  });
+
+  it("saves nothing for a map opened outside a link", async () => {
+    const { result } = renderHook(() => useMapMessages("mapA", true));
+    await waitFor(() => expect(result.current).toHaveLength(1));
+
+    expect(localStorage.length).toBe(0);
   });
 
   it("shows nothing of the last map when the next one fails to load", async () => {

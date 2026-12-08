@@ -78,6 +78,7 @@ describe("useAdminData", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   describe("initialization", () => {
@@ -229,6 +230,31 @@ describe("useAdminData", () => {
       const settle = mockSetAccount.mock.calls.at(-1)?.[0];
       expect(settle("loading")).toBe("staff");
       expect(settle("publisher")).toBe("publisher");
+    });
+
+    it("should open a publisher's links without signal", async () => {
+      vi.mocked(getList).mockResolvedValueOnce([
+        { id: "role-1", role: "publisher", expand: { congregation: {} } }
+      ] as any);
+      const { result } = renderHook(() => useAdminData(defaultProps));
+      await result.current.fetchData();
+
+      vi.mocked(getList).mockRejectedValueOnce(new Error("Network error"));
+      await expect(result.current.fetchData()).rejects.toThrow();
+
+      const settle = mockSetAccount.mock.calls.at(-1)?.[0];
+      expect(settle("loading")).toBe("publisher");
+    });
+
+    it("should forget the publisher once the account holds a staff role", async () => {
+      localStorage.setItem("mm-publisher-account", "user-123");
+      vi.mocked(getList).mockResolvedValueOnce([
+        { id: "role-1", role: "administrator", expand: { congregation: {} } }
+      ] as any);
+      const { result } = renderHook(() => useAdminData(defaultProps));
+      await result.current.fetchData().catch(() => {});
+
+      expect(localStorage.getItem("mm-publisher-account")).toBeNull();
     });
 
     it("should keep isLoading true when getList is aborted (prevents flash of GettingStarted)", async () => {

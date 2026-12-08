@@ -176,10 +176,14 @@ const Map = () => {
     if (!id) return;
     const init = async (linkId: string) => {
       configureHeader(linkId);
+      setPreloadedAddresses(undefined);
       const result = await getMapData(linkId, setPreloadedAddresses);
       if (result) {
         setMapId(result.mapId);
-        setPreloadedAddresses(result.preloadedAddresses);
+        // Absent for a saved copy, whose live addresses may already be in.
+        if (result.preloadedAddresses) {
+          setPreloadedAddresses(result.preloadedAddresses);
+        }
       }
     };
     init(id);

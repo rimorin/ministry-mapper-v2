@@ -28,6 +28,15 @@ describe("signOut", () => {
     expect(order).toEqual(["push", "session"]);
   });
 
+  it("forgets this account's saved maps", async () => {
+    turnOffPush.mockResolvedValue(undefined);
+    localStorage.setItem("mm-my-links", "{}");
+    localStorage.setItem("mm-publisher-account", "user-1");
+    await signOut();
+    expect(localStorage.getItem("mm-my-links")).toBeNull();
+    expect(localStorage.getItem("mm-publisher-account")).toBeNull();
+  });
+
   it("does not wait long on a backend that cannot be reached", async () => {
     vi.useFakeTimers();
     turnOffPush.mockReturnValue(new Promise(() => {}));

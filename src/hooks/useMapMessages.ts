@@ -9,6 +9,11 @@ import {
   PB_SECURITY_HEADER_KEY
 } from "../utils/constants";
 import { getList, ignoreAbort, updateDataById } from "../utils/pocketbase";
+import {
+  linkMessagesKey,
+  loadAssignmentCache,
+  saveAssignmentCache
+} from "../utils/smartsync";
 import type { Message } from "../utils/interface";
 
 const toMessage = (record: RecordModel): Message => ({
@@ -33,10 +38,13 @@ export default function useMapMessages(
   assignmentId?: string
 ) {
   // Keyed by map, so a switch or an expired link never shows another map's.
-  const [list, setList] = useState<{ mapId: string; messages: Message[] }>({
-    mapId,
-    messages: []
-  });
+  // No map until a list arrives, so an empty start is never saved. A list
+  // restored from the phone is not saved again, so its age still counts.
+  const [list, setList] = useState<{
+    mapId: string;
+    messages: Message[];
+    restored?: boolean;
+  }>({ mapId: "", messages: [] });
   // The map page and its messages panel each keep a list; a shared key would
   // let one cancel the other's load. One key across maps lets the next map's
   // load cancel a slower one for the last.
@@ -78,9 +86,31 @@ export default function useMapMessages(
   };
 
   useEffect(() => {
+    // A link's saved messages show until the live ones come, or without signal.
+    const saved =
+      assignmentId && mapId
+        ? loadAssignmentCache<Message[]>(linkMessagesKey(assignmentId))
+        : null;
+    if (saved) {
+      setList({
+        mapId,
+        messages: saved.map((msg) => ({
+          ...msg,
+          created: new Date(msg.created)
+        })),
+        restored: true
+      });
+    }
     load();
     // oxlint-disable-next-line react/exhaustive-deps -- React Compiler memoizes load
   }, [mapId]);
+
+  useEffect(() => {
+    if (assignmentId && mapId && list.mapId === mapId && !list.restored) {
+      saveAssignmentCache(linkMessagesKey(assignmentId), list.messages);
+    }
+    // oxlint-disable-next-line react/exhaustive-deps -- saves each new list
+  }, [list]);
 
   // Resubscribing does not replay what was missed while away, whether the
   // connection dropped or a background tab stalled it.
