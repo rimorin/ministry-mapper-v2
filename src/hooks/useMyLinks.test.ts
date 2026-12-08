@@ -49,6 +49,7 @@ const link = { id: "link1", type: "normal", map_description: "Blk 100A" };
 describe("useMyLinks", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it("loads the account's links from the backend route", async () => {
@@ -131,6 +132,38 @@ describe("useMyLinks", () => {
     callFunctionMock.mockResolvedValueOnce({ assignments: [link] });
     await act(() => result.current.refresh());
     expect(result.current.isStale).toBe(false);
+  });
+
+  it("opens on the last list without signal", async () => {
+    const future = new Date(Date.now() + 3_600_000).toISOString();
+    const past = new Date(Date.now() - 3_600_000).toISOString();
+    const current = { ...link, expiry_date: future };
+    const ended = { ...link, id: "link2", expiry_date: past };
+    callFunctionMock.mockResolvedValueOnce({ assignments: [current, ended] });
+    const first = renderHook(() => useMyLinks());
+    await waitFor(() => expect(first.result.current.isLoading).toBe(false));
+    first.unmount();
+
+    callFunctionMock.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => useMyLinks());
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.links).toEqual([current]);
+    await waitFor(() => expect(result.current.isStale).toBe(true));
+    expect(result.current.hasFailed).toBe(false);
+  });
+
+  it("shows no other account's saved list", () => {
+    localStorage.setItem(
+      "mm-my-links",
+      JSON.stringify({ userId: "user2", links: [link], savedAt: Date.now() })
+    );
+    callFunctionMock.mockReturnValueOnce(new Promise(() => {}));
+
+    const { result } = renderHook(() => useMyLinks());
+
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.links).toEqual([]);
   });
 
   it("keeps waiting when a newer request replaced this one", async () => {

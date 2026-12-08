@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { callFunction, getUser, isAbortError } from "../utils/pocketbase";
-import { PB_FIELDS } from "../utils/constants";
+import { MY_LINKS_KEY, PB_FIELDS } from "../utils/constants";
 import { resolveLocalized } from "../utils/resolveLocalized";
+import { safeStorage } from "../utils/safeStorage";
 import useNotification from "./useNotification";
 import useOnTabFocus from "./useOnTabFocus";
 import useRealtimeSubscription from "./useRealtime";
@@ -30,6 +31,29 @@ export interface MyLink {
   pinned?: number;
 }
 
+// The last list, so My Maps opens without signal. Saved with its account, so
+// another account on the phone never sees it.
+const readSaved = (userId: string) => {
+  if (!userId) return null;
+  try {
+    const saved = JSON.parse(safeStorage.get(MY_LINKS_KEY) ?? "null") as {
+      userId: string;
+      links: MyLink[];
+      savedAt: number;
+    } | null;
+    if (saved?.userId !== userId) return null;
+    const now = Date.now();
+    const links = saved.links.filter(
+      (link) => Date.parse(link.expiry_date) > now
+    );
+    return links.length > 0
+      ? { links, savedAt: new Date(saved.savedAt) }
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * The unexpired links given to the signed-in account, across every
  * congregation. Follows them live and refetches when the tab comes back into
@@ -40,23 +64,26 @@ export interface MyLink {
  * announcement, so a second map is not missed while working the first.
  */
 export default function useMyLinks() {
-  const [links, setLinks] = useState<MyLink[]>([]);
+  const userId = (getUser("id") as string) ?? "";
+  const [saved] = useState(() => readSaved(userId));
+  const [links, setLinks] = useState<MyLink[]>(saved?.links ?? []);
   // The congregations the account is a publisher in, by name. A publisher may
   // read nothing of a congregation otherwise, so the route says it.
   const [congregations, setCongregations] = useState<string[]>([]);
   // Its groups there, by name, for feature flags. Kept as the same list while
   // unchanged, so a refresh doesn't identify the account to LaunchDarkly again.
   const [groups, setGroups] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!saved);
   const [hasFailed, setHasFailed] = useState(false);
   // Kept when a later refresh fails, so weak signal does not wipe the list.
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(
+    saved?.savedAt ?? null
+  );
   const [isStale, setIsStale] = useState(false);
 
   const { t, i18n } = useTranslation();
   const { notifyInfo } = useNotification();
   const [, navigate] = useLocation();
-  const userId = (getUser("id") as string) ?? "";
 
   // The links already shown, so a later load can tell which ones are new. Null
   // until the first load: everything in that one was given earlier.
@@ -79,6 +106,10 @@ export default function useMyLinks() {
       const known = knownIds.current;
       knownIds.current = new Set(latest.map((link) => link.id));
       setLinks(latest);
+      safeStorage.set(
+        MY_LINKS_KEY,
+        JSON.stringify({ userId, links: latest, savedAt: Date.now() })
+      );
       setCongregations(response.congregations ?? []);
       const latestGroups = response.groups ?? [];
       setGroups((current) =>
@@ -105,7 +136,7 @@ export default function useMyLinks() {
     } catch (error) {
       // A newer refresh replaced this one and will settle the state itself.
       if (isAbortError(error)) return;
-      if (knownIds.current) setIsStale(true);
+      if (knownIds.current || saved) setIsStale(true);
       else setHasFailed(true);
       setIsLoading(false);
     }

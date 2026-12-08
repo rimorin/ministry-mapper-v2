@@ -131,6 +131,9 @@ const useAddresses = (
   // stay within compiler rules; it is declared before the cache-persistence
   // effect, so it always runs first within the same commit.
   const cacheKeyRef = useRef(cacheKey);
+  // The map the server last gave a list for: on it, the saved copy and a late
+  // live link give way.
+  const serverListMapRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     cacheKeyRef.current = cacheKey;
   });
@@ -152,8 +155,9 @@ const useAddresses = (
   // pre-batching behavior, where every event applied immediately):
   // - Optimistic local writes flush the buffer first, so the user's write
   //   always lands after any earlier-arrived event.
-  // - Full snapshots (fetch/cache) discard the buffer: events that arrived
-  //   before the snapshot are already reflected in it.
+  // - Server snapshots discard the buffer: events that arrived before the
+  //   snapshot are already reflected in it. A saved copy is older than any
+  //   event, so it keeps them.
   const pendingEventsRef = useRef<
     Array<(prev: Map<string, unitDetails>) => Map<string, unitDetails>>
   >([]);
@@ -216,6 +220,7 @@ const useAddresses = (
         updatedBy: addr.updated_by
       });
     }
+    serverListMapRef.current = mapId;
     // Overlay pending smart sync writes on top of the server snapshot.
     // Firestore-style: local writes always take precedence until confirmed.
     // Ops are keyed by `mapId:addressId` so there is at most one op per address.
@@ -225,6 +230,20 @@ const useAddresses = (
     // replaying them on top would regress fresher data.
     discardPendingEvents();
     setAddresses((prev) => keepUnchangedUnits(prev, addressMap));
+  };
+
+  const showCachedAddresses = async () => {
+    const [cached, pendingOps] = await Promise.all([
+      loadAddressCache(cacheKey),
+      getQueue(mapId)
+    ]);
+    // Any list from the server is newer, even an empty one.
+    if (!cached || serverListMapRef.current === mapId) return;
+    // Re-apply pending ops on top of the cached snapshot so the user sees
+    // their queued edits, not the last-known server state.
+    const cachedMap = new Map(Object.entries(cached.data));
+    applyPendingOpsToAddressMap(cachedMap, pendingOps, optionCodeMap);
+    setAddresses(cachedMap);
   };
 
   // Plain async closure, not ignoreAbort-wrapped: passing a ref-touching
@@ -246,17 +265,7 @@ const useAddresses = (
       // Abort means a newer fetch superseded this one — skip the cache
       // fallback and let the newer request populate state.
       if (isAbortError(error)) return;
-      const cached = await loadAddressCache(cacheKey);
-      if (cached) {
-        // Re-apply pending ops on top of the cached snapshot so the user sees
-        // their queued edits, not the last-known server state.
-        const cachedMap = new Map(Object.entries(cached.data));
-        const pendingOps = await getQueue(mapId);
-        applyPendingOpsToAddressMap(cachedMap, pendingOps, optionCodeMap);
-        discardPendingEvents();
-        setAddresses(cachedMap);
-        return;
-      }
+      await showCachedAddresses();
     }
   };
 
@@ -327,12 +336,20 @@ const useAddresses = (
 
   useEffect(() => {
     if (preloadedAddresses !== undefined) {
-      void processAddressResponse(preloadedAddresses);
+      // A live link that came late gives way to addresses fetched since.
+      if (serverListMapRef.current !== mapId) {
+        void processAddressResponse(preloadedAddresses);
+      }
+    } else if (assignmentId) {
+      // A link page gets its addresses with the link. Until the live link
+      // comes, on weak signal or none, the saved copy shows; live updates
+      // fetch them too once they connect.
+      void showCachedAddresses();
     } else {
       fetchAddressData();
     }
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- React Compiler memoizes fetchAddressData
-  }, [mapId]);
+  }, [mapId, preloadedAddresses]);
 
   useEffect(() => {
     window.addEventListener("mm-flush-complete", onFlushComplete);

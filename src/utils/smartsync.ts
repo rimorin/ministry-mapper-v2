@@ -273,9 +273,13 @@ export function saveAssignmentCache(linkId: string, data: unknown): void {
   }
 }
 
+// A link's messages are saved beside it, so its instructions show offline.
+export const linkMessagesKey = (linkId: string) => `${linkId}-messages`;
+
 export function deleteAssignmentCache(linkId: string): void {
   try {
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkId);
+    localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
   } catch {
     // localStorage may be unavailable (private browsing)
   }

@@ -78,6 +78,7 @@ const mockResponse: LinkMapResponse = {
 
 describe("useMapLink", () => {
   beforeEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
     localStorage.clear();
   });
@@ -119,11 +120,12 @@ describe("useMapLink", () => {
       });
     });
 
-    it("should load map data and return mapId and preloadedAddresses", async () => {
+    it("should load map data and hand over its addresses", async () => {
       vi.spyOn(pocketbase, "callFunction").mockResolvedValue(mockResponse);
       const { result } = renderHook(() => useMapLink());
+      const onAddresses = vi.fn();
 
-      const res = await result.current.getMapData("link123");
+      const res = await result.current.getMapData("link123", onAddresses);
 
       await waitFor(() => {
         expect(result.current.isLoading).toBe(false);
@@ -136,10 +138,8 @@ describe("useMapLink", () => {
         });
       });
 
-      expect(res).toEqual({
-        mapId: "map123",
-        preloadedAddresses: mockResponse.addresses
-      });
+      expect(res).toEqual({ mapId: "map123" });
+      expect(onAddresses).toHaveBeenCalledWith(mockResponse.addresses);
     });
 
     it("should set tokenEndTime from expiry date and territoryId from map", async () => {
@@ -230,7 +230,103 @@ describe("useMapLink", () => {
       expect(cached.data.addresses).toBeUndefined();
     });
 
-    it("should fall back to cache on fetch error and return empty preloadedAddresses", async () => {
+    it("should show the saved copy after 5 s and apply the live link when it comes", async () => {
+      const { addresses, ...cachedData } = mockResponse;
+      saveAssignmentCache("link123", {
+        ...cachedData,
+        map: { ...cachedData.map, progress: 10 }
+      });
+      let answer!: (response: LinkMapResponse) => void;
+      vi.spyOn(pocketbase, "callFunction").mockReturnValue(
+        new Promise((resolve) => (answer = resolve))
+      );
+      const onLiveAddresses = vi.fn();
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useMapLink());
+
+      const pending = result.current.getMapData("link123", onLiveAddresses);
+      await vi.advanceTimersByTimeAsync(4_999);
+      expect(result.current.mapDetails).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      vi.useRealTimers();
+
+      expect(await pending).toEqual({ mapId: "map123" });
+      await waitFor(() =>
+        expect(result.current.mapDetails?.aggregates.value).toBe(10)
+      );
+
+      answer(mockResponse);
+      await waitFor(() =>
+        expect(onLiveAddresses).toHaveBeenCalledWith(mockResponse.addresses)
+      );
+      expect(result.current.mapDetails?.aggregates.value).toBe(75);
+    });
+
+    it("should not close the open link when one left earlier is refused", async () => {
+      const { addresses, ...cachedData } = mockResponse;
+      saveAssignmentCache("linkA", cachedData);
+      let refuse!: (error: unknown) => void;
+      vi.spyOn(pocketbase, "callFunction")
+        .mockReturnValueOnce(
+          new Promise((_resolve, reject) => (refuse = reject))
+        )
+        .mockResolvedValue(mockResponse);
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useMapLink());
+
+      const pending = result.current.getMapData("linkA");
+      await vi.advanceTimersByTimeAsync(5_000);
+      vi.useRealTimers();
+      await pending;
+      await result.current.getMapData("linkB");
+
+      refuse(new ClientResponseError({ status: 401, response: {} }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(result.current.isLinkExpired).toBe(false);
+      expect(localStorage.getItem("mm-assignment-linkB")).not.toBeNull();
+    });
+
+    it("should keep waiting for the live link when its saved copy has expired", async () => {
+      const { addresses, ...cachedData } = mockResponse;
+      saveAssignmentCache("link123", { ...cachedData, expiry_date: pastDate });
+      let answer!: (response: LinkMapResponse) => void;
+      vi.spyOn(pocketbase, "callFunction").mockReturnValue(
+        new Promise((resolve) => (answer = resolve))
+      );
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useMapLink());
+
+      const onAddresses = vi.fn();
+      const pending = result.current.getMapData("link123", onAddresses);
+      await vi.advanceTimersByTimeAsync(10_000);
+      vi.useRealTimers();
+      expect(result.current.isLinkExpired).toBe(false);
+
+      answer(mockResponse);
+      expect(await pending).toEqual({ mapId: "map123" });
+      expect(onAddresses).toHaveBeenCalledWith(mockResponse.addresses);
+    });
+
+    it("should close a link refused after its saved copy showed", async () => {
+      const { addresses, ...cachedData } = mockResponse;
+      saveAssignmentCache("link123", cachedData);
+      let refuse!: (error: unknown) => void;
+      vi.spyOn(pocketbase, "callFunction").mockReturnValue(
+        new Promise((_resolve, reject) => (refuse = reject))
+      );
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useMapLink());
+
+      const pending = result.current.getMapData("link123");
+      await vi.advanceTimersByTimeAsync(5_000);
+      vi.useRealTimers();
+      await pending;
+
+      refuse(new ClientResponseError({ status: 401, response: {} }));
+      await waitFor(() => expect(result.current.isLinkExpired).toBe(true));
+    });
+
+    it("should fall back to cache on fetch error and leave the addresses to their saved copy", async () => {
       const { addresses, ...cachedData } = mockResponse;
       saveAssignmentCache("link123", cachedData);
       vi.spyOn(pocketbase, "callFunction").mockRejectedValue(
@@ -241,7 +337,7 @@ describe("useMapLink", () => {
       const res = await result.current.getMapData("link123");
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(res).toEqual({ mapId: "map123", preloadedAddresses: [] });
+      expect(res).toEqual({ mapId: "map123" });
       expect(result.current.mapDetails?.id).toBe("map123");
     });
 

@@ -13,9 +13,11 @@ import {
   DEFAULT_SELF_DESTRUCT_HOURS,
   PB_FIELDS,
   DEFAULT_MAP_DIRECTION_CONGREGATION_LOCATION,
+  PUBLISHER_ACCOUNT_KEY,
   STAFF_ROLES
 } from "../utils/constants";
 import { Policy } from "../utils/policies";
+import { safeStorage } from "../utils/safeStorage";
 import { territoryDetails } from "../utils/interface";
 import { sortByCode, sortBySequence } from "../utils/helpers/sorthelpers";
 
@@ -101,8 +103,13 @@ export default function useAdminData({
       // Don't clear loading on abort — a replacement fetch is already in flight
       if (!isAbortError(err)) {
         setIsLoading(false);
-        // A first load that fails falls back to the shell, as it always has.
-        setAccount((current) => (current === "loading" ? "staff" : current));
+        // A first load that fails falls back to the shell, or to the links
+        // for a publisher.
+        const fallback =
+          safeStorage.get(PUBLISHER_ACCOUNT_KEY) === userId
+            ? "publisher"
+            : "staff";
+        setAccount((current) => (current === "loading" ? fallback : current));
       }
       throw err;
     }
@@ -122,14 +129,17 @@ export default function useAdminData({
     if (staffRoles.length === 0) {
       setIsLoading(false);
       if (userRoles.length > 0) {
+        safeStorage.set(PUBLISHER_ACCOUNT_KEY, userId);
         setAccount("publisher");
         return;
       }
+      safeStorage.remove(PUBLISHER_ACCOUNT_KEY);
       setAccount("unauthorised");
       notifyError(`Unauthorised access by ${userEmail}`, true);
       return;
     }
     // A later load may find the account promoted out of the publisher page.
+    safeStorage.remove(PUBLISHER_ACCOUNT_KEY);
     setAccount("staff");
     const congregationAccesses: Array<{
       code: string;
