@@ -1,3 +1,10 @@
+## [2.19.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.19.0...v2.19.1) (2026-12-08)
+
+### Bug Fixes
+
+* keep a link's instructions and My Maps on the phone for use without signal ([d94ff0e](https://github.com/rimorin/ministry-mapper-v2/commit/d94ff0e24b9ace01aacc9d8f71741cee7f3461b4))
+* show a map's saved addresses on weak or no signal ([6d8794b](https://github.com/rimorin/ministry-mapper-v2/commit/6d8794b6d44354d5fea7b3ea273b4865d09e2118))
+
 ## [2.19.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.18.0...v2.19.0) (2026-12-07)
 
 ### Features
