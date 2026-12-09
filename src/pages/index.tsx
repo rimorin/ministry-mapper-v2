@@ -10,6 +10,7 @@ import ThemeMiddleware from "../components/middlewares/theme";
 import { Provider as NiceModelMiddleware } from "@ebay/nice-modal-react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import Router from "./router";
+import { enterTransition } from "@/lib/motion";
 import "../i18n";
 import { LanguageProvider } from "../i18n/LanguageContext";
 import { ReleaseNotesProvider } from "../components/middlewares/releasenotescontext";
@@ -43,7 +44,7 @@ const CombinedMiddleware: FC<CombinedMiddlewareProps> = ({ children }) => (
   // no fallback, which React treats as an error.
   <Suspense fallback={<Loader />}>
     <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user" transition={enterTransition}>
         <MainMiddleware>
           <LanguageProvider>
             <ThemeMiddleware>

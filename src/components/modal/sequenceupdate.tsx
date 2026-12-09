@@ -39,7 +39,7 @@ import {
   rectSortingStrategy
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import useNotification from "../../hooks/useNotification";
 import ComponentAuthorizer from "../navigation/authorizer";
 
@@ -65,7 +65,7 @@ const SortableItem = ({ id, code, sequence }: SortableItemProps) => {
   };
 
   return (
-    <motion.div
+    <m.div
       layout
       variants={sortableItemEnter}
       initial="hidden"
@@ -76,7 +76,7 @@ const SortableItem = ({ id, code, sequence }: SortableItemProps) => {
         ref={setNodeRef}
         style={style}
         className={cn(
-          "sortable-item flex touch-none select-none items-center gap-2 rounded-lg border px-3 py-2 transition-[transform,opacity] duration-150 ease-in",
+          "sortable-item flex touch-none select-none items-center gap-2 rounded-lg border px-3 py-2 transition-[transform,opacity] duration-150 ease-out",
           isDragging
             ? "cursor-grabbing border-dashed border-primary/50 bg-background/40 opacity-40 shadow-none"
             : "cursor-grab border-border bg-background shadow-xs"
@@ -92,7 +92,7 @@ const SortableItem = ({ id, code, sequence }: SortableItemProps) => {
           {code}
         </span>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

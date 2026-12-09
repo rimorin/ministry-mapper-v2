@@ -11,7 +11,7 @@ import LanguageBtn from "./languagebtn";
 import AppLogo from "../common/app-logo";
 import { USER_GUIDE_URL } from "../../utils/constants";
 import * as m from "motion/react-m";
-import { duration, enterTransition, springCalm } from "@/lib/motion";
+import { duration, enterAfter, fadeSlideUp, fadeZoom } from "@/lib/motion";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -41,11 +41,9 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
       <div className="my-auto w-full max-w-sm flex flex-col gap-6 py-8">
         <m.a
           className="flex items-center gap-2 self-center font-medium"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={springCalm}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          variants={fadeSlideUp}
+          initial="hidden"
+          animate="show"
         >
           <AppLogo
             className="size-7"
@@ -55,9 +53,10 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
         </m.a>
 
         <m.div
-          initial={{ opacity: 0, scale: 0.93, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ ...enterTransition, delay: 0.1 }}
+          variants={fadeZoom}
+          initial="hidden"
+          animate="show"
+          transition={enterAfter(0.1)}
         >
           {children}
         </m.div>

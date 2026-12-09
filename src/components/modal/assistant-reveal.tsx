@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 
-import { messageEnter } from "@/lib/motion";
+import { fadeSlideUp } from "@/lib/motion";
 
 // Each frame shows this share of the text not yet shown, so a burst from the
 // network eases in over a few frames and a steady stream reads as steady
@@ -121,7 +121,7 @@ export function AnswerReveal({ text, animate, children }: AnswerRevealProps) {
           className="flex flex-col gap-3"
           initial={still ? false : "hidden"}
           animate="show"
-          variants={messageEnter}
+          variants={fadeSlideUp}
         >
           {children}
         </m.div>

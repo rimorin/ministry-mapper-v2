@@ -1,1 +1,1 @@
-export { domAnimation as default } from "motion/react";
+export { domLayout as default } from "motion/react";

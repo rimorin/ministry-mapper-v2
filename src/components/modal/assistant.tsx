@@ -27,7 +27,7 @@ import {
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
-import { messageEnter } from "@/lib/motion";
+import { fadeSlideUp } from "@/lib/motion";
 import { AssistantIcon } from "@/components/common/assistant-icon";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import {
@@ -516,7 +516,7 @@ export const AssistantChat = ({
                           className="flex flex-col gap-3"
                           initial={turn.askedAt ? false : "hidden"}
                           animate="show"
-                          variants={messageEnter}
+                          variants={fadeSlideUp}
                         >
                           <Message align="end">
                             <MessageContent>

@@ -1,4 +1,4 @@
-import { type Transition, type Variants } from "motion/react";
+import { stagger, type Transition, type Variants } from "motion/react";
 
 // The app's timing scale, in seconds; CSS mirrors it as --motion-fast/base/slow
 // in index.css and Tailwind classes use duration-150/250/400. fast: presses,
@@ -25,38 +25,28 @@ export const springPop: Transition = {
   bounce: 0.2
 };
 
+const fade = { duration: duration.base, ease: "linear" } as const;
+
+// Transforms → the calm spring, since these move whole cards and pages, where
+// an overshoot reads as a wobble; opacity → linear fade. MotionConfig makes
+// this the default for every m.* element, so variants that use it leave
+// their transition out.
+export const enterTransition: Transition = {
+  default: springCalm,
+  opacity: fade
+};
+
+// The same, held back. A top-level delay is ignored once a transition sets
+// per-value timing, so the delay goes on each value.
+export const enterAfter = (delay: number): Transition => ({
+  default: { ...springCalm, delay },
+  opacity: { ...fade, delay }
+});
+
 // The docked panel's contents: in from the edge as the panel widens.
 export const panelContent: Variants = {
   hidden: { opacity: 0, x: 24 },
-  show: {
-    opacity: 1,
-    x: 0,
-    transition: {
-      ...springCalm,
-      opacity: { duration: duration.base, ease: "linear" }
-    }
-  }
-};
-
-// A chat turn arriving: a short rise without bounce, so it reads as new
-// without pulling the eye from the page.
-export const messageEnter: Variants = {
-  hidden: { opacity: 0, y: 8 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      default: springCalm,
-      opacity: { duration: duration.base, ease: "linear" }
-    }
-  }
-};
-
-// Transforms → the calm spring, since these move whole cards and pages, where
-// an overshoot reads as a wobble; opacity → linear fade.
-export const enterTransition: Transition = {
-  default: springCalm,
-  opacity: { duration: duration.base, ease: "linear" }
+  show: { opacity: 1, x: 0 }
 };
 
 // Matches the .map-content CSS transition duration in index.css.
@@ -71,7 +61,7 @@ const gridDelay = (steps: number) =>
 
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: duration.base, ease: "linear" } }
+  show: { opacity: 1, transition: fade }
 };
 
 // Delayed variant of fadeIn — lets a dialog finish opening before its content fades in.
@@ -79,23 +69,23 @@ export const fadeInDelayed: Variants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { duration: duration.base, ease: "linear", delay: 0.2 }
+    transition: { ...fade, delay: 0.2 }
   }
 };
 
 export const fadeSlideUp: Variants = {
   hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: enterTransition }
+  show: { opacity: 1, y: 0 }
 };
 
 export const fadeSlideDown: Variants = {
   hidden: { opacity: 0, y: -8 },
-  show: { opacity: 1, y: 0, transition: enterTransition }
+  show: { opacity: 1, y: 0 }
 };
 
 export const fadeZoom: Variants = {
   hidden: { opacity: 0, scale: 0.92 },
-  show: { opacity: 1, scale: 1, transition: enterTransition }
+  show: { opacity: 1, scale: 1 }
 };
 
 // Diagonal wave for grid/table cells. Pass custom={{ row, col }} on each m.* element.
@@ -106,11 +96,7 @@ export const diagonalCell: Variants = {
   hidden: { opacity: 0 },
   show: ({ row, col }: { row: number; col: number }) => ({
     opacity: 1,
-    transition: {
-      duration: duration.base,
-      ease: "linear",
-      delay: gridDelay(row + col)
-    }
+    transition: { ...fade, delay: gridDelay(row + col) }
   })
 };
 
@@ -119,39 +105,27 @@ export const diagonalCell: Variants = {
 // the parent is under the map-content page wrapper).
 export const staggerContainer = (gap = 0.08, delay = 0): Variants => ({
   hidden: {},
-  show: { transition: { staggerChildren: gap, delayChildren: delay } }
+  show: { transition: { delayChildren: stagger(gap, { startDelay: delay }) } }
 });
 
 // Column headers (top row) — stagger left → right, each cell slides in from left.
 export const columnHeader: Variants = {
   hidden: { opacity: 0, x: -16 },
-  show: ({ index }: { index: number }) => {
-    const delay = gridDelay(index);
-    return {
-      opacity: 1,
-      x: 0,
-      transition: {
-        default: { ...springCalm, delay },
-        opacity: { duration: duration.base, ease: "linear", delay }
-      }
-    };
-  }
+  show: ({ index }: { index: number }) => ({
+    opacity: 1,
+    x: 0,
+    transition: enterAfter(gridDelay(index))
+  })
 };
 
 // Row headers (left column) — stagger top → bottom, each cell slides in from above.
 export const rowHeader: Variants = {
   hidden: { opacity: 0, y: -10 },
-  show: ({ index }: { index: number }) => {
-    const delay = gridDelay(index);
-    return {
-      opacity: 1,
-      y: 0,
-      transition: {
-        default: { ...springCalm, delay },
-        opacity: { duration: duration.base, ease: "linear", delay }
-      }
-    };
-  }
+  show: ({ index }: { index: number }) => ({
+    opacity: 1,
+    y: 0,
+    transition: enterAfter(gridDelay(index))
+  })
 };
 
 // Sortable list item entrance — staggers in by position, then keeps `layout`
@@ -177,17 +151,11 @@ export const sortableItemEnter: Variants = {
 // goes. Pass custom={index} on each item, under an AnimatePresence.
 export const listItemPresence: Variants = {
   hidden: { opacity: 0, y: 12 },
-  show: (index: number) => {
-    const delay = Math.min(index * 0.05, 0.3);
-    return {
-      opacity: 1,
-      y: 0,
-      transition: {
-        default: { ...springCalm, delay },
-        opacity: { duration: duration.base, ease: "linear", delay }
-      }
-    };
-  },
+  show: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: enterAfter(Math.min(index * 0.05, 0.3))
+  }),
   exit: {
     opacity: 0,
     scale: 0.98,
@@ -232,6 +200,3 @@ export const exitUp = {
   y: -8,
   transition: { duration: duration.fast, ease: "easeOut" }
 } as const;
-
-// Shared tap/press feedback — scale only (compositor, zero reflow, Safari-safe).
-export const tapFeedback = { scale: 0.97 } as const;
