@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Suspense, type ComponentType, type FC } from "react";
-import NiceModal from "@ebay/nice-modal-react";
+import { useModal } from "@ebay/nice-modal-react";
 import { ErrorBoundary } from "react-error-boundary";
 import i18n from "i18next";
 import { toast } from "@/components/ui/toast-manager";
@@ -16,26 +16,31 @@ const guarded = new WeakMap<ComponentType<any>, FC<any>>();
 const guardModal = (Modal: ComponentType<any>) => {
   const cached = guarded.get(Modal);
   if (cached) return cached;
-  const GuardedModal = (props: { id: string }) => (
-    <ErrorBoundary
-      fallback={null}
-      onError={() => {
-        NiceModal.remove(props.id);
-        toast.add({
-          type: "error",
-          title: i18n.t("error.boundary.title", "Something went wrong"),
-          description: i18n.t(
-            "error.boundary.description",
-            "We encountered an error while loading this section. Please try again."
-          )
-        });
-      }}
-    >
-      <Suspense fallback={<Loader />}>
-        <Modal {...props} />
-      </Suspense>
-    </ErrorBoundary>
-  );
+  const GuardedModal = (props: { id: string }) => {
+    const modal = useModal(props.id);
+    return (
+      <ErrorBoundary
+        fallback={null}
+        onError={() => {
+          // Settled as a cancel, so the code that opened it carries on.
+          modal.resolve();
+          modal.remove();
+          toast.add({
+            type: "error",
+            title: i18n.t("error.boundary.title", "Something went wrong"),
+            description: i18n.t(
+              "error.boundary.description",
+              "We encountered an error while loading this section. Please try again."
+            )
+          });
+        }}
+      >
+        <Suspense fallback={<Loader />}>
+          <Modal {...props} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  };
   guarded.set(Modal, GuardedModal);
   return GuardedModal;
 };

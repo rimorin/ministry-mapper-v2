@@ -44,6 +44,16 @@ describe("guardModal", () => {
     expect(screen.getByText("The page")).toBeInTheDocument();
   });
 
+  it("settles the opener's promise as a cancel", async () => {
+    page();
+    let opened!: Promise<unknown>;
+    act(() => {
+      opened = showModal(Broken, {});
+    });
+
+    await expect(opened).resolves.toBeUndefined();
+  });
+
   it("closes a modal whose code fails to load", async () => {
     page();
     const Unloadable = lazy<typeof Working>(() =>
