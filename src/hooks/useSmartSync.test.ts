@@ -934,7 +934,7 @@ describe("useSmartSync", () => {
       expect(enqueueOp).not.toHaveBeenCalled();
     });
 
-    it("writeUpdate does not call onOptimistic", async () => {
+    it("writeUpdate calls onOptimistic after the write", async () => {
       const onOptimistic = vi.fn();
       const { result } = renderHook(() => useSmartSync({ mapId: "map-1" }));
       await act(async () => {
@@ -943,7 +943,7 @@ describe("useSmartSync", () => {
           onOptimistic
         });
       });
-      expect(onOptimistic).not.toHaveBeenCalled();
+      expect(onOptimistic).toHaveBeenCalledTimes(1);
     });
 
     it("writeCreate calls batchCreateAddress directly and does not enqueue", async () => {
@@ -1004,7 +1004,7 @@ describe("useSmartSync", () => {
       expect(enqueueOp).not.toHaveBeenCalled();
     });
 
-    it("writeUpdate does not call onOptimistic in direct mode", async () => {
+    it("writeUpdate calls onOptimistic after a direct write", async () => {
       const onOptimistic = vi.fn();
       const { result } = renderHook(() => useSmartSync(undefined));
       await act(async () => {
@@ -1013,7 +1013,7 @@ describe("useSmartSync", () => {
           onOptimistic
         });
       });
-      expect(onOptimistic).not.toHaveBeenCalled();
+      expect(onOptimistic).toHaveBeenCalledTimes(1);
     });
 
     it("writeUpdate dispatches mm-flush-complete after a direct write", async () => {
@@ -1029,13 +1029,18 @@ describe("useSmartSync", () => {
 
     it("writeUpdate propagates server errors to the caller in direct mode", async () => {
       vi.mocked(batchUpdateAddress).mockRejectedValueOnce({ status: 422 });
+      const onOptimistic = vi.fn();
       const { result } = renderHook(() => useSmartSync(undefined));
       await expect(
         act(async () => {
-          await result.current.writeUpdate(writeUpdateParams);
+          await result.current.writeUpdate({
+            ...writeUpdateParams,
+            onOptimistic
+          });
         })
       ).rejects.toMatchObject({ status: 422 });
       expect(enqueueOp).not.toHaveBeenCalled();
+      expect(onOptimistic).not.toHaveBeenCalled();
     });
 
     it("writeCreate calls batchCreateAddress directly and does not enqueue", async () => {

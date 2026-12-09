@@ -553,6 +553,7 @@ export function useSmartSync(target?: SmartSyncScope): UseSmartSyncResult {
         toDeleteAoIds,
         toAddOptionIds
       });
+      onOptimistic?.();
       window.dispatchEvent(new CustomEvent("mm-flush-complete"));
       return;
     }

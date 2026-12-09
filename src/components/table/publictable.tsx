@@ -118,7 +118,7 @@ const FloorRow = ({
         <m.td
           key={`td-${item.floor}-${element.number}`}
           className={cn(
-            "map-cell",
+            "map-cell relative isolate",
             isFiltered
               ? isMatch(element) && "address-match"
               : policy?.getUnitColor(element, endgame),
@@ -134,17 +134,19 @@ const FloorRow = ({
           initial="hidden"
           animate="show"
         >
-          <div
-            className={cn(
-              "relative isolate w-full h-full",
-              !isMatch(element) && "address-dimmed"
-            )}
-          >
+          {isMatch(element) && (
             <RemoteChangeTint
               status={element.status}
               updated={element.updated}
               byMe={!!policy?.isOwnChange(element)}
             />
+          )}
+          <div
+            className={cn(
+              "relative w-full h-full",
+              !isMatch(element) && "address-dimmed"
+            )}
+          >
             {pendingAddressIds?.has(element.id) && <PendingSyncDot />}
             <AddressStatus
               key={`${element.status}-${element.nhcount}`}
