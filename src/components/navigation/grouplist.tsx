@@ -53,7 +53,7 @@ const GroupList = ({
 
   useEffect(() => {
     let current = true;
-    getCongregationMembers(congregation, "-group-list")
+    getCongregationMembers(congregation, "group-list")
       .catch(() => [])
       .then((loaded) => {
         if (current) setMembers(loaded);
@@ -65,7 +65,7 @@ const GroupList = ({
 
   useEffect(() => {
     let current = true;
-    getCongregationGroups(congregation, `group-list-${congregation}`)
+    getCongregationGroups(congregation, "group-list")
       .catch(() => [])
       .then((loaded) => {
         if (current) setGroups(loaded);

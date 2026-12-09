@@ -164,7 +164,7 @@ export const listItemPresence: Variants = {
   }
 };
 
-// Completion checkmark entrance — spring with intentional overshoot for reward feedback.
+// Completion checkmark entrance: a spring with a slight overshoot, for reward feedback.
 export const checkEnter: Variants = {
   hidden: { opacity: 0, scale: 0.5, rotate: -15 },
   show: {

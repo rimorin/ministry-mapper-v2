@@ -44,10 +44,7 @@ const useLaunchDarklyContext = (
       return;
     }
     let current = true;
-    getCongregationGroups(
-      activeCongregationCode,
-      `ld-groups-${activeCongregationCode}`
-    )
+    getCongregationGroups(activeCongregationCode, "launchdarkly")
       .then((groups) =>
         groups
           .filter((group) => group.members.includes(user.id))

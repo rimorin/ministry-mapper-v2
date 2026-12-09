@@ -89,9 +89,15 @@ const UserList = ({
   const congregation = people?.congregation;
   useEffect(() => {
     if (!congregation) return;
-    getCongregationGroups(congregation, `people-groups-${congregation}`)
-      .then(setGroups)
+    let current = true;
+    getCongregationGroups(congregation, "people")
+      .then((loaded) => {
+        if (current) setGroups(loaded);
+      })
       .catch(() => {});
+    return () => {
+      current = false;
+    };
   }, [congregation, version]);
   const groupsOf = (userId: string) =>
     groups.filter((group) => group.members.includes(userId));

@@ -48,7 +48,7 @@ const UpdateUser = NiceModal.create(
     const withGroups = isPublisherRoleEnabled && !!congregation && !!userId;
     useEffect(() => {
       if (!withGroups) return;
-      getCongregationGroups(congregation)
+      getCongregationGroups(congregation, "edit-user")
         .then((loaded) => {
           setGroups(loaded);
           setChosen(

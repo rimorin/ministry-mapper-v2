@@ -637,7 +637,7 @@ export default function useAssistant(
   );
   useEffect(() => {
     if (!needsRoster) return;
-    getCongregationMembers(congregation)
+    getCongregationMembers(congregation, "assistant")
       .then((members) => setRoster({ congregation, members }))
       .catch(() => {});
   }, [needsRoster, congregation]);

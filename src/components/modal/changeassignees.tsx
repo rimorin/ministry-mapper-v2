@@ -51,7 +51,7 @@ const ChangeAssignees = NiceModal.create(
 
     useEffect(() => {
       if (!assignment.congregation) return;
-      getCongregationMembers(assignment.congregation)
+      getCongregationMembers(assignment.congregation, "change-members")
         .then(setMembers)
         .catch(() => {});
     }, [assignment.congregation]);
