@@ -214,6 +214,7 @@
     "delete": "அழி",
     "notes": "குறிப்புகள்",
     "updatedByOn": "{{user}} - {{date}} அன்று புதுப்பித்தார்",
+    "updatedAgoBy": "{{time}} {{user}} புதுப்பித்தார்",
     "locationWithName": "{{name}} இடம்",
     "propertyNumber": "சொத்து எண்",
     "createAddress": "{{name}}-ல் சொத்தை சேர்க்கவும்",

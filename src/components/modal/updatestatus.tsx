@@ -41,6 +41,7 @@ import HHTypeField from "../form/household";
 import AddressCoordinatesField from "../form/coordinates";
 import ComponentAuthorizer from "../navigation/authorizer";
 import DateFormat from "../../utils/helpers/dateformat";
+import { timeAgo } from "../../utils/helpers/timeago";
 import { callFunction } from "../../utils/pocketbase";
 import { useModalManagement } from "../../hooks/useModalManagement";
 const ChangeMapGeolocation = lazy(() => import("./changegeolocation"));
@@ -58,7 +59,7 @@ const UpdateUnitStatus = NiceModal.create(
     onOptimisticUpdate
   }: UpdateAddressStatusModalProps) => {
     const { modal, dialogProps, contentProps } = useBaseUiDialog();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { runAction } = useNotification();
     const { showModal } = useModalManagement();
     const { confirm } = useConfirm();
@@ -71,6 +72,7 @@ const UpdateUnitStatus = NiceModal.create(
     const isSingleStory = addressType === TERRITORY_TYPES.SINGLE_STORY;
 
     const [isSaving, setIsSaving] = useState(false);
+    const [showFullDate, setShowFullDate] = useState(false);
     const [hhType, setHhtype] = useState(unitDetails?.type);
     const [showHhTypeError, setShowHhTypeError] = useState(false);
     const [unitStatus, setUnitStatus] = useState(unitDetails?.status);
@@ -289,12 +291,33 @@ const UpdateUnitStatus = NiceModal.create(
             </div>
             <div className="flex flex-col gap-2 pt-1">
               {unitDetails?.updated && unitDetails?.updatedBy && (
-                <p className="text-center text-xs text-muted-foreground">
-                  {t("address.updatedByOn", "Updated by {{user}} on {{date}}", {
-                    user: unitDetails?.updatedBy,
-                    date: DateFormat(unitDetails?.updated)
-                  })}
-                </p>
+                <button
+                  type="button"
+                  className="self-center text-xs text-muted-foreground"
+                  aria-pressed={showFullDate}
+                  onClick={() => setShowFullDate(!showFullDate)}
+                >
+                  {showFullDate
+                    ? t(
+                        "address.updatedByOn",
+                        "Updated by {{user}} on {{date}}",
+                        {
+                          user: unitDetails.updatedBy,
+                          date: DateFormat(unitDetails.updated)
+                        }
+                      )
+                    : t(
+                        "address.updatedAgoBy",
+                        "Updated {{time}} by {{user}}",
+                        {
+                          user: unitDetails.updatedBy,
+                          time: timeAgo(
+                            unitDetails.updated,
+                            i18n.resolvedLanguage ?? i18n.language
+                          )
+                        }
+                      )}
+                </button>
               )}
               <div className="flex gap-2">
                 <Button

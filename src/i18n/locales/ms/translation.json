@@ -240,6 +240,7 @@
     "delete": "Padam",
     "notes": "Nota",
     "updatedByOn": "Dikemas kini oleh {{user}} pada {{date}}",
+    "updatedAgoBy": "Dikemas kini {{time}} oleh {{user}}",
     "locationWithName": "Lokasi {{name}}",
     "propertyNumber": "Nombor Hartanah",
     "createAddress": "Tambah harta ke {{name}}",

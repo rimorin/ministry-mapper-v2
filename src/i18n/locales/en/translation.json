@@ -240,6 +240,7 @@
     "delete": "Delete",
     "notes": "Notes",
     "updatedByOn": "Updated by {{user}} on {{date}}",
+    "updatedAgoBy": "Updated {{time}} by {{user}}",
     "locationWithName": "{{name}} Location",
     "propertyNumber": "Property Number",
     "createAddress": "Add property to {{name}}",

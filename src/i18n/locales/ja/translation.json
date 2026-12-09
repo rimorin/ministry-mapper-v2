@@ -237,6 +237,7 @@
     "delete": "削除",
     "notes": "メモ",
     "updatedByOn": "{{date}}に{{user}}が更新",
+    "updatedAgoBy": "{{time}}、{{user}}が更新",
     "locationWithName": "{{name}}の位置",
     "propertyNumber": "物件番号",
     "createAddress": "{{name}}に物件を追加",

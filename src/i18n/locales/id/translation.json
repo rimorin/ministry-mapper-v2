@@ -211,6 +211,7 @@
     "delete": "Hapus",
     "notes": "Catatan",
     "updatedByOn": "Diperbarui oleh {{user}} pada {{date}}",
+    "updatedAgoBy": "Diperbarui {{time}} oleh {{user}}",
     "locationWithName": "Lokasi {{name}}",
     "propertyNumber": "Nomor Properti",
     "createAddress": "Tambahkan properti ke {{name}}",

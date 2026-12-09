@@ -392,7 +392,7 @@ const Map = () => {
                 </div>
                 <Progress
                   value={mapDetails.aggregates.value}
-                  className="h-1.5"
+                  className="h-1.5 [&_[data-slot=progress-indicator]]:bg-status-done"
                 />
                 {showBreakdown && (notDoneCount > 0 || notHomeCount > 0) && (
                   <span className="text-xs text-muted-foreground">
