@@ -1,3 +1,31 @@
+## [2.20.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.19.1...v2.20.0) (2026-12-09)
+
+### Features
+
+* tint units someone else just changed ([fc7da56](https://github.com/rimorin/ministry-mapper-v2/commit/fc7da56ef97c9585ce878cf2999f8fae78d2b468))
+
+### Bug Fixes
+
+* calmer buttons, dialogs and overlays ([8806137](https://github.com/rimorin/ministry-mapper-v2/commit/8806137bfb421a4f0a79f4434edbb6ad5a41a653))
+* calmer, leaner motion ([69100ab](https://github.com/rimorin/ministry-mapper-v2/commit/69100ab58ffbd9ceac8cee05a2ca63c60a39595e))
+* close a modal that crashes instead of blanking the app ([99952f3](https://github.com/rimorin/ministry-mapper-v2/commit/99952f3d4375b1381f00afcc95ffc661b2904f52))
+* dark and light launch screens on iPhone and iPad ([e2f532e](https://github.com/rimorin/ministry-mapper-v2/commit/e2f532e6f10f839c3e8686651b1dd6cfc45c2a93))
+* faster territory switch and steady sort rows ([9e7f6f6](https://github.com/rimorin/ministry-mapper-v2/commit/9e7f6f661d316a0c9aac05cc48cec84785c443d1))
+* fill the whole cell with the live tint ([caf03a5](https://github.com/rimorin/ministry-mapper-v2/commit/caf03a5c92ad733762d8aff4b7a4bb2912a6ed97))
+* give each screen its own request keys for members and groups ([5a94788](https://github.com/rimorin/ministry-mapper-v2/commit/5a94788828f91ea080db3bc8c544162c78ffef82))
+* green progress bars and a relative last-updated time ([8801e79](https://github.com/rimorin/ministry-mapper-v2/commit/8801e79cd3df6c4c2d44b77334267cd8bf1982b8))
+* keep the version label inside the phone's safe area ([08eccdc](https://github.com/rimorin/ministry-mapper-v2/commit/08eccdc77ba47626aac67fe920649bc480b97261))
+* let the code that opened a crashed modal carry on ([9884a7e](https://github.com/rimorin/ministry-mapper-v2/commit/9884a7e7265d2ff3f3b359b81df1e6c4157f4c5a))
+* lighter type and status icons ([66ff92f](https://github.com/rimorin/ministry-mapper-v2/commit/66ff92fab304fd32b8f038b6e2fe2602625ad7b7))
+* no change tint when live data replaces a saved copy ([090f405](https://github.com/rimorin/ministry-mapper-v2/commit/090f405c7b0aba3975276dd9c9c247d7f16d3b1d))
+* placeholders for loading lists and calmer motion ([68f0794](https://github.com/rimorin/ministry-mapper-v2/commit/68f07941b47dccbf7ee8cdeb79882b46dff2f70b))
+* stale listeners, races and derived state in the admin shell and map tools ([2e5b516](https://github.com/rimorin/ministry-mapper-v2/commit/2e5b516b07962fed8267c079384fcdea147e993c))
+* tint changes from others on a shared link ([09219b7](https://github.com/rimorin/ministry-mapper-v2/commit/09219b7e110ddf4d03b42920871069c74f5eb1b8))
+
+### Performance Improvements
+
+* load motion without the layout engine ([51c3217](https://github.com/rimorin/ministry-mapper-v2/commit/51c321713b0ea3dd6d7e61c2ae3d24ea13cf253e))
+
 ## [2.19.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.19.0...v2.19.1) (2026-12-08)
 
 ### Bug Fixes
