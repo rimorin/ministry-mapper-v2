@@ -3,12 +3,7 @@ import { Building2, MapPin, Pin, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import {
-  STATUS_CELL,
-  STATUS_ORDER,
-  STEADY_HOVER,
-  useValueLabel
-} from "./assistant-shared";
+import { STATUS_CELL, STATUS_ORDER, useValueLabel } from "./assistant-shared";
 
 // The backend sends dates as the congregation's own wall-clock time, such as
 // "2026-11-08" or "2026-11-08 14:20". They are formatted from their parts, so
@@ -215,7 +210,6 @@ const AssistantMapDetail = ({
             type="button"
             variant="outline"
             size="sm"
-            className={STEADY_HOVER}
             onClick={onShowHomes}
           >
             <Building2 />
@@ -227,7 +221,6 @@ const AssistantMapDetail = ({
             type="button"
             variant="outline"
             size="sm"
-            className={STEADY_HOVER}
             onClick={onShowOnMap}
           >
             <MapPin />

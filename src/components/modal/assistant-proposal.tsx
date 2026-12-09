@@ -9,7 +9,6 @@ import {
   Undo2
 } from "lucide-react";
 import * as m from "motion/react-m";
-import { cn } from "@/lib/utils";
 import { fadeIn, springCalm } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -54,7 +53,7 @@ import AssistantMapsEdit, { someMapsPlaced } from "./assistant-maps-edit";
 import AssistantGroupEdit from "./assistant-group-edit";
 import AssistantBatchLinks from "./assistant-batch-links";
 import AssistantOnboard, { onboardReady } from "./assistant-onboard";
-import { KIND_ICONS, STEADY_HOVER, useValueLabel } from "./assistant-shared";
+import { KIND_ICONS, useValueLabel } from "./assistant-shared";
 
 interface AssistantProposalCardProps {
   proposal: AssistantProposal;
@@ -1108,7 +1107,6 @@ const AssistantProposalCard = ({
                 <Button
                   type="button"
                   size="sm"
-                  className={STEADY_HOVER}
                   onClick={() => window.location.reload()}
                 >
                   <RefreshCcw />
@@ -1122,7 +1120,6 @@ const AssistantProposalCard = ({
                 <Button
                   type="button"
                   size="sm"
-                  className={STEADY_HOVER}
                   disabled={isSharing}
                   onClick={() => void share()}
                 >
@@ -1141,7 +1138,6 @@ const AssistantProposalCard = ({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className={STEADY_HOVER}
                     onClick={onUndo}
                   >
                     <Undo2 />
@@ -1192,7 +1188,7 @@ const AssistantProposalCard = ({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className={cn(STEADY_HOVER, "self-start")}
+                className="self-start"
                 onClick={onAskAgain}
               >
                 <RefreshCcw />
@@ -1212,7 +1208,7 @@ const AssistantProposalCard = ({
               <Button
                 type="button"
                 size="sm"
-                className={cn(STEADY_HOVER, "self-start")}
+                className="self-start"
                 onClick={onShareLocation}
               >
                 <MapPin />
@@ -1224,7 +1220,7 @@ const AssistantProposalCard = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className={cn(STEADY_HOVER, "self-start")}
+                  className="self-start"
                   onClick={() => onStatus({ status: "idle", error: undefined })}
                 >
                   {t("assistant.retry", "Try again")}
@@ -1244,7 +1240,6 @@ const AssistantProposalCard = ({
                 type="button"
                 variant="outline"
                 size="sm"
-                className={STEADY_HOVER}
                 onClick={() => onStatus({ status: "idle" })}
               >
                 {t("assistant.action.back", "Back")}
@@ -1253,7 +1248,6 @@ const AssistantProposalCard = ({
                 type="button"
                 variant="destructive"
                 size="sm"
-                className={STEADY_HOVER}
                 disabled={!ready || !actionable}
                 onClick={() => onConfirm(candidate)}
               >
@@ -1279,7 +1273,6 @@ const AssistantProposalCard = ({
               type="button"
               variant="outline"
               size="sm"
-              className={STEADY_HOVER}
               onClick={() => onStatus({ status: "cancelled" })}
             >
               {t("common.cancel", "Cancel")}
@@ -1287,7 +1280,6 @@ const AssistantProposalCard = ({
             <Button
               type="button"
               size="sm"
-              className={STEADY_HOVER}
               disabled={!ready || !actionable}
               onClick={() =>
                 needsSecondStep

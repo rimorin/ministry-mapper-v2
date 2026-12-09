@@ -39,7 +39,7 @@ import {
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import useNotification from "../../hooks/useNotification";
 import ComponentAuthorizer from "../navigation/authorizer";
 
@@ -73,8 +73,7 @@ const SortableItem = ({
   };
 
   return (
-    <motion.div
-      layout
+    <m.div
       variants={sortableItemEnter}
       initial="hidden"
       animate="show"
@@ -84,10 +83,10 @@ const SortableItem = ({
         ref={setNodeRef}
         style={style}
         className={cn(
-          "sortable-item flex touch-none select-none items-center gap-2 rounded-lg border px-3 py-2 transition-[transform,opacity] duration-150 ease-in",
+          "sortable-item flex touch-none select-none items-center gap-2 rounded-lg border px-3 py-2 transition-[transform,opacity] duration-150 ease-out",
           isDragging
             ? "cursor-grabbing border-dashed border-primary/50 bg-background/40 opacity-40 shadow-none"
-            : "cursor-grab border-border bg-background shadow-[0_2px_4px_rgba(0,0,0,0.075)]"
+            : "cursor-grab border-border bg-background shadow-xs"
         )}
         {...attributes}
         {...listeners}
@@ -100,7 +99,7 @@ const SortableItem = ({
           {label}
         </span>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 
@@ -111,7 +110,7 @@ const DragOverlayItem = ({
   label: string;
   index: number;
 }) => (
-  <div className="sortable-item sortable-item-dragging flex cursor-grabbing touch-none select-none items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shadow-[0_2px_4px_rgba(0,0,0,0.075)]">
+  <div className="sortable-item sortable-item-dragging flex cursor-grabbing touch-none select-none items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 shadow-xs">
     <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground/40" />
     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold leading-none text-primary-foreground">
       {index + 1}

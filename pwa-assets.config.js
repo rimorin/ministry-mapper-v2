@@ -1,5 +1,6 @@
 import { readFileSync } from "fs";
 import {
+  createAppleSplashScreens,
   defineConfig,
   minimal2023Preset as preset
 } from "@vite-pwa/assets-generator/config";
@@ -23,7 +24,15 @@ export default defineConfig({
       ...preset.maskable,
       padding: 0.41,
       resizeOptions: { background: tile.light }
-    }
+    },
+    // iPhone and iPad launch screens. iOS ignores the manifest's colours and
+    // opens on white without them. These match the app's own backgrounds
+    // (theme-color in index.html); the art fills about 28% of the short side.
+    appleSplashScreens: createAppleSplashScreens({
+      padding: 0.72,
+      resizeOptions: { background: "#ffffff" },
+      darkResizeOptions: { background: "#0a0a0a" }
+    })
   },
   images: ["brand/logo.svg"]
 });

@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { aggregateBadgeProp } from "../../utils/interface";
 import useAnimatedCounter from "../../hooks/useAnimatedCounter";
@@ -10,7 +11,7 @@ const AggregationBadge = ({
   size = "md"
 }: aggregateBadgeProp) => {
   const displayed = useAnimatedCounter(aggregate);
-  const urgency = displayed > 90 ? "high" : displayed > 70 ? "medium" : "low";
+  const urgency = aggregate > 90 ? "high" : aggregate > 70 ? "medium" : "low";
   const defaultWidth =
     size === "sm" ? "2.5rem" : size === "lg" ? "3.5rem" : "3rem";
 
@@ -28,7 +29,7 @@ const AggregationBadge = ({
         )}
         style={{ width: width ?? defaultWidth }}
       >
-        {displayed}%
+        <m.span>{displayed}</m.span>%
       </Badge>
     </span>
   );

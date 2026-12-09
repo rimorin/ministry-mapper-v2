@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { territorySingleProps, unitDetails } from "../../utils/interface";
 import { DEFAULT_AGGREGATES, USER_ACCESS_LEVELS } from "../../utils/constants";
 import { isEndgame } from "../../utils/policies";
-import AddressStatus, { PendingSyncDot } from "./address";
+import AddressStatus, { PendingSyncDot, RemoteChangeTint } from "./address";
 import ComponentAuthorizer from "../navigation/authorizer";
 import * as m from "motion/react-m";
 import { diagonalCell } from "@/lib/motion";
@@ -21,7 +21,8 @@ const PrivateTerritoryTable = ({
   addressDetails,
   handleHouseUpdate,
   handleAddMoreClick,
-  pendingAddressIds
+  pendingAddressIds,
+  savedCopy
 }: territorySingleProps) => {
   const progress =
     addressDetails?.aggregates?.value || DEFAULT_AGGREGATES.value;
@@ -75,19 +76,25 @@ const PrivateTerritoryTable = ({
                   >
                     {pendingAddressIds?.has(element.id) && <PendingSyncDot />}
                     <div
-                      className="overflow-hidden px-[0.10rem] py-[0.10rem] text-ellipsis whitespace-nowrap leading-tight font-bold fluid-text"
+                      className="overflow-hidden px-[0.10rem] py-[0.10rem] text-ellipsis whitespace-nowrap leading-tight font-semibold fluid-text"
                       title={element.number}
                     >
                       {element.number}
                     </div>
                     <div
                       className={cn(
-                        "flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-bold fluid-text transition-colors duration-150 border-t border-border",
+                        "relative isolate flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-semibold fluid-text transition-colors duration-150 border-t border-border",
                         isFiltered
                           ? isMatch(element) && "address-match"
                           : policy?.getUnitColor(element, endgame)
                       )}
                     >
+                      <RemoteChangeTint
+                        status={element.status}
+                        updated={element.updated}
+                        byMe={!!policy?.isOwnChange(element)}
+                        savedCopy={savedCopy}
+                      />
                       <AddressStatus
                         key={`${element.status}-${element.nhcount}`}
                         type={element.type}

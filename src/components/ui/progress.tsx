@@ -18,7 +18,10 @@ function Progress({
       {...props}
     >
       <ProgressPrimitive.Track className="w-full h-full">
-        <ProgressPrimitive.Indicator className="h-full bg-primary transition-[width,transform] duration-300 ease-in-out" />
+        <ProgressPrimitive.Indicator
+          data-slot="progress-indicator"
+          className="h-full bg-primary transition-[width,transform] duration-300 ease-in-out"
+        />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>
   );

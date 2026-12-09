@@ -41,13 +41,7 @@ interface UseAdminDataProps {
   setDefaultExpiryHours: (hours: number) => void;
   setPolicy: (policy: Policy) => void;
   setTerritories: (territories: Map<string, territoryDetails>) => void;
-  setSelectedTerritory: React.Dispatch<
-    React.SetStateAction<{
-      id: string;
-      code: string | undefined;
-      name: string | undefined;
-    }>
-  >;
+  setSelectedTerritoryId: (id: string) => void;
   setTerritoryCodeCache: (code: string) => void;
   setUserAccessLevel: (level: string) => void;
   setAccount: React.Dispatch<React.SetStateAction<AccountKind>>;
@@ -73,7 +67,7 @@ export default function useAdminData({
   setDefaultExpiryHours,
   setPolicy,
   setTerritories,
-  setSelectedTerritory,
+  setSelectedTerritoryId,
   setTerritoryCodeCache,
   setUserAccessLevel,
   setAccount,
@@ -228,10 +222,7 @@ export default function useAdminData({
     setTerritories(territoryMap);
 
     if (territoryCodeCache && territoryMap.has(territoryCodeCache)) {
-      setSelectedTerritory((prev) => ({
-        ...prev,
-        id: territoryCodeCache
-      }));
+      setSelectedTerritoryId(territoryCodeCache);
     } else {
       setTerritoryCodeCache("");
     }

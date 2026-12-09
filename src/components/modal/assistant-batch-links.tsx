@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Plus, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type {
   AssistantProposal,
   ProposalState
@@ -17,7 +16,6 @@ import {
   batchRows
 } from "../../utils/assistantActions";
 import type { CongregationMember } from "../../utils/helpers/getcongregationmembers";
-import { STEADY_HOVER } from "./assistant-shared";
 
 interface AssistantBatchLinksProps {
   proposal: AssistantProposal;
@@ -88,7 +86,7 @@ const AssistantBatchLinks = ({
                   type="button"
                   size="xs"
                   variant="outline"
-                  className={cn(STEADY_HOVER, "ml-auto")}
+                  className="ml-auto"
                   disabled={isSharing}
                   onClick={() => void share(result.link, result.map, names)}
                 >
@@ -108,7 +106,6 @@ const AssistantBatchLinks = ({
                       type="button"
                       size="xs"
                       variant="secondary"
-                      className={STEADY_HOVER}
                       aria-label={t(
                         "assistant.batch.takeOff",
                         "Take {{name}} off",
@@ -137,7 +134,6 @@ const AssistantBatchLinks = ({
                       type="button"
                       size="xs"
                       variant="outline"
-                      className={STEADY_HOVER}
                       onClick={() => setRow(row, [...chosen, member.id])}
                     >
                       <Plus />

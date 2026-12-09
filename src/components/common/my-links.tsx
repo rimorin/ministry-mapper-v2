@@ -319,7 +319,7 @@ const MyLinks = ({
                                     <div className="flex items-center gap-3">
                                       <Progress
                                         value={link.progress ?? 0}
-                                        className="h-1.5 flex-1"
+                                        className="h-1.5 flex-1 [&_[data-slot=progress-indicator]]:bg-status-done"
                                         aria-label={t(
                                           "territory.completed",
                                           "Completed"

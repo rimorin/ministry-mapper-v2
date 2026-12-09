@@ -116,6 +116,12 @@ const TerritoryPolygonDrawer = ({
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
+      // The address search stays on the map while drawing; its keys are text.
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest("input, textarea")
+      )
+        return;
       if (e.key === "Escape") {
         e.preventDefault(); // Prevent modal from closing
         onCancel();

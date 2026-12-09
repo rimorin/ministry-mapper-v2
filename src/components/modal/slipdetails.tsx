@@ -90,8 +90,7 @@ const ConfirmSlipDetails = NiceModal.create(
 
     useEffect(() => {
       if (!offersMembers) return;
-      // Its own request key, so another screen's roster load cannot cancel it.
-      loadCongregationMembers(policy.congregation, "-slip")
+      loadCongregationMembers(policy.congregation, "slip")
         .then((loaded) => {
           setMembers(loaded.members);
           if (loaded.linksLoaded) setSeenLinks(heldLinks(loaded.members));
@@ -183,7 +182,7 @@ const ConfirmSlipDetails = NiceModal.create(
           if (assignees.length > 0) {
             const fresh = await loadCongregationMembers(
               policy.congregation,
-              "-check"
+              "slip-check"
             ).catch(() => null);
             if (fresh?.linksLoaded) {
               const given = seenLinks

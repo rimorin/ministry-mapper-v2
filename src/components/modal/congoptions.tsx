@@ -3,6 +3,7 @@ import "../../css/sortable.css";
 import { Info, GripVertical, Trash2, Plus, ListPlus } from "lucide-react";
 
 import { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -413,33 +414,28 @@ const UpdateCongregationOptions = NiceModal.create(
       ignoreAbort(getHHOptions)();
     }, [currentCongregation]);
 
-    useEffect(() => {
-      if (options.length > 0 && options[options.length - 1]?.isNew) {
-        listEndRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "end"
-        });
-      }
-    }, [options]);
-
     const addNewOption = () => {
       const nextSequence =
         options.length > 0
           ? Math.max(...options.map((opt) => opt.sequence)) + 1
           : 1;
-      setOptions([
-        ...options,
-        {
-          id: `new-${Date.now()}`,
-          code: "",
-          description: "",
-          isCountable: true,
-          isDefault: false,
-          sequence: nextSequence,
-          isNew: true,
-          isDeleted: false
-        }
-      ]);
+      // Rendered at once so the new row is there to scroll to.
+      flushSync(() =>
+        setOptions([
+          ...options,
+          {
+            id: `new-${Date.now()}`,
+            code: "",
+            description: "",
+            isCountable: true,
+            isDefault: false,
+            sequence: nextSequence,
+            isNew: true,
+            isDeleted: false
+          }
+        ])
+      );
+      listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     };
 
     const visibleOptions = options.filter((opt) => !opt.isDeleted);

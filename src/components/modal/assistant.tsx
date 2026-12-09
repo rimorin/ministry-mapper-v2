@@ -27,7 +27,7 @@ import {
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
-import { messageEnter } from "@/lib/motion";
+import { fadeSlideUp } from "@/lib/motion";
 import { AssistantIcon } from "@/components/common/assistant-icon";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
 import {
@@ -84,7 +84,6 @@ import {
   pastedAsFile,
   readAttachedFile
 } from "../../utils/attachedFile";
-import { STEADY_HOVER } from "./assistant-shared";
 import { pickStarters } from "./assistant-suggestions";
 import LinkDateFormatter from "../../utils/helpers/linkdateformatter";
 import {
@@ -451,7 +450,6 @@ export const AssistantChat = ({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className={STEADY_HOVER}
             aria-label={t("assistant.closePanel", "Close assistant")}
             onClick={onClose}
           >
@@ -518,7 +516,7 @@ export const AssistantChat = ({
                           className="flex flex-col gap-3"
                           initial={turn.askedAt ? false : "hidden"}
                           animate="show"
-                          variants={messageEnter}
+                          variants={fadeSlideUp}
                         >
                           <Message align="end">
                             <MessageContent>
@@ -659,7 +657,6 @@ export const AssistantChat = ({
                   variant="outline"
                   size="sm"
                   className={cn(
-                    STEADY_HOVER,
                     "shrink-0",
                     docked &&
                       "h-auto max-w-full py-1.5 text-left whitespace-normal"
@@ -688,7 +685,7 @@ export const AssistantChat = ({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  className={cn(STEADY_HOVER, "rounded-full")}
+                  className="rounded-full"
                   aria-label={t(
                     "assistant.view.leaveOut",
                     "Do not use what is open"
@@ -703,10 +700,7 @@ export const AssistantChat = ({
                 type="button"
                 variant="ghost"
                 size="xs"
-                className={cn(
-                  STEADY_HOVER,
-                  "self-start text-xs text-muted-foreground"
-                )}
+                className="self-start text-xs text-muted-foreground"
                 onClick={() => setLeftOut(undefined)}
               >
                 <Eye />
@@ -725,7 +719,7 @@ export const AssistantChat = ({
                 type="button"
                 variant="ghost"
                 size="xs"
-                className={cn(STEADY_HOVER, "rounded-full")}
+                className="rounded-full"
                 disabled={!isOnline}
                 onClick={() => void explainLocation(updateLocation())}
               >
@@ -735,7 +729,7 @@ export const AssistantChat = ({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                className={cn(STEADY_HOVER, "rounded-full")}
+                className="rounded-full"
                 aria-label={t(
                   "assistant.location.stop",
                   "Stop sharing your location"
@@ -878,7 +872,7 @@ export const AssistantChat = ({
                 type="button"
                 size="icon-sm"
                 variant="ghost"
-                className={cn(STEADY_HOVER, "rounded-full")}
+                className="rounded-full"
                 disabled={!isOnline || busy}
                 onClick={() => attachInputRef.current?.click()}
                 aria-label={t("assistant.attach", "Attach a photo or file")}
@@ -890,7 +884,7 @@ export const AssistantChat = ({
                   type="button"
                   size="icon-sm"
                   variant="default"
-                  className={cn(STEADY_HOVER, "ml-auto rounded-full")}
+                  className="ml-auto rounded-full"
                   onClick={() => {
                     setStoppedTurn(
                       turns.find((turn) => turn.status === "pending")?.id
@@ -906,7 +900,7 @@ export const AssistantChat = ({
                   type="submit"
                   size="icon-sm"
                   variant="default"
-                  className={cn(STEADY_HOVER, "ml-auto rounded-full")}
+                  className="ml-auto rounded-full"
                   disabled={!canSend}
                   aria-label={t("assistant.send", "Send")}
                 >

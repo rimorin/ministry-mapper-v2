@@ -50,7 +50,8 @@ describe("VersionDisplay", () => {
     expect(versionDiv).toHaveClass(
       "text-muted-foreground",
       "opacity-25",
-      "m-2"
+      "bottom-[max(0.5rem,env(safe-area-inset-bottom))]",
+      "right-[max(0.5rem,env(safe-area-inset-right))]"
     );
   });
 });

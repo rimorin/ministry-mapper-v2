@@ -11,6 +11,8 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
+import { instructions } from "@vite-pwa/assets-generator/api/instructions";
+import assetsConfig from "../pwa-assets.config.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRAND = path.join(ROOT, "brand");
@@ -23,6 +25,23 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon"
 };
+// iPhone and iPad launch screens as the icon generator names and links them:
+// each size, upright and sideways, light and dark. iOS picks one by the media
+// query on its link in index.html.
+const splashScreens = async (basePath) =>
+  Object.values(
+    (
+      await instructions({
+        imageResolver: () => fs.readFileSync(path.join(BRAND, "logo.svg")),
+        imageName: "logo.svg",
+        preset: assetsConfig.preset,
+        htmlLinks: { xhtml: false, includeId: false },
+        basePath,
+        resolveSvgName: (name) => name
+      })
+    ).appleSplashScreen
+  );
+const SPLASH = await splashScreens("/");
 // Everything uploaded: the master, the tab icon built from it, and what the
 // icon generator writes (see pwa-assets.config.js).
 const FILES = [
@@ -35,7 +54,8 @@ const FILES = [
   "pwa-192x192.png",
   "pwa-512x512.png",
   "og-image-1200x630.png",
-  "badge-96x96.png"
+  "badge-96x96.png",
+  ...SPLASH.map((splash) => splash.name)
 ];
 // Google shows this on its "Sign in with Google" screen. It is uploaded by hand
 // in Google Cloud, not to R2: square, 120 px, under 1 MB.
@@ -266,15 +286,37 @@ async function main() {
   }
   step("Every file loads through Cloudflare");
 
-  const previous = JSON.parse(read("brand/release.json")).folder;
-  write("brand/release.json", `${JSON.stringify({ folder }, null, 2)}\n`);
+  // The generator marks only the dark ones; marking the light ones too means
+  // each phone matches exactly one, whichever match iOS takes.
+  const splashLinks = (await splashScreens(`${base}/`))
+    .map(
+      ({ name, link }) =>
+        `    ${name.includes("-light-") ? link.replace("screen and", "screen and (prefers-color-scheme: light) and") : link}`
+    )
+    .join("\n");
+  const splashBlock =
+    /(<!-- splash:start -->)[\s\S]*?(\n\s*<!-- splash:end -->)/;
   const pointer = /https:\/\/assets\.ministry-mapper\.com\/brand\/[^/"]+\//g;
-  for (const file of POINTERS) {
+  // Every file is checked before any is written, so a failure leaves none of
+  // them pointing at the new folder.
+  const updated = POINTERS.map((file) => {
     const text = read(file);
     if (!text.match(pointer))
       fail(`${file} has no ${HOST}/brand/ address to update.`);
-    write(file, text.replace(pointer, `${base}/`));
-  }
+    if (file === "index.html" && !splashBlock.test(text))
+      fail(
+        "index.html has no <!-- splash:start --> … <!-- splash:end --> block."
+      );
+    return [
+      file,
+      text
+        .replace(splashBlock, `$1\n${splashLinks}$2`)
+        .replace(pointer, `${base}/`)
+    ];
+  });
+  const previous = JSON.parse(read("brand/release.json")).folder;
+  write("brand/release.json", `${JSON.stringify({ folder }, null, 2)}\n`);
+  for (const [file, text] of updated) write(file, text);
   step(`Pointed the app at ${folder}`);
 
   console.log(

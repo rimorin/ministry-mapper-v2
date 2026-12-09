@@ -751,16 +751,6 @@ describe("AssistantModal", () => {
     );
     await screen.findByText("You have 30 territories.");
 
-    // The app's buttons lift on hover, which flickers under a pointer resting
-    // on the edge; the panel's buttons must not lift.
-    const suggestion = screen.getByRole("button", {
-      name: "Which territories are not started?"
-    });
-    expect(suggestion.className).toContain(
-      "hover:not-aria-[haspopup]:translate-y-0"
-    );
-    expect(suggestion.className).not.toContain("-translate-y-0.5");
-
     await userEvent.click(
       screen.getByRole("button", { name: "Which territories are not started?" })
     );

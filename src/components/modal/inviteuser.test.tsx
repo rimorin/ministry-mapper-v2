@@ -362,7 +362,7 @@ describe("InviteUser", () => {
 
     await screen.findByRole("heading", { name: "Add member" });
 
-    expect(pb.groups).toHaveBeenCalledWith("cong1");
+    expect(pb.groups).toHaveBeenCalledWith("cong1", "invite");
     expect(screen.queryByText("Groups")).not.toBeInTheDocument();
   });
 

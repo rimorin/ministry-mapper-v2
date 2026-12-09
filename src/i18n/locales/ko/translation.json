@@ -237,6 +237,7 @@
     "delete": "삭제",
     "notes": "메모",
     "updatedByOn": "{{date}}에 {{user}}가 업데이트",
+    "updatedAgoBy": "{{time}} {{user}}가 업데이트",
     "locationWithName": "{{name}} 위치",
     "propertyNumber": "속성 번호",
     "createAddress": "{{name}}에 부동산 추가",

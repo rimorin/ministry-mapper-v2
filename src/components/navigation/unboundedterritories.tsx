@@ -36,14 +36,14 @@ const UnboundedTerritories = ({
 
   return (
     <Popover>
-      <PopoverTrigger className="flex max-w-60 items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning shadow-[0_0.125rem_0.25rem_rgba(0,0,0,0.075)]">
+      <PopoverTrigger className="flex max-w-60 items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning shadow-xs">
         <TriangleAlert className="size-4 shrink-0" />
         <span className="shrink-0 font-semibold">
           {t("territory.noBoundary", "No boundary")}
         </span>
-        <span className="min-w-0 truncate font-bold">{inlineCodes}</span>
+        <span className="min-w-0 truncate font-semibold">{inlineCodes}</span>
         {hiddenCount > 0 && (
-          <span className="shrink-0 font-bold">+{hiddenCount}</span>
+          <span className="shrink-0 font-semibold">+{hiddenCount}</span>
         )}
       </PopoverTrigger>
       <PopoverContent side="top" align="end" className="gap-2 p-2">

@@ -1548,6 +1548,44 @@ describe("useAssistant record proposals", () => {
     expect(hook.result.current.turns[0].actions?.p1.status).toBe("failed");
   });
 
+  it("keeps the new congregation's roster when the old one replies late", async () => {
+    flag.publisherRole = true;
+    let finishFirst!: (members: unknown) => void;
+    membersMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishFirst = resolve;
+      })
+    );
+    membersMock.mockResolvedValueOnce([{ id: "b1", name: "Bea" }]);
+    const p = proposal({
+      kind: "share_link",
+      from: "",
+      to: "",
+      value: "John Tan",
+      previous: undefined,
+      linkType: "normal",
+      hours: 4,
+      people: [{ name: "John Tan" }]
+    });
+    callFunctionMock.mockResolvedValue(
+      answer({ questionId: "q1", proposals: [p] })
+    );
+    const first = nextCongregation();
+    const second = nextCongregation();
+    const hook = renderHook(({ id }) => useAssistant(id), {
+      initialProps: { id: first }
+    });
+    await act(() => hook.result.current.ask("Give it out"));
+    hook.rerender({ id: second });
+    await act(() => hook.result.current.ask("Give it out"));
+    await waitFor(() => expect(hook.result.current.members).toHaveLength(1));
+
+    await act(async () => finishFirst([{ id: "a1", name: "Al" }]));
+
+    expect(hook.result.current.members).toEqual([{ id: "b1", name: "Bea" }]);
+    flag.publisherRole = false;
+  });
+
   it("leaves pairings alone when the roster never loaded", async () => {
     flag.publisherRole = true;
     membersMock.mockRejectedValue(new Error("offline"));

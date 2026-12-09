@@ -100,7 +100,7 @@ const MapView: React.FC<MapViewProps> = ({
   const defaultCenter = sortedAddressList[0].coordinates || DEFAULT_COORDINATES;
 
   return (
-    <div className="relative z-0 min-h-0 w-full flex-1 overflow-hidden rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.12)]">
+    <div className="relative z-0 min-h-0 w-full flex-1 overflow-hidden rounded-xl shadow-md">
       <MapContainer
         center={[defaultCenter.lat, defaultCenter.lng]}
         zoom={18}
@@ -201,7 +201,7 @@ const MapView: React.FC<MapViewProps> = ({
                   the glyph and colour its status uses on the unit tiles. */}
               <div className="grid grid-cols-2 divide-x">
                 <div className="flex flex-col items-center py-3">
-                  <span className="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-status-notdone">
+                  <span className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-status-notdone">
                     <Circle className="size-4 shrink-0" aria-hidden="true" />
                     {selectedAddress.aggregates.notDone}
                   </span>
@@ -210,7 +210,7 @@ const MapView: React.FC<MapViewProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-col items-center py-3">
-                  <span className="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-status-nothome">
+                  <span className="flex items-center gap-1.5 text-2xl font-semibold tabular-nums text-status-nothome">
                     <NotHomeIcon iconClassName="size-4 shrink-0" />
                     {selectedAddress.aggregates.notHome}
                   </span>

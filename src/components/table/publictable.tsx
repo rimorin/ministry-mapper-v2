@@ -7,7 +7,7 @@ import {
   unitDetails
 } from "../../utils/interface";
 import { isEndgame, type Policy } from "../../utils/policies";
-import AddressStatus, { PendingSyncDot } from "./address";
+import AddressStatus, { PendingSyncDot, RemoteChangeTint } from "./address";
 import {
   DEFAULT_AGGREGATES,
   DEFAULT_FLOOR_PADDING,
@@ -18,13 +18,7 @@ import ZeroPad from "../../utils/helpers/zeropad";
 import * as m from "motion/react-m";
 import GenericButton from "../navigation/button";
 import ComponentAuthorizer from "../navigation/authorizer";
-import {
-  diagonalCell,
-  columnHeader,
-  rowHeader,
-  duration,
-  PAGE_ENTER_DELAY
-} from "@/lib/motion";
+import { diagonalCell, columnHeader, rowHeader } from "@/lib/motion";
 import useNextAvailable from "../../hooks/useNextAvailable";
 import useCanScrollRight from "../../hooks/useCanScrollRight";
 import NextAvailable from "./nextavailable";
@@ -42,6 +36,7 @@ interface FloorRowProps {
   isFiltered: boolean;
   isMatch: (unit: unitDetails) => boolean;
   pendingAddressIds?: Set<string>;
+  savedCopy?: boolean;
   targetId?: string;
   handleUnitStatusUpdate: (event: React.MouseEvent<HTMLElement>) => void;
   handleFloorDelete?: (event: React.MouseEvent<HTMLElement>) => void;
@@ -59,6 +54,7 @@ const FloorRow = ({
   isFiltered,
   isMatch,
   pendingAddressIds,
+  savedCopy,
   targetId,
   handleUnitStatusUpdate,
   handleFloorDelete
@@ -118,7 +114,7 @@ const FloorRow = ({
         <m.td
           key={`td-${item.floor}-${element.number}`}
           className={cn(
-            "map-cell",
+            "map-cell relative isolate",
             isFiltered
               ? isMatch(element) && "address-match"
               : policy?.getUnitColor(element, endgame),
@@ -134,6 +130,14 @@ const FloorRow = ({
           initial="hidden"
           animate="show"
         >
+          {isMatch(element) && (
+            <RemoteChangeTint
+              status={element.status}
+              updated={element.updated}
+              byMe={!!policy?.isOwnChange(element)}
+              savedCopy={savedCopy}
+            />
+          )}
           <div
             className={cn(
               "relative w-full h-full",
@@ -163,6 +167,7 @@ const PublicTerritoryTable = ({
   policy,
   maxUnitLength,
   pendingAddressIds,
+  savedCopy,
   handleUnitStatusUpdate,
   handleFloorDelete,
   handleUnitDelete
@@ -199,13 +204,10 @@ const PublicTerritoryTable = ({
                 <m.th
                   scope="col"
                   className="sticky-top-cell sticky-left-cell sticky-corner"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{
-                    duration: duration.base,
-                    ease: "linear",
-                    delay: PAGE_ENTER_DELAY
-                  }}
+                  custom={{ row: 0, col: 0 }}
+                  variants={diagonalCell}
+                  initial="hidden"
+                  animate="show"
                 />
                 {floorDetails?.units.map((item, index) => (
                   <m.th
@@ -254,6 +256,7 @@ const PublicTerritoryTable = ({
                   isFiltered={isFiltered}
                   isMatch={isMatch}
                   pendingAddressIds={pendingAddressIds}
+                  savedCopy={savedCopy}
                   targetId={targetId}
                   handleUnitStatusUpdate={handleUnitStatusUpdate}
                   handleFloorDelete={handleFloorDelete}

@@ -70,7 +70,9 @@ describe("ChangeAssignees", () => {
       name: "Search members"
     });
     expect(screen.getByText("Sam Lee")).toBeInTheDocument();
-    await waitFor(() => expect(membersMock).toHaveBeenCalledWith("cong1"));
+    await waitFor(() =>
+      expect(membersMock).toHaveBeenCalledWith("cong1", "change-members")
+    );
 
     await user.type(input, "rita@{Enter}");
     await user.click(screen.getByRole("button", { name: "Save" }));

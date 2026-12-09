@@ -48,7 +48,7 @@ const MapProgressStats = ({
         >
           <div
             className={cn(
-              "flex items-center justify-center gap-1 font-bold tabular-nums",
+              "flex items-center justify-center gap-1 font-semibold tabular-nums",
               tone,
               size === "lg" ? "text-xl" : "text-sm"
             )}

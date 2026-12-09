@@ -40,7 +40,7 @@ describe("getCongregationMembers", () => {
     );
     const { default: getCongregationMembers } =
       await import("./getcongregationmembers");
-    return getCongregationMembers("cong1");
+    return getCongregationMembers("cong1", "test");
   };
 
   it("leaves out accounts that cannot sign in", async () => {
@@ -101,7 +101,7 @@ describe("getCongregationMembers", () => {
     const { default: getCongregationMembers } =
       await import("./getcongregationmembers");
 
-    expect(await getCongregationMembers("cong1")).toEqual([
+    expect(await getCongregationMembers("cong1", "test")).toEqual([
       expect.objectContaining({ name: "Ann", maps: [], groups: [] })
     ]);
   });

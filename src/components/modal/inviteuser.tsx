@@ -92,7 +92,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
 
   React.useEffect(() => {
     if (!isPublisherRoleEnabled || !congregation) return;
-    getCongregationGroups(congregation)
+    getCongregationGroups(congregation, "invite")
       .then(setGroups)
       .catch(() => {});
   }, [isPublisherRoleEnabled, congregation]);

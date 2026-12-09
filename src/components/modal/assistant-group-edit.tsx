@@ -15,7 +15,6 @@ import {
   namesOf,
   type CongregationMember
 } from "../../utils/helpers/getcongregationmembers";
-import { STEADY_HOVER } from "./assistant-shared";
 
 interface AssistantGroupEditProps {
   proposal: AssistantProposal;
@@ -99,7 +98,6 @@ const AssistantGroupEdit = ({
                 type="button"
                 variant="outline"
                 size="xs"
-                className={STEADY_HOVER}
                 onClick={() => setChosen([...chosen, member.id])}
               >
                 <Plus />

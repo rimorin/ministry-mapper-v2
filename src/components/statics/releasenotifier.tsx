@@ -1,25 +1,26 @@
-import { useEffect, useRef } from "react";
-import NiceModal from "@ebay/nice-modal-react";
+import { lazy, useEffect, useRef } from "react";
 import { useReleaseNotesContext } from "../middlewares/releasenotescontext";
+import { useModalManagement } from "../../hooks/useModalManagement";
+
+const ReleaseNotesModal = lazy(() => import("../modal/releasenotes"));
 
 const MAX_POPUP_RELEASES = 3;
 
 export function ReleaseNotifier() {
   const { hasNewReleases, newReleases, isLoading, markAsSeen } =
     useReleaseNotesContext();
+  const { showModal } = useModalManagement();
   const hasOpened = useRef(false);
 
   useEffect(() => {
     if (!isLoading && hasNewReleases && !hasOpened.current) {
       hasOpened.current = true;
-      import("../modal/releasenotes").then(({ default: ReleaseNotesModal }) => {
-        NiceModal.show(ReleaseNotesModal, {
-          releases: newReleases.slice(0, MAX_POPUP_RELEASES),
-          onSeen: markAsSeen
-        });
+      showModal(ReleaseNotesModal, {
+        releases: newReleases.slice(0, MAX_POPUP_RELEASES),
+        onSeen: markAsSeen
       });
     }
-  }, [isLoading, hasNewReleases, newReleases, markAsSeen]);
+  }, [isLoading, hasNewReleases, newReleases, markAsSeen, showModal]);
 
   return null;
 }

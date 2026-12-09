@@ -20,9 +20,9 @@ self.addEventListener("push", (event) => {
       body: notification.body,
       tag: notification.tag,
       lang: notification.lang,
-      icon: "https://assets.ministry-mapper.com/brand/304622786f/pwa-192x192.png",
+      icon: "https://assets.ministry-mapper.com/brand/a71911ad76/pwa-192x192.png",
       badge:
-        "https://assets.ministry-mapper.com/brand/304622786f/badge-96x96.png",
+        "https://assets.ministry-mapper.com/brand/a71911ad76/badge-96x96.png",
       data: { navigate: notification.navigate }
     })
   );

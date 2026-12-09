@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Check, Ban, X, StickyNote } from "lucide-react";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
-import { duration, springPop } from "@/lib/motion";
+import { iconSwap, remoteChangeTint } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { STATUS_CODES } from "../../utils/constants";
 import { type unitProps } from "../../utils/interface";
 import NotHomeIcon from "./nothome";
@@ -9,24 +11,13 @@ import NotHomeIcon from "./nothome";
 const StatusIcon = ({ status }: { status: string }) => {
   switch (status) {
     case STATUS_CODES.DONE:
-      return <Check className="size-6 text-status-done stroke-[3]" />;
+      return <Check className="size-6 text-status-done stroke-[2.5]" />;
     case STATUS_CODES.DO_NOT_CALL:
-      return <Ban className="size-5 text-status-dnc stroke-[3]" />;
+      return <Ban className="size-5 text-status-dnc stroke-[2.5]" />;
     default:
       return null;
   }
 };
-
-const statusMotion = {
-  initial: { opacity: 0, scale: 0 },
-  animate: { opacity: 1, scale: 1 },
-  exit: {
-    opacity: 0,
-    scale: 0.4,
-    transition: { duration: duration.fast, ease: "easeIn" }
-  },
-  transition: springPop
-} as const;
 
 const MAX_VISIBLE_TYPES = 2;
 
@@ -53,15 +44,21 @@ const AddressStatus = (props: unitProps) => {
         <m.div
           key="invalid"
           className="flex items-center justify-center w-full h-full"
-          {...statusMotion}
+          variants={iconSwap}
+          initial="hidden"
+          animate="show"
+          exit="exit"
         >
-          <X className="size-5 text-status-invalid stroke-[3]" />
+          <X className="size-5 text-status-invalid stroke-[2.5]" />
         </m.div>
       ) : (
         <m.div
           key={currentStatus}
           className="flex flex-col items-center justify-center gap-0.5 w-full h-full py-1"
-          {...statusMotion}
+          variants={iconSwap}
+          initial="hidden"
+          animate="show"
+          exit="exit"
         >
           <div className="flex items-center justify-center">
             {isNotHome ? (
@@ -81,13 +78,13 @@ const AddressStatus = (props: unitProps) => {
               {visible.map((t) => (
                 <span
                   key={t.id}
-                  className="text-sm leading-none bg-foreground/15 border border-foreground/20 text-foreground font-bold px-1.5 py-0.5 rounded min-w-5 text-center"
+                  className="text-sm leading-none bg-foreground/15 border border-foreground/20 text-foreground font-semibold px-1.5 py-0.5 rounded min-w-5 text-center"
                 >
                   {t.code}
                 </span>
               ))}
               {overflow > 0 && (
-                <span className="text-sm leading-none text-foreground font-bold">
+                <span className="text-sm leading-none text-foreground font-semibold">
                   +{overflow}
                 </span>
               )}
@@ -108,3 +105,57 @@ export const PendingSyncDot = () => (
     className="pointer-events-none absolute top-[3px] right-[3px] size-[7px] rounded-full bg-info"
   />
 );
+
+const TINT: Record<string, string> = {
+  [STATUS_CODES.DEFAULT]: "bg-status-notdone/20",
+  [STATUS_CODES.DONE]: "bg-status-done/25",
+  [STATUS_CODES.NOT_HOME]: "bg-status-nothome/25",
+  [STATUS_CODES.DO_NOT_CALL]: "bg-status-dnc/25",
+  [STATUS_CODES.INVALID]: "bg-status-invalid/25"
+};
+
+// Someone else changed the unit when its status and the server's time change
+// together: your own tap changes only the status, and its echo only the time.
+// Only between two live lists: the one that replaces a saved copy brings every
+// change since the copy was saved, none of them just made.
+export const RemoteChangeTint = ({
+  status,
+  updated,
+  byMe,
+  savedCopy = false
+}: {
+  status: string;
+  updated?: number;
+  byMe: boolean;
+  savedCopy?: boolean;
+}) => {
+  const [seen, setSeen] = useState({ status, updated, savedCopy });
+  const [flash, setFlash] = useState(0);
+  if (
+    seen.status !== status ||
+    seen.updated !== updated ||
+    seen.savedCopy !== savedCopy
+  ) {
+    setSeen({ status, updated, savedCopy });
+    if (
+      !byMe &&
+      !seen.savedCopy &&
+      seen.status !== status &&
+      seen.updated !== updated
+    ) {
+      setFlash(flash + 1);
+    }
+  }
+  if (!flash) return null;
+
+  return (
+    <m.span
+      key={flash}
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 -z-10", TINT[status])}
+      variants={remoteChangeTint}
+      animate="show"
+      onAnimationComplete={() => setFlash(0)}
+    />
+  );
+};

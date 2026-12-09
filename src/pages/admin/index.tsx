@@ -214,7 +214,7 @@ function Admin({ user }: adminProps) {
 
   const {
     selectedTerritory,
-    setSelectedTerritory,
+    setSelectedTerritoryId,
     territories,
     setTerritories,
     showTerritoryListing,
@@ -275,7 +275,7 @@ function Admin({ user }: adminProps) {
     setDefaultExpiryHours,
     setPolicy,
     setTerritories,
-    setSelectedTerritory,
+    setSelectedTerritoryId,
     setTerritoryCodeCache,
     setUserAccessLevel,
     notifyError,
@@ -749,7 +749,9 @@ function Admin({ user }: adminProps) {
       mutObs?.disconnect();
       container?.removeEventListener("scroll", handleContainerScroll);
     };
-  }, [selectedTerritory.id, setShowBkTopButton]);
+    // The list remounts when the view switches to the map or to My Maps and
+    // back, so the listener has to move to the new one.
+  }, [selectedTerritory.id, isMapView, showPublisherView, setShowBkTopButton]);
 
   const checkMapsOnRealtimeUpdate = () => {
     checkForMaps(congregationCode);
@@ -808,16 +810,10 @@ function Admin({ user }: adminProps) {
     } else {
       setupMaps(selectedTerritory.id);
     }
-    const selectedTerritoryData = territories.get(selectedTerritory.id);
-    setSelectedTerritory((prev) => ({
-      ...prev,
-      code: selectedTerritoryData?.code,
-      name: selectedTerritoryData?.name
-    }));
     return () => {
       setSortedAddressList([]);
     };
-    // eslint-disable-next-line @eslint-react/exhaustive-deps -- React Compiler memoizes dependencies; territories read via closure
+    // eslint-disable-next-line @eslint-react/exhaustive-deps -- runs only when the selected territory changes
   }, [selectedTerritory.id]);
 
   useRealtimeSubscription(

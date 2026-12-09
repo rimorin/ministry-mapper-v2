@@ -1,23 +1,17 @@
-import { useEffect, useState } from "react";
-import { useSpring, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { useEffect } from "react";
+import { useReducedMotion, useSpring, useTransform } from "motion/react";
 
-export default function useAnimatedCounter(target: number): number {
+// Render the result as the only child of an m.* element: Motion then writes
+// each frame straight to the text, without re-rendering React.
+export default function useAnimatedCounter(target: number) {
   const shouldReduceMotion = useReducedMotion();
   const spring = useSpring(target, { visualDuration: 0.4, bounce: 0 });
-  const [displayed, setDisplayed] = useState(target);
 
+  // MotionConfig's reducedMotion covers m.* animations, not useSpring.
   useEffect(() => {
-    // Always keep the spring in sync so it has the right value if reducedMotion
-    // turns off at runtime. But if motion is reduced, bypass the spring output
-    // and jump straight to target — MotionConfig reducedMotion="user" only
-    // suppresses transform/layout animations on m.* components, not useSpring.
-    spring.set(target);
-    if (shouldReduceMotion) setDisplayed(target);
+    if (shouldReduceMotion) spring.jump(target);
+    else spring.set(target);
   }, [target, spring, shouldReduceMotion]);
 
-  useMotionValueEvent(spring, "change", (value) => {
-    if (!shouldReduceMotion) setDisplayed(Math.round(value));
-  });
-
-  return displayed;
+  return useTransform(() => Math.round(spring.get()));
 }

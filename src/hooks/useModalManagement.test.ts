@@ -11,11 +11,6 @@ vi.mock("@ebay/nice-modal-react", () => {
   };
 });
 
-// Mock SuspenseComponent
-vi.mock("../components/utils/suspense", () => ({
-  default: (component: React.ComponentType) => component
-}));
-
 // Import after mocks
 const { useModalManagement } = await import("./useModalManagement");
 const ModalManager = (await import("@ebay/nice-modal-react")).default;
@@ -42,7 +37,10 @@ describe("useModalManagement", () => {
 
       result.current.showModal(MockComponent, props);
 
-      expect(ModalManager.show).toHaveBeenCalledWith(MockComponent, props);
+      expect(ModalManager.show).toHaveBeenCalledWith(
+        expect.any(Function),
+        props
+      );
     });
 
     it("should handle lazy loaded components", () => {

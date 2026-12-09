@@ -44,7 +44,7 @@ const TopNavbar = ({
         ) : (
           <AppLogo className="size-7" />
         )}
-        <span className="font-bold fluid-text min-w-0 flex-1 line-clamp-2">
+        <span className="font-semibold fluid-text min-w-0 flex-1 line-clamp-2">
           {title}
         </span>
         {pendingCount > 0 && (

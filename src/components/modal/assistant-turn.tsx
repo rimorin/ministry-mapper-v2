@@ -61,12 +61,7 @@ import AssistantMapDetail from "./assistant-map-detail";
 import { AnswerReveal } from "./assistant-reveal";
 import { downloadCsv, toCsv, toTsv } from "../../utils/tableExport";
 import AssistantChart from "./assistant-chart";
-import {
-  KIND_ICONS,
-  STEADY_HOVER,
-  useValueLabel,
-  weekdayName
-} from "./assistant-shared";
+import { KIND_ICONS, useValueLabel, weekdayName } from "./assistant-shared";
 import { usesLocation } from "../../utils/assistantActions";
 import { isLinkProposal } from "../../hooks/useAssistant";
 import type useAssistant from "../../hooks/useAssistant";
@@ -129,7 +124,6 @@ export const IconAction = ({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className={STEADY_HOVER}
           aria-label={label}
           {...props}
         />
@@ -364,7 +358,7 @@ const AssistantReply = ({
             type="button"
             variant="outline"
             size="sm"
-            className={cn(STEADY_HOVER, "self-start")}
+            className="self-start"
             onClick={() =>
               onShowPlace({
                 kind: "nearby",
@@ -429,7 +423,7 @@ const AssistantReply = ({
               type="button"
               variant="link"
               size="sm"
-              className={cn(STEADY_HOVER, "h-auto p-0 text-xs")}
+              className="h-auto p-0 text-xs"
               onClick={() =>
                 setFullTables((previous) => {
                   const next = new Set(previous);
@@ -560,7 +554,6 @@ const AssistantReply = ({
         type="button"
         variant="ghost"
         size="sm"
-        className={STEADY_HOVER}
         autoFocus={focusRetry && turn.status === "stopped"}
         aria-label={t("assistant.retryQuestion", "Try again: {{question}}", {
           question: turn.question
@@ -747,7 +740,6 @@ const AssistantReply = ({
                           type="button"
                           variant="outline"
                           size="xs"
-                          className={STEADY_HOVER}
                           onClick={() => explainRating(turn.id, reason)}
                         >
                           {t(
@@ -765,7 +757,7 @@ const AssistantReply = ({
               <Button
                 type="button"
                 size="sm"
-                className={cn(STEADY_HOVER, "self-start")}
+                className="self-start"
                 disabled={!isOnline || busy || confirmingAll}
                 onClick={() => void confirmAll(waitingLinks)}
               >
@@ -818,7 +810,7 @@ const AssistantReply = ({
               <Button
                 type="button"
                 size="sm"
-                className={cn(STEADY_HOVER, "self-start")}
+                className="self-start"
                 disabled={!isOnline}
                 onClick={() => void onShareLocation(turn.id)}
               >
@@ -836,10 +828,7 @@ const AssistantReply = ({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className={cn(
-                      STEADY_HOVER,
-                      "h-auto py-1.5 text-left whitespace-normal"
-                    )}
+                    className="h-auto py-1.5 text-left whitespace-normal"
                     disabled={!isOnline}
                     onClick={() => onSend(suggestion)}
                   >

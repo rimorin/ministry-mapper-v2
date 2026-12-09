@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { duration, tapFeedback, enterTransition } from "@/lib/motion";
+import { iconSwap } from "@/lib/motion";
 import useAnimatedCounter from "../hooks/useAnimatedCounter";
 import { configureHeader, clearHeader, getUser } from "../utils/pocketbase";
 import { ReleaseNotifier } from "../components/statics/releasenotifier";
@@ -252,7 +252,7 @@ const Map = () => {
   }
 
   const navItemBaseClass =
-    "flex min-w-0 flex-1 cursor-pointer select-none flex-col items-center gap-1.5 px-1 py-3 text-center text-xs whitespace-nowrap transition-[background-color,box-shadow,border-radius] duration-150 ease-in motion-reduce:transition-none hover:rounded-[5px] hover:bg-primary/10 hover:ring-[5px] hover:ring-primary/10 focus-visible:rounded-[5px]";
+    "flex min-w-0 flex-1 cursor-pointer select-none flex-col items-center gap-1.5 px-1 py-3 text-center text-xs whitespace-nowrap transition-[background-color,box-shadow,border-radius,scale] duration-150 ease-out motion-reduce:transition-none active:not-aria-[haspopup]:scale-[0.97] hover:rounded-[5px] hover:bg-primary/10 hover:ring-[5px] hover:ring-primary/10 focus-visible:rounded-[5px]";
   // For the buttons that need the server. Filter and theme work on the phone.
   const navItemClass = cn(
     navItemBaseClass,
@@ -335,18 +335,17 @@ const Map = () => {
                   target: nextSlot,
                   surface: "publisher",
                   renderButton: (onClick) => (
-                    <m.button
+                    <button
                       type="button"
                       className={navItemBaseClass}
                       onClick={onClick}
                       aria-label={t("navigation.nextAddress", "Next address")}
-                      whileTap={tapFeedback}
                     >
                       <LocateFixed className="size-5" />
                       <span className="text-xs leading-none">
                         {t("navigation.next", "Next")}
                       </span>
-                    </m.button>
+                    </button>
                   )
                 }}
               >
@@ -370,7 +369,6 @@ const Map = () => {
           aria-label="Map actions"
           initial={{ y: 32, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={enterTransition}
         >
           {/* Capped so the controls stay together on tablets and desktops instead
               of spreading across the screen. */}
@@ -382,12 +380,12 @@ const Map = () => {
                     {t("navigation.progress", "Progress")}
                   </span>
                   <span className="text-xs font-semibold tabular-nums">
-                    {`${animatedProgress}%`}
+                    <m.span>{animatedProgress}</m.span>%
                   </span>
                 </div>
                 <Progress
                   value={mapDetails.aggregates.value}
-                  className="h-1.5"
+                  className="h-1.5 [&_[data-slot=progress-indicator]]:bg-status-done"
                 />
                 {showBreakdown && (notDoneCount > 0 || notHomeCount > 0) && (
                   <span className="text-xs text-muted-foreground">
@@ -408,12 +406,11 @@ const Map = () => {
               </div>
             )}
             <div className="flex items-stretch justify-between px-2">
-              <m.button
+              <button
                 type="button"
                 className={navItemClass}
                 onClick={handleMessageClick}
                 aria-label={t("common.messages", "Messages")}
-                whileTap={tapFeedback}
               >
                 {lastStaffMessage > messagesSeen ? (
                   <MessageSquareDot className="size-5 [&>circle]:fill-(--mm-warning) [&>circle]:stroke-(--mm-warning)" />
@@ -423,9 +420,9 @@ const Map = () => {
                 <span className="text-xs leading-none">
                   {t("common.messages", "Messages")}
                 </span>
-              </m.button>
+              </button>
               {isSingleStory && (
-                <m.button
+                <button
                   type="button"
                   className={navItemClass}
                   onClick={toggleMapView}
@@ -434,17 +431,16 @@ const Map = () => {
                       ? t("navigation.listView", "List View")
                       : t("navigation.mapView", "Map View")
                   }
-                  whileTap={tapFeedback}
                 >
                   <AnimatePresence mode="wait" initial={false}>
                     {mapView ? (
                       <m.span
                         key="grid"
                         className="flex flex-col items-center gap-1.5"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: duration.fast }}
+                        variants={iconSwap}
+                        initial="hidden"
+                        animate="show"
+                        exit="exit"
                       >
                         <LayoutGrid className="size-5" />
                         <span className="text-xs leading-none">
@@ -455,10 +451,10 @@ const Map = () => {
                       <m.span
                         key="map"
                         className="flex flex-col items-center gap-1.5"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: duration.fast }}
+                        variants={iconSwap}
+                        initial="hidden"
+                        animate="show"
+                        exit="exit"
                       >
                         <MapIcon className="size-5" />
                         <span className="text-xs leading-none">
@@ -467,7 +463,7 @@ const Map = () => {
                       </m.span>
                     )}
                   </AnimatePresence>
-                </m.button>
+                </button>
               )}
               <AddressFilterPopover
                 filter={addressFilter}
@@ -476,11 +472,7 @@ const Map = () => {
                 surface="publisher"
                 side="top"
                 trigger={
-                  <m.button
-                    type="button"
-                    className={navItemBaseClass}
-                    whileTap={tapFeedback}
-                  >
+                  <button type="button" className={navItemBaseClass}>
                     <ListFilter
                       className={cn(
                         "size-5",
@@ -494,31 +486,24 @@ const Map = () => {
                           })
                         : t("address.filter", "Filter")}
                     </span>
-                  </m.button>
+                  </button>
                 }
               />
               <span ref={setNextSlot} className="contents" />
-              <m.button
+              <button
                 type="button"
                 className={navItemClass}
                 onClick={showLocationModal}
                 aria-label={t("common.directions", "Directions")}
-                whileTap={tapFeedback}
               >
                 <Navigation className="size-5" />
                 <span className="text-xs leading-none">
                   {t("common.directions", "Directions")}
                 </span>
-              </m.button>
+              </button>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={
-                    <m.button
-                      type="button"
-                      className={navItemBaseClass}
-                      whileTap={tapFeedback}
-                    />
-                  }
+                  render={<button type="button" className={navItemBaseClass} />}
                 >
                   <Ellipsis className="size-5" />
                   <span className="text-xs leading-none">

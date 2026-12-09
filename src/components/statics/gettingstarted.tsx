@@ -24,11 +24,9 @@ import {
 } from "@/components/ui/tooltip";
 import {
   checkEnter,
-  duration,
   fadeSlideUp,
   fadeZoom,
-  staggerContainer,
-  tapFeedback
+  staggerContainer
 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -202,20 +200,9 @@ const StepCard = ({
               </CardContent>
               {buttonLabel && onButtonClick && !isComplete ? (
                 <CardFooter className="pt-4">
-                  <m.div
-                    animate={isActive ? { y: [0, -3, 0] } : {}}
-                    transition={{
-                      repeat: Infinity,
-                      repeatDelay: 2.5,
-                      duration: duration.slow,
-                      ease: "easeInOut"
-                    }}
-                    whileTap={tapFeedback}
-                  >
-                    <Button size="sm" onClick={onButtonClick}>
-                      {buttonLabel}
-                    </Button>
-                  </m.div>
+                  <Button size="sm" onClick={onButtonClick}>
+                    {buttonLabel}
+                  </Button>
                 </CardFooter>
               ) : null}
             </m.div>
@@ -300,18 +287,10 @@ const GettingStarted = ({
             <CardDescription>{t("guide.subtitle")}</CardDescription>
             <div className="pt-2">
               <p className="text-sm font-medium">{t("guide.setupProgress")}</p>
-              <m.div
-                key={completedCount}
-                initial={{ scaleX: 1 }}
-                animate={{ scaleX: [1, 1.01, 1] }}
-                transition={{ duration: duration.base, ease: "easeOut" }}
-                style={{ originX: 0 }}
-              >
-                <Progress
-                  value={(completedCount / totalSteps) * 100}
-                  className="mt-2"
-                />
-              </m.div>
+              <Progress
+                value={(completedCount / totalSteps) * 100}
+                className="mt-2"
+              />
               <p className="mt-2 text-sm text-muted-foreground">
                 {t("guide.progressLabel", {
                   completed: completedCount,

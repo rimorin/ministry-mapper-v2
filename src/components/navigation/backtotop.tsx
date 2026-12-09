@@ -4,7 +4,7 @@ import { backToTopProp } from "../../utils/interface";
 import { Button } from "@/components/ui/button";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { fadeSlideUp, tapFeedback } from "@/lib/motion";
+import { fadeSlideUp } from "@/lib/motion";
 
 const BackToTopButton = ({ showButton, onScrollToTop }: backToTopProp) => {
   const { t } = useTranslation();
@@ -24,8 +24,6 @@ const BackToTopButton = ({ showButton, onScrollToTop }: backToTopProp) => {
           initial="hidden"
           animate="show"
           exit="hidden"
-          whileHover={{ y: -3, scale: 1.1 }}
-          whileTap={tapFeedback}
         >
           <Button
             variant="outline"

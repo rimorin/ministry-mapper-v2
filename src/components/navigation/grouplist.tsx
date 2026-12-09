@@ -19,7 +19,7 @@ import {
   ItemTitle
 } from "@/components/ui/item";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useModalManagement } from "../../hooks/useModalManagement";
 import type { userDetails } from "../../utils/interface";
 import getCongregationMembers, {
@@ -52,15 +52,27 @@ const GroupList = ({
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    getCongregationMembers(congregation)
-      .then(setMembers)
-      .catch(() => setMembers([]));
+    let current = true;
+    getCongregationMembers(congregation, "group-list")
+      .catch(() => [])
+      .then((loaded) => {
+        if (current) setMembers(loaded);
+      });
+    return () => {
+      current = false;
+    };
   }, [congregation]);
 
   useEffect(() => {
-    getCongregationGroups(congregation)
-      .then(setGroups)
-      .catch(() => setGroups([]));
+    let current = true;
+    getCongregationGroups(congregation, "group-list")
+      .catch(() => [])
+      .then((loaded) => {
+        if (current) setGroups(loaded);
+      });
+    return () => {
+      current = false;
+    };
   }, [congregation, version]);
 
   const roster = members ?? [];
@@ -92,7 +104,24 @@ const GroupList = ({
         )}
       </p>
       {!groups || !members ? (
-        <Spinner className="mx-auto my-10" />
+        <div
+          role="status"
+          aria-label={t("common.loading", "Loading...")}
+          className="loading-delay flex-1"
+        >
+          {[0, 1, 2].map((row) => (
+            <div
+              key={row}
+              className="flex items-center gap-3 border-b px-4 py-3"
+            >
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/5" />
+                <Skeleton className="h-3.5 w-3/5" />
+              </div>
+              <Skeleton className="h-5 w-7 rounded-4xl" />
+            </div>
+          ))}
+        </div>
       ) : groups.length === 0 ? (
         <Empty className="flex-1">
           <EmptyHeader>

@@ -1,6 +1,4 @@
-import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
-import { springCalm } from "@/lib/motion";
 import type useMyLinks from "../../hooks/useMyLinks";
 import InstallCard from "./install-card";
 import MyLinks from "./my-links";
@@ -29,17 +27,12 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
           isEmpty && "flex min-h-full flex-col justify-center pb-[20%]"
         )}
       >
-        {/* Above the maps, where a long list cannot hide them. Glides to its
-            new place when the page goes from centred to a list. */}
+        {/* Above the maps, where a long list cannot hide them. */}
         {!isLoading && (
-          <m.div
-            layout="position"
-            transition={{ layout: springCalm }}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             <InstallCard />
             <PushPrompt />
-          </m.div>
+          </div>
         )}
         <MyLinks
           links={links}

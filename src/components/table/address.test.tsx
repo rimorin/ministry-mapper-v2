@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import AddressStatus from "./address";
+import AddressStatus, { RemoteChangeTint } from "./address";
 import { STATUS_CODES } from "../../utils/constants";
 
 describe("AddressStatus", () => {
@@ -139,5 +139,37 @@ describe("AddressStatus", () => {
     expect(container.querySelector(".text-status-done")).toBeInTheDocument();
     expect(container.querySelector(".text-warning")).toBeInTheDocument();
     expect(screen.getByText("CH")).toBeInTheDocument();
+  });
+});
+
+describe("RemoteChangeTint", () => {
+  const { DEFAULT, DONE } = STATUS_CODES;
+  const cases: Array<
+    [string, { status: string; updated: number; byMe: boolean }, boolean]
+  > = [
+    ["someone else's change", { status: DONE, updated: 2, byMe: false }, true],
+    ["your own tap", { status: DONE, updated: 1, byMe: false }, false],
+    ["its echo", { status: DEFAULT, updated: 2, byMe: false }, false],
+    ["your own map reset", { status: DONE, updated: 2, byMe: true }, false]
+  ];
+
+  it.each(cases)("%s, tints: %s", (_, next, tints) => {
+    const { container, rerender } = render(
+      <RemoteChangeTint status={DEFAULT} updated={1} byMe={false} />
+    );
+    expect(container.querySelector("span")).toBeNull();
+    rerender(<RemoteChangeTint {...next} />);
+    expect(container.querySelector("span") !== null).toBe(tints);
+  });
+
+  it("does not tint the live list that replaces a saved copy", () => {
+    const { container, rerender } = render(
+      <RemoteChangeTint status={DEFAULT} updated={1} byMe={false} savedCopy />
+    );
+    rerender(<RemoteChangeTint status={DONE} updated={2} byMe={false} />);
+    expect(container.querySelector("span")).toBeNull();
+
+    rerender(<RemoteChangeTint status={DEFAULT} updated={3} byMe={false} />);
+    expect(container.querySelector("span")).not.toBeNull();
   });
 });

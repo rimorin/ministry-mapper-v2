@@ -17,8 +17,7 @@ describe("NavBarBranding", () => {
 
   it("should not render naming text when not provided", () => {
     const { container } = render(<NavBarBranding />);
-    const navbarText = container.querySelector(".font-bold");
-    expect(navbarText).not.toBeInTheDocument();
+    expect(container).toHaveTextContent(/^$/);
   });
 
   it("should have correct styling classes", () => {

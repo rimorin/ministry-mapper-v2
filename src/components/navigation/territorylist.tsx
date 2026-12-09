@@ -4,7 +4,7 @@ import { List, Map, MapPin } from "lucide-react";
 import * as m from "motion/react-m";
 import { fadeIn, staggerContainer } from "@/lib/motion";
 import ListPanel from "@/components/common/list-panel";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TerritoryListingProps } from "../../utils/interface";
 import AggregationBadge from "./aggrbadge";
 import { useTranslation } from "react-i18next";
@@ -16,8 +16,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const TerritoryMapView = SuspenseComponent(
   lazy(() => import("./territorymapview")),
-  <div className="flex items-center justify-center h-full">
-    <Spinner aria-hidden="true" className="text-secondary" />
+  <div aria-hidden="true" className="loading-delay h-full">
+    <Skeleton className="size-full rounded-none" />
   </div>
 );
 

@@ -165,8 +165,8 @@ export default function useMapManagement() {
           old_territory: selectedTerritoryId
         }
       });
-      setSortedAddressList(
-        sortedAddressList.filter((address) => address.id !== mapId)
+      setSortedAddressList((list) =>
+        list.filter((address) => address.id !== mapId)
       );
       notifyWarning(
         t(

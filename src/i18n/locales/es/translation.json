@@ -240,6 +240,7 @@
     "delete": "Eliminar",
     "notes": "Notas",
     "updatedByOn": "Actualizado por {{user}} el {{date}}",
+    "updatedAgoBy": "Actualizado {{time}} por {{user}}",
     "locationWithName": "Ubicación de {{name}}",
     "propertyNumber": "Número de propiedad",
     "createAddress": "Agregar propiedad a {{name}}",

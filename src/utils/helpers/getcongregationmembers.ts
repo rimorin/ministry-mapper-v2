@@ -29,15 +29,18 @@ export interface CongregationGroup {
 export const byName = (a: string, b: string) =>
   a.localeCompare(b, undefined, { numeric: true });
 
+// `caller` names the screen in each request key: PocketBase cancels a request
+// when another with the same key starts, so two screens loading one
+// congregation at once must not share keys.
 export const getCongregationGroups = async (
   congregation: string,
-  requestKey = `groups-${congregation}`
+  caller: string
 ): Promise<CongregationGroup[]> =>
   (
     await getList("groups", {
       filter: `congregation="${congregation}"`,
       fields: PB_FIELDS.GROUPS,
-      requestKey
+      requestKey: `groups-${congregation}-${caller}`
     })
   )
     .map(({ id, name, members }) => ({ id, name, members }))
@@ -101,29 +104,25 @@ export const namesBesides = (typed: string, members: Array<{ name: string }>) =>
 
 // Accounts that cannot sign in are left out; the backend refuses them too.
 // `linksLoaded` says whether who holds which map came through: the roster
-// still loads without it, with nobody holding anything. A `keySuffix` keeps a
-// second load in the same screen from cancelling the first.
+// still loads without it, with nobody holding anything.
 export const loadCongregationMembers = async (
   congregation: string,
-  keySuffix = ""
+  caller: string
 ): Promise<{ members: CongregationMember[]; linksLoaded: boolean }> => {
   const [records, links, groups] = await Promise.all([
     getList("roles", {
       filter: `congregation="${congregation}"`,
       expand: "user",
       fields: PB_FIELDS.CONGREGATION_MEMBERS,
-      requestKey: `members-${congregation}${keySuffix}`
+      requestKey: `members-${congregation}-${caller}`
     }),
     getList("assignments", {
       filter: `congregation="${congregation}" && expiry_date > @now`,
       expand: "map",
       fields: PB_FIELDS.MEMBER_LINKS,
-      requestKey: `member-links-${congregation}${keySuffix}`
+      requestKey: `member-links-${congregation}-${caller}`
     }).catch(() => null),
-    getCongregationGroups(
-      congregation,
-      `member-groups-${congregation}${keySuffix}`
-    ).catch(() => [])
+    getCongregationGroups(congregation, `members-${caller}`).catch(() => [])
   ]);
 
   const held = new Map<string, MemberMap[]>();
@@ -162,7 +161,7 @@ export const loadCongregationMembers = async (
   return { members, linksLoaded: links !== null };
 };
 
-const getCongregationMembers = async (congregation: string) =>
-  (await loadCongregationMembers(congregation)).members;
+const getCongregationMembers = async (congregation: string, caller: string) =>
+  (await loadCongregationMembers(congregation, caller)).members;
 
 export default getCongregationMembers;

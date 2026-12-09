@@ -237,6 +237,7 @@
     "delete": "删除",
     "notes": "备注",
     "updatedByOn": "由{{user}}于{{date}}更新",
+    "updatedAgoBy": "{{user}}于{{time}}更新",
     "locationWithName": "{{name}} 位置",
     "propertyNumber": "物业编号",
     "createAddress": "将物业添加到 {{name}}",

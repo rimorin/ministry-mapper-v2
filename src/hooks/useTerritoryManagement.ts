@@ -16,11 +16,15 @@ export default function useTerritoryManagement() {
   const [territories, setTerritories] = useState(
     new Map<string, territoryDetails>()
   );
-  const [selectedTerritory, setSelectedTerritory] = useState<{
-    id: string;
-    code: string | undefined;
-    name: string | undefined;
-  }>({ id: "", code: undefined, name: undefined });
+  const [selectedTerritoryId, setSelectedTerritoryId] = useState("");
+  // Code and name are read from the list, so a rename made elsewhere (another
+  // admin, the assistant) shows here as soon as its realtime update lands.
+  const selectedTerritoryData = territories.get(selectedTerritoryId);
+  const selectedTerritory = {
+    id: selectedTerritoryId,
+    code: selectedTerritoryData?.code,
+    name: selectedTerritoryData?.name
+  };
   const [showTerritoryListing, setShowTerritoryListing] =
     useState<boolean>(false);
   const [territoryCodeCache, setTerritoryCodeCache] = useLocalStorage(
@@ -33,10 +37,7 @@ export default function useTerritoryManagement() {
   };
 
   const handleTerritorySelect = (eventKey: string | null) => {
-    setSelectedTerritory((prev) => ({
-      ...prev,
-      id: eventKey as string
-    }));
+    setSelectedTerritoryId(eventKey as string);
     setTerritoryCodeCache(eventKey as string);
     toggleTerritoryListing();
   };
@@ -95,45 +96,38 @@ export default function useTerritoryManagement() {
   const congregationTerritoryList = Array.from(territories.values());
 
   const clearTerritorySelection = () => {
-    setSelectedTerritory({ id: "", code: undefined, name: undefined });
+    setSelectedTerritoryId("");
     setTerritoryCodeCache("");
   };
 
   const updateTerritoryCode = (territoryId: string, updatedCode: string) => {
-    setSelectedTerritory((prev) => ({
-      ...prev,
-      code: updatedCode
-    }));
-    const updatedValues = Array.from(territories.values()).map((value) =>
-      value.id === territoryId ? { ...value, code: updatedCode } : value
-    );
-    setTerritories(
-      new Map<string, territoryDetails>(
+    setTerritories((prev) => {
+      const updatedValues = Array.from(prev.values()).map((value) =>
+        value.id === territoryId ? { ...value, code: updatedCode } : value
+      );
+      return new Map<string, territoryDetails>(
         sortByCode(updatedValues).map((v) => [v.id, v])
-      )
-    );
+      );
+    });
   };
 
   const updateTerritoryName = (territoryId: string, updatedName: string) => {
-    setSelectedTerritory((prev) => ({
-      ...prev,
-      name: updatedName
-    }));
     setTerritories(
-      new Map<string, territoryDetails>(
-        Array.from(territories).map(([key, value]) => {
-          if (key === territoryId) {
-            return [key, { ...value, name: updatedName }];
-          }
-          return [key, value];
-        })
-      )
+      (prev) =>
+        new Map<string, territoryDetails>(
+          Array.from(prev).map(([key, value]) => {
+            if (key === territoryId) {
+              return [key, { ...value, name: updatedName }];
+            }
+            return [key, value];
+          })
+        )
     );
   };
 
   return {
     selectedTerritory,
-    setSelectedTerritory,
+    setSelectedTerritoryId,
     territories,
     setTerritories,
     showTerritoryListing,

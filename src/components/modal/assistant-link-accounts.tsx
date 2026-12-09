@@ -4,7 +4,6 @@ import MemberPicker from "@/components/common/member-picker";
 import { Button } from "@/components/ui/button";
 import type { ProposalPerson } from "../../hooks/useAssistant";
 import type { CongregationMember } from "../../utils/helpers/getcongregationmembers";
-import { STEADY_HOVER } from "./assistant-shared";
 
 interface AssistantLinkAccountsProps {
   people: ProposalPerson[];
@@ -84,7 +83,6 @@ const AssistantLinkAccounts = ({
               type="button"
               variant="outline"
               size="xs"
-              className={STEADY_HOVER}
               title={member.email || undefined}
               onClick={() => onChange([...value, member.id])}
             >

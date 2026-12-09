@@ -40,7 +40,7 @@ describe("useLaunchDarklyContext", () => {
     renderHook(() => useLaunchDarklyContext(staff, "c1", noGroups));
 
     await waitFor(() => expect(ld.client!.identify).toHaveBeenCalledTimes(1));
-    expect(ld.groups).toHaveBeenCalledWith("c1", "ld-groups-c1");
+    expect(ld.groups).toHaveBeenCalledWith("c1", "launchdarkly");
     expect(identified().user.groups).toEqual(["Group 2"]);
     expect(identified().congregation.key).toBe("c1");
   });

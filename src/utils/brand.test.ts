@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "fs";
+import { readdirSync, readFileSync } from "fs";
 import { BRAND_URL } from "./constants";
 
 // npm run brand keeps these in step; this catches a hand edit that doesn't.
@@ -21,6 +21,26 @@ describe("logo files", () => {
     ]) {
       expect(html).toContain(`${BRAND_URL}/${file}`);
     }
+  });
+
+  it("links every iPhone and iPad launch screen, each in one colour scheme", () => {
+    const links = [
+      ...read("index.html").matchAll(
+        /rel="apple-touch-startup-image" media="([^"]+)" href="([^"]+)"/g
+      )
+    ];
+    const screens = readdirSync("brand").filter((name) =>
+      name.startsWith("apple-splash-")
+    );
+
+    expect(screens.length).toBeGreaterThan(0);
+    expect(links.map(([, , href]) => href).sort()).toEqual(
+      screens.map((name) => `${BRAND_URL}/${name}`).sort()
+    );
+    for (const [, media, href] of links)
+      expect(media).toContain(
+        `(prefers-color-scheme: ${href.includes("-dark-") ? "dark" : "light"})`
+      );
   });
 
   it("gives the manifest its icons from the current logo folder", () => {
