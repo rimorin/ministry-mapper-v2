@@ -1,10 +1,10 @@
 import { FC, lazy, use } from "react";
 import { useTranslation } from "react-i18next";
-import NiceModal from "@ebay/nice-modal-react";
 import { Button } from "@/components/ui/button";
 import { useReleaseNotesContext } from "../middlewares/releasenotescontext";
 import { getAssetUrl } from "../../utils/helpers/assetpath";
 import { ThemeContext } from "../utils/context";
+import { useModalManagement } from "../../hooks/useModalManagement";
 
 const ReleaseNotesModal = lazy(() => import("../modal/releasenotes"));
 
@@ -16,9 +16,10 @@ const ReleaseHistoryBtn: FC<ReleaseHistoryBtnProps> = ({ className = "" }) => {
   const { t } = useTranslation();
   const { allReleases, isLoading } = useReleaseNotesContext();
   const { actualTheme } = use(ThemeContext);
+  const { showModal } = useModalManagement();
 
   const handleClick = () => {
-    NiceModal.show(ReleaseNotesModal, { releases: allReleases });
+    showModal(ReleaseNotesModal, { releases: allReleases });
   };
 
   return (

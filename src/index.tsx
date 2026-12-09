@@ -1,6 +1,7 @@
 import "../instrument";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import * as Sentry from "@sentry/react";
 import { initAnalytics } from "./utils/analytics";
 import { isAbortError } from "./utils/pocketbase";
 import { initAppUpdates } from "./utils/appUpdate";
@@ -34,7 +35,18 @@ window.addEventListener("unhandledrejection", (event) => {
 const rootElement = document.getElementById("root");
 
 if (rootElement) {
-  const root = createRoot(rootElement);
+  // Every React error reaches Sentry here, with its component stack. Local dev
+  // keeps React's own handlers, which log to the console.
+  const root = createRoot(
+    rootElement,
+    import.meta.env.PROD
+      ? {
+          onUncaughtError: Sentry.reactErrorHandler(),
+          // A callback marks the error handled: a boundary showed its fallback.
+          onCaughtError: Sentry.reactErrorHandler(() => {})
+        }
+      : undefined
+  );
   // Paint a loader immediately — LaunchDarkly init is a network round trip
   // (up to its timeout on a cold cache) and must not gate first paint.
   root.render(
