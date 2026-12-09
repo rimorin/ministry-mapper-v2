@@ -19,7 +19,8 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
   const isEmpty = !isLoading && !hasFailed && links.length === 0;
 
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto">
+    // layoutScroll lets the glide below measure through this scroll.
+    <m.main layoutScroll className="min-h-0 flex-1 overflow-y-auto">
       {/* Relative so a state on its way out stays where it was drawn. */}
       <div
         className={cn(
@@ -50,7 +51,7 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
           onRefresh={refresh}
         />
       </div>
-    </main>
+    </m.main>
   );
 };
 

@@ -74,7 +74,6 @@ const SortableItem = ({
 
   return (
     <m.div
-      layout
       variants={sortableItemEnter}
       initial="hidden"
       animate="show"

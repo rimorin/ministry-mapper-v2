@@ -128,8 +128,8 @@ export const rowHeader: Variants = {
   })
 };
 
-// Sortable list item entrance — staggers in by position, then keeps `layout`
-// spring smooth for drag-reorder. Pass custom={{ delayIndex }} on each item.
+// Sortable list item entrance — staggers in by position. dnd-kit animates the
+// reorder itself, so these carry no `layout`. Pass custom={{ delayIndex }}.
 export const sortableItemEnter: Variants = {
   hidden: { opacity: 0, y: 6 },
   show: ({ delayIndex }: { delayIndex: number }) => {
@@ -138,7 +138,6 @@ export const sortableItemEnter: Variants = {
       opacity: 1,
       y: 0,
       transition: {
-        layout: springCalm,
         opacity: { duration: duration.fast, delay },
         y: { duration: duration.fast, delay }
       }
@@ -192,11 +191,3 @@ export const countPop: Variants = {
     transition: { duration: duration.fast, ease: "easeOut" }
   }
 };
-
-// Quick exit upward — for content panels that enter with fadeSlideUp and need
-// a snappy directional exit rather than a reverse of the entrance.
-export const exitUp = {
-  opacity: 0,
-  y: -8,
-  transition: { duration: duration.fast, ease: "easeOut" }
-} as const;

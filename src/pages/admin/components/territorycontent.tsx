@@ -1,7 +1,6 @@
 import { lazy } from "react";
-import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { fadeSlideUp, exitUp } from "@/lib/motion";
+import { fadeSlideUp } from "@/lib/motion";
 import TerritoryHeader from "../../../components/navigation/territoryheader";
 import SuspenseComponent from "../../../components/utils/suspense";
 import Welcome from "../../../components/statics/welcome";
@@ -103,94 +102,80 @@ export default function TerritoryContent({
   const hasSelectedTerritory = !!selectedTerritory.code;
   const isSetupComplete = hasOptions && hasTerritories && hasAnyMaps;
 
-  return (
-    <AnimatePresence mode="wait">
-      {!isSetupComplete ? (
-        <m.div
-          key="getting-started"
-          variants={fadeSlideUp}
-          initial="hidden"
-          animate="show"
-          exit={exitUp}
-        >
-          <GettingStarted
-            onCreateOptions={onCreateOptions}
-            onCreateTerritory={onCreateTerritory}
-            onCreateMap={onCreateMap}
-            hasOptions={hasOptions}
-            hasTerritories={hasTerritories}
-            hasAnyMaps={hasAnyMaps}
-            selectedTerritory={selectedTerritory}
-          />
-        </m.div>
-      ) : !hasSelectedTerritory ? (
-        <m.div
-          key="welcome"
-          variants={fadeSlideUp}
-          initial="hidden"
-          animate="show"
-          exit={exitUp}
-        >
-          <Welcome name={userName} />
-        </m.div>
+  return !isSetupComplete ? (
+    <m.div
+      key="getting-started"
+      variants={fadeSlideUp}
+      initial="hidden"
+      animate="show"
+    >
+      <GettingStarted
+        onCreateOptions={onCreateOptions}
+        onCreateTerritory={onCreateTerritory}
+        onCreateMap={onCreateMap}
+        hasOptions={hasOptions}
+        hasTerritories={hasTerritories}
+        hasAnyMaps={hasAnyMaps}
+        selectedTerritory={selectedTerritory}
+      />
+    </m.div>
+  ) : !hasSelectedTerritory ? (
+    <m.div key="welcome" variants={fadeSlideUp} initial="hidden" animate="show">
+      <Welcome name={userName} />
+    </m.div>
+  ) : (
+    <m.div
+      key={selectedTerritory.id}
+      className="territory-content flex min-h-0 flex-1 flex-col"
+      variants={fadeSlideUp}
+      initial="hidden"
+      animate="show"
+    >
+      <TerritoryHeader
+        name={selectedTerritory.name}
+        isMapView={isMapView}
+        isAssignmentLoading={isAssignmentLoading}
+        hasSelectedTerritory={
+          !!(selectedTerritory.id || selectedTerritory.code)
+        }
+        userAccessLevel={userAccessLevel}
+        onToggleView={onToggleMapView}
+        onGenerateLink={onGenerateLink}
+        onCreateMap={onCreateMap}
+        sortMode={sortMode}
+        onSortModeChange={onSortModeChange}
+        isLoadingLocation={isLoadingLocation}
+      />
+      {isMapView ? (
+        <MapView
+          key={`mapview-${selectedTerritory.id}`}
+          sortedAddressList={sortedAddressList}
+          policy={policy}
+          territoryName={selectedTerritory.name}
+        />
       ) : (
-        <m.div
-          key={selectedTerritory.id}
-          className="territory-content flex min-h-0 flex-1 flex-col"
-          variants={fadeSlideUp}
-          initial="hidden"
-          animate="show"
-          exit={exitUp}
-        >
-          <TerritoryHeader
-            name={selectedTerritory.name}
-            isMapView={isMapView}
-            isAssignmentLoading={isAssignmentLoading}
-            hasSelectedTerritory={
-              !!(selectedTerritory.id || selectedTerritory.code)
-            }
-            userAccessLevel={userAccessLevel}
-            onToggleView={onToggleMapView}
-            onGenerateLink={onGenerateLink}
-            onCreateMap={onCreateMap}
-            sortMode={sortMode}
-            onSortModeChange={onSortModeChange}
-            isLoadingLocation={isLoadingLocation}
-          />
-          {isMapView ? (
-            <MapView
-              key={`mapview-${selectedTerritory.id}`}
-              sortedAddressList={sortedAddressList}
-              policy={policy}
-              territoryName={selectedTerritory.name}
-            />
-          ) : (
-            <MapListing
-              key={`maplist-${selectedTerritory.id}`}
-              sortedAddressList={sortedAddressList}
-              accordionKeys={accordionKeys}
-              setAccordionKeys={setAccordionKeys}
-              mapViews={mapViews}
-              setMapViews={setMapViews}
-              policy={policy}
-              values={values}
-              setValues={setValues}
-              userAccessLevel={
-                userAccessLevel || USER_ACCESS_LEVELS.NO_ACCESS.CODE
-              }
-              isReadonly={isReadonly}
-              deleteMap={deleteMap}
-              addFloorToMap={addFloorToMap}
-              resetMap={resetMap}
-              processingMap={processingMap}
-              toggleAddressTerritoryListing={toggleAddressTerritoryListing}
-              territoryId={selectedTerritory.id}
-              territoryName={selectedTerritory.name}
-              onMapInView={onMapInView}
-            />
-          )}
-        </m.div>
+        <MapListing
+          key={`maplist-${selectedTerritory.id}`}
+          sortedAddressList={sortedAddressList}
+          accordionKeys={accordionKeys}
+          setAccordionKeys={setAccordionKeys}
+          mapViews={mapViews}
+          setMapViews={setMapViews}
+          policy={policy}
+          values={values}
+          setValues={setValues}
+          userAccessLevel={userAccessLevel || USER_ACCESS_LEVELS.NO_ACCESS.CODE}
+          isReadonly={isReadonly}
+          deleteMap={deleteMap}
+          addFloorToMap={addFloorToMap}
+          resetMap={resetMap}
+          processingMap={processingMap}
+          toggleAddressTerritoryListing={toggleAddressTerritoryListing}
+          territoryId={selectedTerritory.id}
+          territoryName={selectedTerritory.name}
+          onMapInView={onMapInView}
+        />
       )}
-    </AnimatePresence>
+    </m.div>
   );
 }
