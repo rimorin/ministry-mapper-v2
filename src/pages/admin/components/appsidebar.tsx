@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as m from "motion/react-m";
-import { stagger, useAnimate, useReducedMotion } from "motion/react";
+import { stagger, useAnimate } from "motion/react";
 import { duration, fadeSlideDown, staggerContainer } from "@/lib/motion";
 import {
   ArrowUpDown,
@@ -81,10 +81,9 @@ function runSectionStagger(
   open: boolean,
   scope: ReturnType<typeof useAnimate>[0],
   animate: ReturnType<typeof useAnimate>[1],
-  shouldReduceMotion: boolean | null,
   axis: "x" | "y"
 ) {
-  if (!open || !scope.current || shouldReduceMotion) return;
+  if (!open || !scope.current) return;
   const from = axis === "x" ? { x: [-4, 0] } : { y: [8, 0] };
   void animate(
     "li",
@@ -102,7 +101,6 @@ const REVEAL_MS = 450;
 // sections (like Account) that shouldn't remember their state across reloads.
 function useCollapsibleSection(
   axis: "x" | "y",
-  shouldReduceMotion: boolean | null,
   options: { persistKey?: string; defaultOpen?: boolean } = {}
 ) {
   const { persistKey, defaultOpen = false } = options;
@@ -127,7 +125,7 @@ function useCollapsibleSection(
   };
 
   React.useEffect(() => {
-    runSectionStagger(open, scope, animate, shouldReduceMotion, axis);
+    runSectionStagger(open, scope, animate, axis);
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- only re-run when section opens
   }, [open]);
 
@@ -251,15 +249,14 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const { t } = useTranslation();
   const { isMobile, setOpenMobile } = useSidebar();
-  const shouldReduceMotion = useReducedMotion();
-  const manage = useCollapsibleSection("x", shouldReduceMotion, {
+  const manage = useCollapsibleSection("x", {
     persistKey: "sidebar-manage-open",
     defaultOpen: true
   });
-  const congregationSection = useCollapsibleSection("x", shouldReduceMotion, {
+  const congregationSection = useCollapsibleSection("x", {
     persistKey: "sidebar-congregation-open"
   });
-  const account = useCollapsibleSection("y", shouldReduceMotion);
+  const account = useCollapsibleSection("y");
 
   const userInitials = userName
     ? userName

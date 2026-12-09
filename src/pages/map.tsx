@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { duration } from "@/lib/motion";
+import { iconSwap } from "@/lib/motion";
 import useAnimatedCounter from "../hooks/useAnimatedCounter";
 import { configureHeader, clearHeader, getUser } from "../utils/pocketbase";
 import { ReleaseNotifier } from "../components/statics/releasenotifier";
@@ -62,13 +62,6 @@ const UpdateMapMessages = lazy(() => import("../components/modal/mapmessages"));
 const ThemeSettingsModal = lazy(
   () => import("../components/modal/themesettings")
 );
-
-const iconSwap = {
-  initial: { opacity: 0, scale: 0.8 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.8 },
-  transition: { duration: duration.fast }
-};
 
 const Map = () => {
   const { id } = useParams();
@@ -387,7 +380,7 @@ const Map = () => {
                     {t("navigation.progress", "Progress")}
                   </span>
                   <span className="text-xs font-semibold tabular-nums">
-                    {`${animatedProgress}%`}
+                    <m.span>{animatedProgress}</m.span>%
                   </span>
                 </div>
                 <Progress
@@ -444,7 +437,10 @@ const Map = () => {
                       <m.span
                         key="grid"
                         className="flex flex-col items-center gap-1.5"
-                        {...iconSwap}
+                        variants={iconSwap}
+                        initial="hidden"
+                        animate="show"
+                        exit="exit"
                       >
                         <LayoutGrid className="size-5" />
                         <span className="text-xs leading-none">
@@ -455,7 +451,10 @@ const Map = () => {
                       <m.span
                         key="map"
                         className="flex flex-col items-center gap-1.5"
-                        {...iconSwap}
+                        variants={iconSwap}
+                        initial="hidden"
+                        animate="show"
+                        exit="exit"
                       >
                         <MapIcon className="size-5" />
                         <span className="text-xs leading-none">

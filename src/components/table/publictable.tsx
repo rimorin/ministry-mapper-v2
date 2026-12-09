@@ -18,13 +18,7 @@ import ZeroPad from "../../utils/helpers/zeropad";
 import * as m from "motion/react-m";
 import GenericButton from "../navigation/button";
 import ComponentAuthorizer from "../navigation/authorizer";
-import {
-  diagonalCell,
-  columnHeader,
-  rowHeader,
-  duration,
-  PAGE_ENTER_DELAY
-} from "@/lib/motion";
+import { diagonalCell, columnHeader, rowHeader } from "@/lib/motion";
 import useNextAvailable from "../../hooks/useNextAvailable";
 import useCanScrollRight from "../../hooks/useCanScrollRight";
 import NextAvailable from "./nextavailable";
@@ -206,13 +200,10 @@ const PublicTerritoryTable = ({
                 <m.th
                   scope="col"
                   className="sticky-top-cell sticky-left-cell sticky-corner"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{
-                    duration: duration.base,
-                    ease: "linear",
-                    delay: PAGE_ENTER_DELAY
-                  }}
+                  custom={{ row: 0, col: 0 }}
+                  variants={diagonalCell}
+                  initial="hidden"
+                  animate="show"
                 />
                 {floorDetails?.units.map((item, index) => (
                   <m.th

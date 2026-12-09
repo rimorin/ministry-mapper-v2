@@ -11,7 +11,7 @@ import LanguageBtn from "./languagebtn";
 import AppLogo from "../common/app-logo";
 import { USER_GUIDE_URL } from "../../utils/constants";
 import * as m from "motion/react-m";
-import { duration, enterAfter, fadeSlideUp, fadeZoom } from "@/lib/motion";
+import { enterAfter, fadeIn, fadeSlideUp, fadeZoom } from "@/lib/motion";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -64,9 +64,10 @@ const AuthLayout: FC<AuthLayoutProps> = ({ children }) => {
 
       <m.div
         className="w-full max-w-sm flex items-center justify-center gap-2 pb-6 text-muted-foreground"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: duration.slow, delay: 0.2 }}
+        variants={fadeIn}
+        initial="hidden"
+        animate="show"
+        transition={enterAfter(0.2)}
       >
         <span className="flex flex-col items-center gap-0.5">
           <Button

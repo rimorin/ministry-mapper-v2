@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Ban, X, StickyNote } from "lucide-react";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
-import { exitFast, remoteChangeTint, springPop } from "@/lib/motion";
+import { iconSwap, remoteChangeTint } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { STATUS_CODES } from "../../utils/constants";
 import { type unitProps } from "../../utils/interface";
@@ -18,17 +18,6 @@ const StatusIcon = ({ status }: { status: string }) => {
       return null;
   }
 };
-
-const statusMotion = {
-  initial: { opacity: 0, scale: 0.5 },
-  animate: { opacity: 1, scale: 1 },
-  exit: {
-    opacity: 0,
-    scale: 0.4,
-    transition: exitFast
-  },
-  transition: springPop
-} as const;
 
 const MAX_VISIBLE_TYPES = 2;
 
@@ -55,7 +44,10 @@ const AddressStatus = (props: unitProps) => {
         <m.div
           key="invalid"
           className="flex items-center justify-center w-full h-full"
-          {...statusMotion}
+          variants={iconSwap}
+          initial="hidden"
+          animate="show"
+          exit="exit"
         >
           <X className="size-5 text-status-invalid stroke-[2.5]" />
         </m.div>
@@ -63,7 +55,10 @@ const AddressStatus = (props: unitProps) => {
         <m.div
           key={currentStatus}
           className="flex flex-col items-center justify-center gap-0.5 w-full h-full py-1"
-          {...statusMotion}
+          variants={iconSwap}
+          initial="hidden"
+          animate="show"
+          exit="exit"
         >
           <div className="flex items-center justify-center">
             {isNotHome ? (

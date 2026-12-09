@@ -54,7 +54,7 @@ export const panelContent: Variants = {
 // Matches the .map-content CSS transition duration in index.css.
 // Table entrance animations use this as their base delay so they start
 // after the page fade-in completes.
-export const PAGE_ENTER_DELAY = duration.fast;
+const PAGE_ENTER_DELAY = duration.fast;
 
 // Grid cells and headers step 40 ms apart, capped so a tall building is not
 // still filling in a second later; past the cap the rest arrive together.
@@ -63,7 +63,8 @@ const gridDelay = (steps: number) =>
 
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1 }
+  show: { opacity: 1 },
+  exit: { opacity: 0, transition: { duration: duration.fast } }
 };
 
 // Delayed variant of fadeIn — lets a dialog finish opening before its content fades in.
@@ -102,9 +103,8 @@ export const diagonalCell: Variants = {
   })
 };
 
-// Parent that cascades children's entrance via stagger.
-// delay: seconds before first child animates (use PAGE_ENTER_DELAY when
-// the parent is under the map-content page wrapper).
+// Parent that cascades children's entrance via stagger. delay: seconds
+// before the first child animates.
 export const staggerContainer = (gap = 0.08, delay = 0): Variants => ({
   hidden: {},
   show: { transition: { delayChildren: stagger(gap, { startDelay: delay }) } }
@@ -134,17 +134,11 @@ export const rowHeader: Variants = {
 // reorder itself, so these carry no `layout`. Pass custom={{ delayIndex }}.
 export const sortableItemEnter: Variants = {
   hidden: { opacity: 0, y: 6 },
-  show: ({ delayIndex }: { delayIndex: number }) => {
-    const delay = Math.min(delayIndex * 0.035, 0.35);
-    return {
-      opacity: 1,
-      y: 0,
-      transition: {
-        opacity: { duration: duration.fast, delay },
-        y: { duration: duration.fast, delay }
-      }
-    };
-  }
+  show: ({ delayIndex }: { delayIndex: number }) => ({
+    opacity: 1,
+    y: 0,
+    transition: enterAfter(Math.min(delayIndex * 0.035, 0.35))
+  })
 };
 
 // A card in a list that changes while it is on screen: staggers in by position
@@ -176,6 +170,14 @@ export const checkEnter: Variants = {
       opacity: { duration: duration.fast, ease: "linear" }
     }
   }
+};
+
+// One icon replacing another in place, under AnimatePresence: the new one
+// pops in, the old one shrinks away fast.
+export const iconSwap: Variants = {
+  hidden: { opacity: 0, scale: 0.5 },
+  show: { opacity: 1, scale: 1, transition: springPop },
+  exit: { opacity: 0, scale: 0.4, transition: exitFast }
 };
 
 // Count badge pop — spring scale entrance, replayed on every count change via
