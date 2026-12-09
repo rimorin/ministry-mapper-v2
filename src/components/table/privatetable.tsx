@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { territorySingleProps, unitDetails } from "../../utils/interface";
 import { DEFAULT_AGGREGATES, USER_ACCESS_LEVELS } from "../../utils/constants";
 import { isEndgame } from "../../utils/policies";
-import AddressStatus, { PendingSyncDot } from "./address";
+import AddressStatus, { PendingSyncDot, RemoteChangeTint } from "./address";
 import ComponentAuthorizer from "../navigation/authorizer";
 import * as m from "motion/react-m";
 import { diagonalCell } from "@/lib/motion";
@@ -82,12 +82,17 @@ const PrivateTerritoryTable = ({
                     </div>
                     <div
                       className={cn(
-                        "flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-semibold fluid-text transition-colors duration-150 border-t border-border",
+                        "relative isolate flex min-h-12 flex-1 flex-wrap items-center justify-center gap-[0.15rem] p-[0.2rem] font-semibold fluid-text transition-colors duration-150 border-t border-border",
                         isFiltered
                           ? isMatch(element) && "address-match"
                           : policy?.getUnitColor(element, endgame)
                       )}
                     >
+                      <RemoteChangeTint
+                        status={element.status}
+                        updated={element.updated}
+                        byMe={element.updatedBy === policy?.userName}
+                      />
                       <AddressStatus
                         key={`${element.status}-${element.nhcount}`}
                         type={element.type}

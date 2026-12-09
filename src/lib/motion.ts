@@ -191,3 +191,12 @@ export const countPop: Variants = {
     transition: { duration: duration.fast, ease: "easeOut" }
   }
 };
+
+// A cell someone else just changed: a wash that holds a moment, then fades.
+// Replayed on every such change via key-remount, like countPop.
+export const remoteChangeTint: Variants = {
+  show: {
+    opacity: [1, 1, 0],
+    transition: { duration: 1.6, times: [0, 0.25, 1], ease: "easeOut" }
+  }
+};

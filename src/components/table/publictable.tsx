@@ -7,7 +7,7 @@ import {
   unitDetails
 } from "../../utils/interface";
 import { isEndgame, type Policy } from "../../utils/policies";
-import AddressStatus, { PendingSyncDot } from "./address";
+import AddressStatus, { PendingSyncDot, RemoteChangeTint } from "./address";
 import {
   DEFAULT_AGGREGATES,
   DEFAULT_FLOOR_PADDING,
@@ -136,10 +136,15 @@ const FloorRow = ({
         >
           <div
             className={cn(
-              "relative w-full h-full",
+              "relative isolate w-full h-full",
               !isMatch(element) && "address-dimmed"
             )}
           >
+            <RemoteChangeTint
+              status={element.status}
+              updated={element.updated}
+              byMe={element.updatedBy === policy?.userName}
+            />
             {pendingAddressIds?.has(element.id) && <PendingSyncDot />}
             <AddressStatus
               key={`${element.status}-${element.nhcount}`}

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Check, Ban, X, StickyNote } from "lucide-react";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
-import { duration, springPop } from "@/lib/motion";
+import { duration, remoteChangeTint, springPop } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { STATUS_CODES } from "../../utils/constants";
 import { type unitProps } from "../../utils/interface";
 import NotHomeIcon from "./nothome";
@@ -108,3 +110,44 @@ export const PendingSyncDot = () => (
     className="pointer-events-none absolute top-[3px] right-[3px] size-[7px] rounded-full bg-info"
   />
 );
+
+const TINT: Record<string, string> = {
+  [STATUS_CODES.DEFAULT]: "bg-status-notdone/20",
+  [STATUS_CODES.DONE]: "bg-status-done/25",
+  [STATUS_CODES.NOT_HOME]: "bg-status-nothome/25",
+  [STATUS_CODES.DO_NOT_CALL]: "bg-status-dnc/25",
+  [STATUS_CODES.INVALID]: "bg-status-invalid/25"
+};
+
+// Someone else changed the unit when its status and the server's time change
+// together: your own tap changes only the status, and its echo only the time.
+// byMe covers your own changes that skip the tap path, such as a map reset.
+export const RemoteChangeTint = ({
+  status,
+  updated,
+  byMe
+}: {
+  status: string;
+  updated?: number;
+  byMe: boolean;
+}) => {
+  const [seen, setSeen] = useState({ status, updated });
+  const [flash, setFlash] = useState(0);
+  if (seen.status !== status || seen.updated !== updated) {
+    setSeen({ status, updated });
+    if (!byMe && seen.status !== status && seen.updated !== updated) {
+      setFlash(flash + 1);
+    }
+  }
+  if (!flash) return null;
+
+  return (
+    <m.span
+      key={flash}
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 -z-10", TINT[status])}
+      variants={remoteChangeTint}
+      animate="show"
+    />
+  );
+};
