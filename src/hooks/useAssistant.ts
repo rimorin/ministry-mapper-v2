@@ -637,9 +637,17 @@ export default function useAssistant(
   );
   useEffect(() => {
     if (!needsRoster) return;
+    // Each congregation has its own request key, so a switch does not cancel
+    // the last one's request; its late reply must not replace this roster.
+    let current = true;
     getCongregationMembers(congregation, "assistant")
-      .then((members) => setRoster({ congregation, members }))
+      .then((members) => {
+        if (current) setRoster({ congregation, members });
+      })
       .catch(() => {});
+    return () => {
+      current = false;
+    };
   }, [needsRoster, congregation]);
   const members =
     roster?.congregation === congregation ? roster.members : NO_MEMBERS;

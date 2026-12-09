@@ -121,9 +121,11 @@ const AssistantDock = ({ onClose, ...chat }: AssistantDockProps) => {
       safeStorage.set(WIDTH_KEY, String(latest));
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
   };
 
   const resizeByKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -172,7 +174,7 @@ const AssistantDock = ({ onClose, ...chat }: AssistantDockProps) => {
           tabIndex={0}
           onPointerDown={startResize}
           onKeyDown={resizeByKey}
-          className="w-1.5 shrink-0 cursor-col-resize transition-colors hover:bg-border focus-visible:bg-ring focus-visible:outline-none"
+          className="w-1.5 shrink-0 cursor-col-resize touch-none transition-colors hover:bg-border focus-visible:bg-ring focus-visible:outline-none"
         />
         <div className="flex min-h-0 min-w-0 flex-1 flex-col py-4 pr-4 pl-2.5">
           <Suspense

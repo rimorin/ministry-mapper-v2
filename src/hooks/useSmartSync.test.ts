@@ -394,6 +394,18 @@ describe("useSmartSync", () => {
       window.removeEventListener("mm-flush-complete", listener);
     });
 
+    it("still dispatches mm-flush-complete under Strict Mode", async () => {
+      const listener = vi.fn();
+      window.addEventListener("mm-flush-complete", listener);
+      vi.mocked(getQueue).mockResolvedValue([makeOp()]);
+      renderHook(() => useSmartSync({ mapId: "map-1" }), {
+        reactStrictMode: true
+      });
+      await runAllTimers();
+      expect(listener).toHaveBeenCalled();
+      window.removeEventListener("mm-flush-complete", listener);
+    });
+
     it("keeps update op queued when ts changed mid-flush (superseded)", async () => {
       vi.mocked(getQueue).mockResolvedValue([makeOp()]);
       // snapshotTs captured at markInFlight time

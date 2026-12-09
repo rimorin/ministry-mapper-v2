@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { useState } from "react";
 import { LazyMotion, domAnimation } from "motion/react";
-import { render, screen, userEvent, waitFor } from "@/utils/test";
+import { fireEvent, render, screen, userEvent, waitFor } from "@/utils/test";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 
 vi.mock("../modal/assistant", () => ({
@@ -110,6 +110,20 @@ describe("AssistantDock", () => {
     expect(localStorage.getItem("assistant-panel-width")).toBe("460");
     for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowLeft}");
     expect(handle).toHaveAttribute("aria-valuenow", String(MAX_WIDTH));
+  });
+
+  it("stops a drag the browser takes over", () => {
+    dock(1600);
+    const handle = screen.getByRole("separator", {
+      name: "Resize the assistant"
+    });
+    fireEvent.pointerDown(handle, { clientX: 1000 });
+    fireEvent.pointerMove(window, { clientX: 960 });
+    fireEvent.pointerCancel(window);
+    fireEvent.pointerMove(window, { clientX: 900 });
+
+    expect(handle).toHaveAttribute("aria-valuenow", "460");
+    expect(localStorage.getItem("assistant-panel-width")).toBe("460");
   });
 
   it("is a labelled side region, not a dialog", async () => {

@@ -37,7 +37,7 @@ const mockSetCongregationName = vi.fn();
 const mockSetDefaultExpiryHours = vi.fn();
 const mockSetPolicy = vi.fn();
 const mockSetTerritories = vi.fn();
-const mockSetSelectedTerritory = vi.fn();
+const mockSetSelectedTerritoryId = vi.fn();
 const mockSetTerritoryCodeCache = vi.fn();
 const mockSetUserAccessLevel = vi.fn();
 const mockSetAccount = vi.fn();
@@ -64,7 +64,7 @@ describe("useAdminData", () => {
     setDefaultExpiryHours: mockSetDefaultExpiryHours,
     setPolicy: mockSetPolicy,
     setTerritories: mockSetTerritories,
-    setSelectedTerritory: mockSetSelectedTerritory,
+    setSelectedTerritoryId: mockSetSelectedTerritoryId,
     setTerritoryCodeCache: mockSetTerritoryCodeCache,
     setUserAccessLevel: mockSetUserAccessLevel,
     setAccount: mockSetAccount,

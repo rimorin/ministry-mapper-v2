@@ -435,6 +435,46 @@ describe("useMapManagement", () => {
       });
     });
 
+    it("keeps a map that arrives while the move is saving", async () => {
+      let finishMove!: (value: unknown) => void;
+      vi.mocked(callFunction).mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishMove = resolve;
+        })
+      );
+      const map = (id: string) => ({ id, name: id, floors: [] }) as any;
+
+      const { result } = renderHook(() => useMapManagement());
+      act(() => {
+        result.current.setSortedAddressList([map("map-to-move")]);
+      });
+
+      let move!: Promise<void>;
+      act(() => {
+        move = result.current.handleAddressTerritorySelect(
+          "new-terr",
+          { map: "map-to-move" } as any,
+          "old-terr",
+          new Map(),
+          vi.fn()
+        );
+      });
+      act(() => {
+        result.current.setSortedAddressList((list) => [
+          ...list,
+          map("new-map")
+        ]);
+      });
+      await act(async () => {
+        finishMove({});
+        await move;
+      });
+
+      expect(result.current.sortedAddressList.map((m) => m.id)).toEqual([
+        "new-map"
+      ]);
+    });
+
     it("should filter out moved map from list", async () => {
       vi.mocked(callFunction).mockResolvedValueOnce({});
 

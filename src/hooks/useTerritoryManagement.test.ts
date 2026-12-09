@@ -113,11 +113,7 @@ describe("useTerritoryManagement", () => {
       const { result } = renderHook(() => useTerritoryManagement());
 
       act(() => {
-        result.current.setSelectedTerritory({
-          id: "territory123",
-          code: "T-01",
-          name: "Test Territory"
-        });
+        result.current.setSelectedTerritoryId("territory123");
       });
 
       await act(async () => {
@@ -160,11 +156,20 @@ describe("useTerritoryManagement", () => {
       const { result } = renderHook(() => useTerritoryManagement());
 
       act(() => {
-        result.current.setSelectedTerritory({
-          id: "territory123",
-          code: "T-01",
-          name: "Test Territory"
-        });
+        result.current.setTerritories(
+          new Map([
+            [
+              "territory123",
+              {
+                id: "territory123",
+                code: "T-01",
+                name: "Test Territory",
+                aggregates: 0
+              }
+            ]
+          ])
+        );
+        result.current.setSelectedTerritoryId("territory123");
       });
 
       await act(async () => {
@@ -232,11 +237,7 @@ describe("useTerritoryManagement", () => {
       const { result } = renderHook(() => useTerritoryManagement());
 
       act(() => {
-        result.current.setSelectedTerritory({
-          id: "territory123",
-          code: "T-01",
-          name: "Test Territory"
-        });
+        result.current.setSelectedTerritoryId("territory123");
       });
 
       expect(result.current.selectedTerritory.id).toBe("territory123");
@@ -254,7 +255,7 @@ describe("useTerritoryManagement", () => {
   });
 
   describe("updateTerritoryCode", () => {
-    it("should update territory code in both selectedTerritory and territories map", () => {
+    it("should update the code in the list and the selection", () => {
       const { result } = renderHook(() => useTerritoryManagement());
 
       const mockTerritories = new Map([
@@ -280,11 +281,7 @@ describe("useTerritoryManagement", () => {
 
       act(() => {
         result.current.setTerritories(mockTerritories);
-        result.current.setSelectedTerritory({
-          id: "territory1",
-          code: "T-01",
-          name: "Territory 1"
-        });
+        result.current.setSelectedTerritoryId("territory1");
       });
 
       act(() => {
@@ -300,7 +297,7 @@ describe("useTerritoryManagement", () => {
   });
 
   describe("updateTerritoryName", () => {
-    it("should update territory name in both selectedTerritory and territories map", () => {
+    it("should update the name in the list and the selection", () => {
       const { result } = renderHook(() => useTerritoryManagement());
 
       const mockTerritories = new Map([
@@ -326,11 +323,7 @@ describe("useTerritoryManagement", () => {
 
       act(() => {
         result.current.setTerritories(mockTerritories);
-        result.current.setSelectedTerritory({
-          id: "territory1",
-          code: "T-01",
-          name: "Territory 1"
-        });
+        result.current.setSelectedTerritoryId("territory1");
       });
 
       act(() => {
@@ -349,6 +342,50 @@ describe("useTerritoryManagement", () => {
       expect(result.current.territories.get("territory2")?.name).toBe(
         "Territory 2"
       );
+    });
+  });
+
+  describe("selected territory details", () => {
+    const territory = {
+      id: "territory1",
+      code: "T-01",
+      name: "Territory 1",
+      aggregates: 50
+    };
+
+    it("follows a rename made elsewhere", () => {
+      const { result } = renderHook(() => useTerritoryManagement());
+
+      act(() => {
+        result.current.setTerritories(new Map([["territory1", territory]]));
+        result.current.setSelectedTerritoryId("territory1");
+      });
+      act(() => {
+        result.current.setTerritories(
+          new Map([["territory1", { ...territory, name: "Renamed" }]])
+        );
+      });
+
+      expect(result.current.selectedTerritory.name).toBe("Renamed");
+    });
+
+    it("keeps both a code and a name changed together", () => {
+      const { result } = renderHook(() => useTerritoryManagement());
+
+      act(() => {
+        result.current.setTerritories(new Map([["territory1", territory]]));
+        result.current.setSelectedTerritoryId("territory1");
+      });
+      act(() => {
+        result.current.updateTerritoryCode("territory1", "T-99");
+        result.current.updateTerritoryName("territory1", "New name");
+      });
+
+      expect(result.current.selectedTerritory).toEqual({
+        id: "territory1",
+        code: "T-99",
+        name: "New name"
+      });
     });
   });
 

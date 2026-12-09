@@ -518,6 +518,8 @@ export function useSmartSync(target?: SmartSyncScope): UseSmartSyncResult {
   }, [scopeId]);
 
   useEffect(() => {
+    // Strict Mode mounts twice; the second mount must undo the first cleanup.
+    unmountedRef.current = false;
     // Reset any ops that were in-flight when the app last crashed so they retry
     // cleanly instead of being treated as in-progress duplicates.
     void resetAllInFlight().catch(() => {});

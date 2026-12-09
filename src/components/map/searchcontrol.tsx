@@ -49,7 +49,8 @@ export const SearchControl = ({
       } catch (err) {
         if (!isAbortError(err)) setResults([]);
       } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
+        // A newer search owns the spinner; a cleared one does not.
+        if (abortRef.current === controller) setIsLoading(false);
       }
     },
     [origin]
