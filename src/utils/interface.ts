@@ -283,6 +283,7 @@ export interface territoryMultiProps {
   policy: Policy;
   maxUnitLength: number;
   pendingAddressIds?: Set<string>;
+  savedCopy?: boolean;
   handleUnitStatusUpdate: (event: React.MouseEvent<HTMLElement>) => void;
   handleFloorDelete?: (event: React.MouseEvent<HTMLElement>) => void;
   handleUnitDelete?: (event: React.MouseEvent<HTMLElement>) => void;
@@ -294,6 +295,7 @@ export interface territorySingleProps {
   policy: Policy;
   addressDetails: addressDetails;
   pendingAddressIds?: Set<string>;
+  savedCopy?: boolean;
   handleHouseUpdate: (event: React.MouseEvent<HTMLElement>) => void;
   handleAddMoreClick?: () => void;
 }

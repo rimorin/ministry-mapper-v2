@@ -36,6 +36,7 @@ interface FloorRowProps {
   isFiltered: boolean;
   isMatch: (unit: unitDetails) => boolean;
   pendingAddressIds?: Set<string>;
+  savedCopy?: boolean;
   targetId?: string;
   handleUnitStatusUpdate: (event: React.MouseEvent<HTMLElement>) => void;
   handleFloorDelete?: (event: React.MouseEvent<HTMLElement>) => void;
@@ -53,6 +54,7 @@ const FloorRow = ({
   isFiltered,
   isMatch,
   pendingAddressIds,
+  savedCopy,
   targetId,
   handleUnitStatusUpdate,
   handleFloorDelete
@@ -133,6 +135,7 @@ const FloorRow = ({
               status={element.status}
               updated={element.updated}
               byMe={!!policy?.isOwnChange(element)}
+              savedCopy={savedCopy}
             />
           )}
           <div
@@ -164,6 +167,7 @@ const PublicTerritoryTable = ({
   policy,
   maxUnitLength,
   pendingAddressIds,
+  savedCopy,
   handleUnitStatusUpdate,
   handleFloorDelete,
   handleUnitDelete
@@ -252,6 +256,7 @@ const PublicTerritoryTable = ({
                   isFiltered={isFiltered}
                   isMatch={isMatch}
                   pendingAddressIds={pendingAddressIds}
+                  savedCopy={savedCopy}
                   targetId={targetId}
                   handleUnitStatusUpdate={handleUnitStatusUpdate}
                   handleFloorDelete={handleFloorDelete}

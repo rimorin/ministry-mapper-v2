@@ -161,4 +161,15 @@ describe("RemoteChangeTint", () => {
     rerender(<RemoteChangeTint {...next} />);
     expect(container.querySelector("span") !== null).toBe(tints);
   });
+
+  it("does not tint the live list that replaces a saved copy", () => {
+    const { container, rerender } = render(
+      <RemoteChangeTint status={DEFAULT} updated={1} byMe={false} savedCopy />
+    );
+    rerender(<RemoteChangeTint status={DONE} updated={2} byMe={false} />);
+    expect(container.querySelector("span")).toBeNull();
+
+    rerender(<RemoteChangeTint status={DEFAULT} updated={3} byMe={false} />);
+    expect(container.querySelector("span")).not.toBeNull();
+  });
 });

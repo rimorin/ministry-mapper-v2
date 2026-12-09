@@ -21,7 +21,8 @@ const PrivateTerritoryTable = ({
   addressDetails,
   handleHouseUpdate,
   handleAddMoreClick,
-  pendingAddressIds
+  pendingAddressIds,
+  savedCopy
 }: territorySingleProps) => {
   const progress =
     addressDetails?.aggregates?.value || DEFAULT_AGGREGATES.value;
@@ -92,6 +93,7 @@ const PrivateTerritoryTable = ({
                         status={element.status}
                         updated={element.updated}
                         byMe={!!policy?.isOwnChange(element)}
+                        savedCopy={savedCopy}
                       />
                       <AddressStatus
                         key={`${element.status}-${element.nhcount}`}

@@ -116,20 +116,33 @@ const TINT: Record<string, string> = {
 
 // Someone else changed the unit when its status and the server's time change
 // together: your own tap changes only the status, and its echo only the time.
+// Only between two live lists: the one that replaces a saved copy brings every
+// change since the copy was saved, none of them just made.
 export const RemoteChangeTint = ({
   status,
   updated,
-  byMe
+  byMe,
+  savedCopy = false
 }: {
   status: string;
   updated?: number;
   byMe: boolean;
+  savedCopy?: boolean;
 }) => {
-  const [seen, setSeen] = useState({ status, updated });
+  const [seen, setSeen] = useState({ status, updated, savedCopy });
   const [flash, setFlash] = useState(0);
-  if (seen.status !== status || seen.updated !== updated) {
-    setSeen({ status, updated });
-    if (!byMe && seen.status !== status && seen.updated !== updated) {
+  if (
+    seen.status !== status ||
+    seen.updated !== updated ||
+    seen.savedCopy !== savedCopy
+  ) {
+    setSeen({ status, updated, savedCopy });
+    if (
+      !byMe &&
+      !seen.savedCopy &&
+      seen.status !== status &&
+      seen.updated !== updated
+    ) {
       setFlash(flash + 1);
     }
   }

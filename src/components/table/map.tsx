@@ -134,6 +134,7 @@ const useAddresses = (
   // The map the server last gave a list for: on it, the saved copy and a late
   // live link give way.
   const serverListMapRef = useRef<string | undefined>(undefined);
+  const [savedCopy, setSavedCopy] = useState(false);
   useEffect(() => {
     cacheKeyRef.current = cacheKey;
   });
@@ -230,6 +231,7 @@ const useAddresses = (
     // replaying them on top would regress fresher data.
     discardPendingEvents();
     setAddresses((prev) => keepUnchangedUnits(prev, addressMap));
+    setSavedCopy(false);
   };
 
   const showCachedAddresses = async () => {
@@ -244,6 +246,7 @@ const useAddresses = (
     const cachedMap = new Map(Object.entries(cached.data));
     applyPendingOpsToAddressMap(cachedMap, pendingOps, optionCodeMap);
     setAddresses(cachedMap);
+    setSavedCopy(true);
   };
 
   // Plain async closure, not ignoreAbort-wrapped: passing a ref-touching
@@ -408,7 +411,12 @@ const useAddresses = (
     REALTIME_DEBOUNCE_MS
   );
 
-  return { addresses, updateAddressOptimistically, addAddressOptimistically };
+  return {
+    addresses,
+    savedCopy,
+    updateAddressOptimistically,
+    addAddressOptimistically
+  };
 };
 
 const buildFloorList = (
@@ -501,14 +509,18 @@ const MainTable = ({
     writeUpdate,
     writeCreate
   } = useSmartSyncContext();
-  const { addresses, updateAddressOptimistically, addAddressOptimistically } =
-    useAddresses(
-      mapId,
-      policy.getOptionMap(),
-      assignmentId,
-      pendingAddressIds,
-      preloadedAddresses
-    );
+  const {
+    addresses,
+    savedCopy,
+    updateAddressOptimistically,
+    addAddressOptimistically
+  } = useAddresses(
+    mapId,
+    policy.getOptionMap(),
+    assignmentId,
+    pendingAddressIds,
+    preloadedAddresses
+  );
   const { floorList, maxUnitLength } = useFloorList(addresses);
 
   // Latest addresses and map details for read-at-click-time handlers. Keeping
@@ -696,6 +708,7 @@ const MainTable = ({
         handleAddMoreClick={handleAddMoreClick}
         policy={policy}
         pendingAddressIds={displayPendingAddressIds}
+        savedCopy={savedCopy}
       />
     )
   ) : (
@@ -711,6 +724,7 @@ const MainTable = ({
       }
       handleUnitDelete={showLayoutControls ? handleUnitDeleteEvent : undefined}
       pendingAddressIds={displayPendingAddressIds}
+      savedCopy={savedCopy}
     />
   );
 };
