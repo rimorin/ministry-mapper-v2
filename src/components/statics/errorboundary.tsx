@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import * as m from "motion/react-m";
 import { fadeSlideUp } from "@/lib/motion";
+import { Button } from "@/components/ui/button";
 
 interface ErrorBoundaryFallbackProps extends FallbackProps {
   componentName?: string;
@@ -58,20 +59,12 @@ const ErrorBoundaryFallback: FC<ErrorBoundaryFallbackProps> = ({
         )}
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-4">
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-[color,background-color,scale] hover:bg-primary/90 active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={resetErrorBoundary}
-        >
+        <Button size="sm" onClick={resetErrorBoundary}>
           {t("error.boundary.retry", "Try Again")}
-        </button>
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium transition-[color,background-color,scale] hover:bg-accent hover:text-accent-foreground active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-          onClick={() => navigate("/")}
-        >
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => navigate("/")}>
           {t("error.boundary.home", "Go to Home")}
-        </button>
+        </Button>
       </div>
     </m.div>
   );

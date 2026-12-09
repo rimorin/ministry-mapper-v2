@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Ban, X, StickyNote } from "lucide-react";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
-import { duration, remoteChangeTint, springPop } from "@/lib/motion";
+import { exitFast, remoteChangeTint, springPop } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { STATUS_CODES } from "../../utils/constants";
 import { type unitProps } from "../../utils/interface";
@@ -25,7 +25,7 @@ const statusMotion = {
   exit: {
     opacity: 0,
     scale: 0.4,
-    transition: { duration: duration.fast, ease: "easeOut" }
+    transition: exitFast
   },
   transition: springPop
 } as const;
@@ -121,7 +121,6 @@ const TINT: Record<string, string> = {
 
 // Someone else changed the unit when its status and the server's time change
 // together: your own tap changes only the status, and its echo only the time.
-// byMe covers your own changes that skip the tap path, such as a map reset.
 export const RemoteChangeTint = ({
   status,
   updated,
@@ -148,6 +147,7 @@ export const RemoteChangeTint = ({
       className={cn("pointer-events-none absolute inset-0 -z-10", TINT[status])}
       variants={remoteChangeTint}
       animate="show"
+      onAnimationComplete={() => setFlash(0)}
     />
   );
 };

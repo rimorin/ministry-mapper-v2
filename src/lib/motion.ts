@@ -27,6 +27,8 @@ export const springPop: Transition = {
 
 const fade = { duration: duration.base, ease: "linear" } as const;
 
+export const exitFast = { duration: duration.fast, ease: "easeOut" } as const;
+
 // Transforms → the calm spring, since these move whole cards and pages, where
 // an overshoot reads as a wobble; opacity → linear fade. MotionConfig makes
 // this the default for every m.* element, so variants that use it leave
@@ -61,7 +63,7 @@ const gridDelay = (steps: number) =>
 
 export const fadeIn: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: fade }
+  show: { opacity: 1 }
 };
 
 // Delayed variant of fadeIn — lets a dialog finish opening before its content fades in.
@@ -158,7 +160,7 @@ export const listItemPresence: Variants = {
   exit: {
     opacity: 0,
     scale: 0.98,
-    transition: { duration: duration.fast, ease: "easeOut" }
+    transition: exitFast
   }
 };
 
@@ -188,7 +190,7 @@ export const countPop: Variants = {
   exit: {
     opacity: 0,
     scale: 0.6,
-    transition: { duration: duration.fast, ease: "easeOut" }
+    transition: exitFast
   }
 };
 
