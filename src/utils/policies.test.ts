@@ -97,6 +97,38 @@ describe("Policy class", () => {
     });
   });
 
+  describe("isOwnChange", () => {
+    const unit = (updatedBy: string): unitDetails => ({
+      id: "unit1",
+      number: "1",
+      note: "",
+      dnctime: 0,
+      status: STATUS_CODES.DONE,
+      type: [],
+      nhcount: "0",
+      floor: 0,
+      sequence: 0,
+      updatedBy
+    });
+    const staff = new Policy("Ann");
+    const link = new Policy(
+      "Group A",
+      [],
+      undefined,
+      undefined,
+      USER_ACCESS_LEVELS.PUBLISHER.CODE
+    );
+
+    it("counts a staff member's own change", () => {
+      expect(staff.isOwnChange(unit("Ann"))).toBe(true);
+      expect(staff.isOwnChange(unit("Ben"))).toBe(false);
+    });
+
+    it("never counts a change as a link session's own, since its name is shared", () => {
+      expect(link.isOwnChange(unit("Group A"))).toBe(false);
+    });
+  });
+
   describe("isCountable", () => {
     let policy: Policy;
 

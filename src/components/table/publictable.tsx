@@ -143,7 +143,7 @@ const FloorRow = ({
             <RemoteChangeTint
               status={element.status}
               updated={element.updated}
-              byMe={element.updatedBy === policy?.userName}
+              byMe={!!policy?.isOwnChange(element)}
             />
             {pendingAddressIds?.has(element.id) && <PendingSyncDot />}
             <AddressStatus

@@ -91,7 +91,7 @@ const PrivateTerritoryTable = ({
                       <RemoteChangeTint
                         status={element.status}
                         updated={element.updated}
-                        byMe={element.updatedBy === policy?.userName}
+                        byMe={!!policy?.isOwnChange(element)}
                       />
                       <AddressStatus
                         key={`${element.status}-${element.nhcount}`}

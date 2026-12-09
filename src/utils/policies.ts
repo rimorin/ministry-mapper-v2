@@ -75,6 +75,15 @@ export class Policy {
     if (!this.isAvailable(unit)) return "";
     return endgame ? "available cell-highlight" : "available";
   }
+  // A change staff made themselves outside the tap path, such as a map reset.
+  // A link's name is shared by everyone working it, and their own changes all
+  // go through the tap path, so link sessions never count a change as theirs.
+  isOwnChange(unit: unitDetails): boolean {
+    return (
+      this.userRole !== USER_ACCESS_LEVELS.PUBLISHER.CODE &&
+      unit.updatedBy === this.userName
+    );
+  }
   // Markers sit on tiles, not on an opaque cell, so they carry their own classes.
   getMarkerColor(unit: unitDetails, endgame: boolean): string {
     if (!this.isAvailable(unit)) return "";
