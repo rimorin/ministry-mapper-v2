@@ -28,6 +28,7 @@
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
   "display": "standalone",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "categories": ["productivity"]
