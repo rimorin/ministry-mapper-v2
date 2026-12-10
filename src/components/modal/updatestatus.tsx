@@ -90,8 +90,8 @@ const UpdateUnitStatus = NiceModal.create(
     const isNotHome = unitStatus === STATUS_CODES.NOT_HOME;
     const isDnc = unitStatus === STATUS_CODES.DO_NOT_CALL;
 
-    // NiceModal reuses the mounted component — reset all form state when a
-    // different unit is opened so stale values from the previous unit don't leak.
+    // A unit tapped while the last dialog is still closing reuses the mounted
+    // component (it is removed only after the exit animation), so reset the form.
     useEffect(() => {
       if (!unitDetails) return;
       const s = unitDetails.status;
