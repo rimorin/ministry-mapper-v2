@@ -102,6 +102,7 @@ const TerritoryMapView = ({
         const houseIcon = divIcon({
           html: `<div data-id="${escapeHtml(element.id)}" data-floor="${escapeHtml(element.floor)}" class="map-marker ${escapeHtml(className)}">
           <div class="map-marker-label">${escapeHtml(houseType)}</div>
+          <div class="map-marker-number">${escapeHtml(element.number)}</div>
           ${statusIconHtml ? `<div class="map-marker-status">${statusIconHtml}</div>` : ""}
         </div>`,
           className: "",
