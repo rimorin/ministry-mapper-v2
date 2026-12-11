@@ -62,8 +62,6 @@ interface TerritoryContentProps {
   onCreateMap: () => void;
   // The map at the top of the list, for the assistant.
   onMapInView?: (mapId: string) => void;
-  focusMapId?: string;
-  onFocused: () => void;
   onOpenMap: (mapId: string) => void;
 }
 
@@ -99,8 +97,6 @@ export default function TerritoryContent({
   hasAnyMaps,
   onCreateMap,
   onMapInView,
-  focusMapId,
-  onFocused,
   onOpenMap
 }: TerritoryContentProps) {
   const hasOptions = congregationOptions.length > 0;
@@ -181,8 +177,6 @@ export default function TerritoryContent({
           territoryId={selectedTerritory.id}
           territoryName={selectedTerritory.name}
           onMapInView={onMapInView}
-          focusMapId={focusMapId}
-          onFocused={onFocused}
         />
       )}
     </m.div>

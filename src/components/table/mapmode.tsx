@@ -3,11 +3,7 @@ import {
   territorySingleProps,
   unitDetails
 } from "../../utils/interface";
-import {
-  DEFAULT_AGGREGATES,
-  DEFAULT_COORDINATES,
-  STATUS_CODES
-} from "../../utils/constants";
+import { DEFAULT_AGGREGATES, STATUS_CODES } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 import { MapPin, ChevronRight } from "lucide-react";
 import "leaflet/dist/leaflet.css";
@@ -17,7 +13,7 @@ import { useMemo, useState } from "react";
 import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import { MapCurrentTarget } from "../map/mapcurrenttarget";
 import { MapController } from "../map/mapcontroller";
-import { FitAll } from "../map/fitall";
+import { FitAll, initialView } from "../map/fitall";
 import CustomControl from "../map/customcontrol";
 import useGeolocation from "../../hooks/useGeolocation";
 import { ThemedTileLayer } from "../map/themedtilelayer";
@@ -67,12 +63,12 @@ const TerritoryMapView = ({
   );
   const { t } = useTranslation();
   const { currentLocation } = useGeolocation();
-  const [center, setCenter] = useState(
-    mapCoordinates || DEFAULT_COORDINATES.Singapore
-  );
+  const [center, setCenter] = useState<latlongInterface | null>(null);
 
-  const pinned =
-    houses?.units.filter((unit) => hasPin(unit, mapCoordinates)) ?? [];
+  const pinnedPoints =
+    houses?.units
+      .filter((unit) => hasPin(unit, mapCoordinates))
+      .map((unit) => unit.coordinates) ?? [];
   // No marker means no way to reach these from this view.
   const unpinned =
     houses?.units.filter((unit) => !hasPin(unit, mapCoordinates)) ?? [];
@@ -155,19 +151,14 @@ const TerritoryMapView = ({
       }
     >
       <MapContainer
-        center={[mapCoordinates.lat, mapCoordinates.lng]}
-        zoom={17}
+        {...initialView(pinnedPoints, mapCoordinates, 17)}
         style={{ height: "100%", width: "100%" }}
         zoomControl={true}
         scrollWheelZoom={true}
       >
         <ThemedTileLayer />
-        <MapController
-          center={center}
-          onCenterChange={setCenter}
-          zoomLevel={17}
-        />
-        <FitAll points={pinned.map((unit) => unit.coordinates)} />
+        <MapController center={center} zoomLevel={17} />
+        <FitAll points={pinnedPoints} />
         {currentLocation && (
           <>
             <CustomControl position="topright">

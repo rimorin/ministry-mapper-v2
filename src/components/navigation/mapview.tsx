@@ -22,7 +22,7 @@ import NotHomeIcon from "../table/nothome";
 import { ChevronRight, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MapController } from "../map/mapcontroller";
-import { FitAll } from "../map/fitall";
+import { FitAll, initialView } from "../map/fitall";
 import CustomControl from "../map/customcontrol";
 import useGeolocation from "../../hooks/useGeolocation";
 import { ThemedTileLayer } from "../map/themedtilelayer";
@@ -102,12 +102,14 @@ const MapView: React.FC<MapViewProps> = ({
   if (!sortedAddressList.length) return <div>No addresses found</div>;
 
   const defaultCenter = sortedAddressList[0].coordinates || DEFAULT_COORDINATES;
+  const points = sortedAddressList
+    .map((address) => address.coordinates)
+    .filter(isValidCoordinate);
 
   return (
     <div className="relative z-0 min-h-0 w-full flex-1 overflow-hidden rounded-xl shadow-md">
       <MapContainer
-        center={[defaultCenter.lat, defaultCenter.lng]}
-        zoom={18}
+        {...initialView(points, defaultCenter, 18)}
         style={{ height: "100%", width: "100%" }}
         zoomControl
         scrollWheelZoom
@@ -115,15 +117,10 @@ const MapView: React.FC<MapViewProps> = ({
         <ThemedTileLayer />
         <MapController
           center={center}
-          onCenterChange={setCenter}
           onMapClick={() => setSelectedAddress(null)}
           zoomLevel={18}
         />
-        <FitAll
-          points={sortedAddressList
-            .map((address) => address.coordinates)
-            .filter(isValidCoordinate)}
-        />
+        <FitAll points={points} />
         {currentLocation && (
           <Marker
             position={[currentLocation.lat, currentLocation.lng]}
@@ -138,7 +135,7 @@ const MapView: React.FC<MapViewProps> = ({
             isSelected={selectedAddress?.id === addressElement.id}
             onClick={() => {
               setSelectedAddress(addressElement);
-              setCenter(addressElement.coordinates);
+              setCenter({ ...addressElement.coordinates });
             }}
           />
         ))}

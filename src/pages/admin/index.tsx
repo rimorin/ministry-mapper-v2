@@ -25,6 +25,7 @@ import useNotification from "../../hooks/useNotification";
 import useConfirm from "../../hooks/useConfirm";
 import useTerritoryManagement from "../../hooks/useTerritoryManagement";
 import useMapManagement from "../../hooks/useMapManagement";
+import { saveListFocus } from "../../hooks/useScrollPersistence";
 import useUpdateOnScreenChange from "../../hooks/useUpdateOnScreenChange";
 import useCongregationManagement from "../../hooks/useCongManagement";
 import useUIState from "../../hooks/useUIManagement";
@@ -189,7 +190,6 @@ function Admin({ user }: adminProps) {
   // the page for nothing.
   const mapInViewRef = useRef("");
   const [mapInView, setMapInView] = useState("");
-  const [focusMapId, setFocusMapId] = useState<string>();
   useAnalyticsIdentity(userCongregationAccesses, congregationCode);
   // Fetched here once: the sidebar counts them and the panel lists them.
   const myLinks = useMyLinks();
@@ -1022,10 +1022,8 @@ function Admin({ user }: adminProps) {
                 isMapView={isMapView}
                 isAssignmentLoading={isAssignmentLoading}
                 onToggleMapView={() => setIsMapView(!isMapView)}
-                focusMapId={focusMapId}
-                onFocused={() => setFocusMapId(undefined)}
                 onOpenMap={(mapId) => {
-                  setFocusMapId(mapId);
+                  saveListFocus(selectedTerritory.id, mapId);
                   setIsMapView(false);
                 }}
                 onGenerateLink={handleGenerateTerritoryMap}

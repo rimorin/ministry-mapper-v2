@@ -76,7 +76,6 @@ const NEIGHBOUR_STYLE = {
   dashArray: "6 4"
 } as const;
 
-// A larger box than the dot, so a finger can grab it.
 const VERTEX_ICON = divIcon({
   className: "",
   html: `<span class="boundary-vertex" style="border-color:${PRIMARY_BLUE}"></span>`,
@@ -348,7 +347,7 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
     territoryId,
     territoryName = "",
     coordinates = [],
-    neighbours = [],
+    neighbours,
     origin,
     isSelectOnly = false
   }: ConfigureTerritoryCoordinatesModalProps) => {
@@ -495,9 +494,7 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
                 {neighbours.map((boundary, index) => (
                   <Polygon
                     key={index}
-                    positions={boundary.map(
-                      (v) => [v.lat, v.lng] as LatLngExpression
-                    )}
+                    positions={boundary}
                     pathOptions={NEIGHBOUR_STYLE}
                     interactive={false}
                   />
