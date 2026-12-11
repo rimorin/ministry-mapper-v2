@@ -48,4 +48,27 @@ describe("geocodeAddress", () => {
     );
     await expect(geocodeAddress("Blk 2")).resolves.toBeNull();
   });
+
+  it("looks up an address once a visit, and a miss again", async () => {
+    const lookup = vi.fn(
+      async (url: string) =>
+        new Response(
+          JSON.stringify({
+            features: url.includes("Nowhere")
+              ? []
+              : [{ properties: { formatted: "Blk 9", lat: 1.3, lon: 103.9 } }]
+          })
+        )
+    );
+    vi.stubGlobal("fetch", lookup);
+    await geocodeAddress("9 Simei St 1", "SG");
+    await geocodeAddress("Nowhere", "SG");
+    await expect(geocodeAddress("9 Simei St 1", "SG")).resolves.toEqual({
+      lat: 1.3,
+      lng: 103.9,
+      formatted: "Blk 9"
+    });
+    await geocodeAddress("Nowhere", "SG");
+    expect(lookup).toHaveBeenCalledTimes(3);
+  });
 });

@@ -552,7 +552,7 @@ export const AssistantChat = ({
                             <MessageContent>
                               {turn.images && (
                                 <AttachmentGroup className="max-w-full self-end">
-                                  {turn.images.map((image, index) => (
+                                  {turn.images.map((image, index, images) => (
                                     // Dimmed while the photos are being read.
                                     <Attachment
                                       key={index}
@@ -563,18 +563,13 @@ export const AssistantChat = ({
                                           : "done"
                                       }
                                       className={
-                                        turn.images!.length > 1
-                                          ? "w-20"
-                                          : "w-32"
+                                        images.length > 1 ? "w-20" : "w-32"
                                       }
                                     >
                                       <AttachmentMedia variant="image">
                                         <img
                                           src={image}
-                                          alt={photoAlt(
-                                            index,
-                                            turn.images!.length
-                                          )}
+                                          alt={photoAlt(index, images.length)}
                                         />
                                       </AttachmentMedia>
                                     </Attachment>
