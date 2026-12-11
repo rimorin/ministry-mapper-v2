@@ -195,12 +195,15 @@ describe("useAdminData", () => {
         {
           id: "role-1",
           role: "conductor",
+          congregation: "cong-1",
           expand: { congregation: { id: "cong-1", name: "North" } }
         },
+        // The backend blanks a congregation a publisher may not read.
         {
           id: "role-2",
           role: "publisher",
-          expand: { congregation: { id: "cong-2", name: "South" } }
+          congregation: "cong-2",
+          expand: { congregation: {} }
         }
       ] as any);
 
@@ -210,7 +213,7 @@ describe("useAdminData", () => {
 
       expect(mockSetMemberships).toHaveBeenCalledWith([
         { code: "cong-1", access: "conductor", name: "North" },
-        { code: "cong-2", access: "publisher", name: "South" }
+        { code: "cong-2", access: "publisher", name: "" }
       ]);
     });
 

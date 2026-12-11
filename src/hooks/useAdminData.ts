@@ -107,13 +107,14 @@ export default function useAdminData({
       }
       throw err;
     }
+    // A publisher may not read its congregation, so the backend blanks the
+    // expanded record, id included; the role's own relation still holds it.
     setMemberships(
-      userRoles.flatMap((record) => {
-        const cong = record.expand?.congregation;
-        return cong
-          ? [{ code: cong.id, access: record.role, name: cong.name }]
-          : [];
-      })
+      userRoles.map((record) => ({
+        code: record.congregation,
+        access: record.role,
+        name: record.expand?.congregation?.name ?? ""
+      }))
     );
     // A publisher's role opens no congregation, so only staff roles reach the
     // shell; an account with nothing else gets the links given to it instead.
