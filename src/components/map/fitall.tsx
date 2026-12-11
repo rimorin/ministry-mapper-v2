@@ -1,6 +1,6 @@
 import { useMap } from "react-leaflet";
 import { latLngBounds } from "leaflet";
-import { Maximize } from "lucide-react";
+import { Group } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import CustomControl from "./customcontrol";
 import { MapControlButton } from "./mapcurrenttarget";
@@ -34,7 +34,7 @@ export const FitAll = ({ points }: { points: latlongInterface[] }) => {
         label={t("navigation.showAll", "Show all")}
         onClick={() => map.fitBounds(boundsOf(points), FIT_OPTIONS)}
       >
-        <Maximize className="size-5" />
+        <Group className="size-5" />
       </MapControlButton>
     </CustomControl>
   );
