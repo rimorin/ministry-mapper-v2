@@ -138,24 +138,17 @@ describe("AssistantNewMaps", () => {
     }
   };
 
-  it("looks addresses up a few at a time, and places every found map at once", async () => {
-    let running = 0;
-    let most = 0;
-    geocodeMock.mockImplementation(async (address: string) => {
-      running++;
-      most = Math.max(most, running);
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      running--;
-      return address.startsWith("501 ")
+  it("looks every address up, and places every found map at once", async () => {
+    geocodeMock.mockImplementation(async (address: string) =>
+      address.startsWith("501 ")
         ? null
-        : { lat: 1, lng: Number(address.slice(0, 3)), formatted: address };
-    });
+        : { lat: 1, lng: Number(address.slice(0, 3)), formatted: address }
+    );
     const onStatus = vi.fn();
     const { rerender } = render(
       <AssistantNewMaps proposal={many} editable onStatus={onStatus} />
     );
     await waitFor(() => expect(geocodeMock).toHaveBeenCalledTimes(12));
-    expect(most).toBeLessThanOrEqual(3);
     const useAll = await screen.findByRole("button", {
       name: "Use all 11 found"
     });

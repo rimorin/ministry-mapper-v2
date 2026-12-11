@@ -42,6 +42,7 @@ import {
   AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
+  AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle
 } from "@/components/ui/attachment";
@@ -77,7 +78,7 @@ import useNotification from "../../hooks/useNotification";
 import type { AssistantPlace } from "./assistant-canvas";
 import AssistantReply, { IconAction } from "./assistant-turn";
 import AssistantHistory from "./assistant-history";
-import { isPhoto, shrinkImage } from "../../utils/shrinkImage";
+import { isPhoto, MAX_PHOTOS, shrinkImage } from "../../utils/shrinkImage";
 import {
   FILE_ACCEPT,
   isTextFile,
@@ -310,10 +311,13 @@ export const AssistantChat = ({
   const [text, setText] = useState("");
   // Its Try again takes the focus from the Stop button, which goes away.
   const [stoppedTurn, setStoppedTurn] = useState<string>();
-  // A photo to send with the next question, already made small, and whether
-  // the last one picked could not be used.
-  const [photo, setPhoto] = useState<string>();
+  // Photos to send with the next question, already made small; whether the
+  // last ones picked held one that could not be used, or more than fit.
+  const [photos, setPhotos] = useState<string[]>([]);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [photosCut, setPhotosCut] = useState(false);
+  // Asking waits until every photo picked is ready, or it goes without them.
+  const [shrinking, setShrinking] = useState(false);
   // Or a text file, never both.
   const [file, setFile] = useState<AssistantFile>();
   const [fileFailed, setFileFailed] = useState(false);
@@ -322,31 +326,50 @@ export const AssistantChat = ({
     setFileFailed(!attached);
     if (!attached) return;
     setFile(attached);
-    setPhoto(undefined);
+    setPhotos([]);
     setPhotoFailed(false);
+    setPhotosCut(false);
   };
-  const attachPhoto = async (picked?: Blob | null) => {
-    if (!picked) return;
-    try {
-      setPhoto(await shrinkImage(picked));
-      setPhotoFailed(false);
-      setFile(undefined);
-      setFileFailed(false);
-    } catch {
-      setPhotoFailed(true);
+  const attachPhotos = async (picked: File[]) => {
+    const room = MAX_PHOTOS - photos.length;
+    let failed = false;
+    setShrinking(true);
+    // One at a time, each shown once ready: a phone holds every photo it is
+    // redrawing in memory.
+    for (const photo of picked.slice(0, room)) {
+      try {
+        const shrunk = await shrinkImage(photo);
+        setPhotos((previous) => [...previous, shrunk]);
+        setFile(undefined);
+        setFileFailed(false);
+      } catch {
+        failed = true;
+      }
     }
+    setShrinking(false);
+    setPhotoFailed(failed);
+    setPhotosCut(picked.length > room);
     focusInput();
   };
-  const attach = async (picked?: File | null) => {
-    if (!picked) return;
-    if (picked.type.startsWith("image/")) return attachPhoto(picked);
+  const attach = async (picked: File[]) => {
+    const images = picked.filter((one) => one.type.startsWith("image/"));
+    if (shrinking || picked.length === 0) return;
+    if (images.length > 0) return attachPhotos(images);
     keepFile(
-      isTextFile(picked)
-        ? await readAttachedFile(picked).catch(() => undefined)
+      isTextFile(picked[0])
+        ? await readAttachedFile(picked[0]).catch(() => undefined)
         : undefined
     );
     focusInput();
   };
+  const removePhoto = (index: number) =>
+    setPhotos((previous) => previous.filter((_, at) => at !== index));
+  const photoAlt = (index: number, count: number) =>
+    count > 1
+      ? t("assistant.photo.altNumber", "Photo {{number}} you attached", {
+          number: index + 1
+        })
+      : t("assistant.photo.alt", "The photo you attached");
   // Answers already there when the panel opened are shown as they are; only
   // those arriving while it is open are revealed as they are written.
   const [answeredBeforeOpen] = useState(
@@ -355,7 +378,7 @@ export const AssistantChat = ({
         turns.filter((turn) => turn.status !== "pending").map((turn) => turn.id)
       )
   );
-  const canSend = isOnline && !busy && text.trim().length > 0;
+  const canSend = isOnline && !busy && !shrinking && text.trim().length > 0;
   const lastTurn = turns.at(-1);
   // Errors announce themselves (role="alert" on their bubble).
   const announcement =
@@ -371,10 +394,17 @@ export const AssistantChat = ({
       : "";
 
   const send = (question: string) => {
-    void ask(question, activeView, photo, file);
+    if (shrinking) return;
+    void ask(
+      question,
+      activeView,
+      photos.length > 0 ? photos : undefined,
+      file
+    );
     setText("");
-    setPhoto(undefined);
+    setPhotos([]);
     setPhotoFailed(false);
+    setPhotosCut(false);
     setFile(undefined);
     setFileFailed(false);
     // Starters and suggestions go once used; keep keyboard users in place.
@@ -520,27 +550,31 @@ export const AssistantChat = ({
                         >
                           <Message align="end">
                             <MessageContent>
-                              {turn.image && (
-                                // Dimmed while the photo is being read.
-                                <Attachment
-                                  orientation="vertical"
-                                  state={
-                                    turn.status === "pending"
-                                      ? "processing"
-                                      : "done"
-                                  }
-                                  className="w-32 self-end"
-                                >
-                                  <AttachmentMedia variant="image">
-                                    <img
-                                      src={turn.image}
-                                      alt={t(
-                                        "assistant.photo.alt",
-                                        "The photo you attached"
-                                      )}
-                                    />
-                                  </AttachmentMedia>
-                                </Attachment>
+                              {turn.images && (
+                                <AttachmentGroup className="max-w-full self-end">
+                                  {turn.images.map((image, index, images) => (
+                                    // Dimmed while the photos are being read.
+                                    <Attachment
+                                      key={index}
+                                      orientation="vertical"
+                                      state={
+                                        turn.status === "pending"
+                                          ? "processing"
+                                          : "done"
+                                      }
+                                      className={
+                                        images.length > 1 ? "w-20" : "w-32"
+                                      }
+                                    >
+                                      <AttachmentMedia variant="image">
+                                        <img
+                                          src={image}
+                                          alt={photoAlt(index, images.length)}
+                                        />
+                                      </AttachmentMedia>
+                                    </Attachment>
+                                  ))}
+                                </AttachmentGroup>
                               )}
                               {turn.file && (
                                 <Attachment
@@ -636,7 +670,21 @@ export const AssistantChat = ({
         <p role="status" className="sr-only">
           {announcement}
         </p>
-        <form onSubmit={onSubmit} className="flex flex-col gap-2">
+        <form
+          onSubmit={onSubmit}
+          // Dropped files are attached; dropped text lands in the box as usual.
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes("Files"))
+              event.preventDefault();
+          }}
+          onDrop={(event) => {
+            if (!event.dataTransfer.types.includes("Files")) return;
+            event.preventDefault();
+            if (isOnline && !busy)
+              void attach(Array.from(event.dataTransfer.files));
+          }}
+          className="flex flex-col gap-2"
+        >
           {turns.length === 0 && (
             <div
               role="group"
@@ -661,7 +709,7 @@ export const AssistantChat = ({
                     docked &&
                       "h-auto max-w-full py-1.5 text-left whitespace-normal"
                   )}
-                  disabled={!isOnline || busy}
+                  disabled={!isOnline || busy || shrinking}
                   onClick={() => send(starter)}
                 >
                   {starter}
@@ -740,27 +788,43 @@ export const AssistantChat = ({
               </Button>
             </div>
           )}
-          {photo && (
-            <Attachment orientation="vertical" className="self-start">
-              <AttachmentMedia variant="image">
-                <img
-                  src={photo}
-                  alt={t("assistant.photo.alt", "The photo you attached")}
-                />
-              </AttachmentMedia>
-              {/* On the tile's corner, so it does not cover the photo. */}
-              <AttachmentActions className="-top-2! -right-2!">
-                <AttachmentAction
-                  type="button"
-                  variant="secondary"
-                  className="rounded-full border shadow-sm"
-                  aria-label={t("assistant.photo.remove", "Remove the photo")}
-                  onClick={() => setPhoto(undefined)}
+          {photos.length > 0 && (
+            // Room above and to the right for the remove buttons.
+            <AttachmentGroup className="max-w-full self-start pt-3 pr-3">
+              {photos.map((photo, index) => (
+                <Attachment
+                  key={index}
+                  orientation="vertical"
+                  className={photos.length > 1 ? "w-20" : undefined}
                 >
-                  <X />
-                </AttachmentAction>
-              </AttachmentActions>
-            </Attachment>
+                  <AttachmentMedia variant="image">
+                    <img src={photo} alt={photoAlt(index, photos.length)} />
+                  </AttachmentMedia>
+                  {/* On the tile's corner, so it does not cover the photo. */}
+                  <AttachmentActions className="-top-2! -right-2!">
+                    <AttachmentAction
+                      type="button"
+                      variant="secondary"
+                      className="rounded-full border shadow-sm"
+                      aria-label={
+                        photos.length > 1
+                          ? t(
+                              "assistant.photo.removeNumber",
+                              "Remove photo {{number}}",
+                              {
+                                number: index + 1
+                              }
+                            )
+                          : t("assistant.photo.remove", "Remove the photo")
+                      }
+                      onClick={() => removePhoto(index)}
+                    >
+                      <X />
+                    </AttachmentAction>
+                  </AttachmentActions>
+                </Attachment>
+              ))}
+            </AttachmentGroup>
           )}
           {file && (
             <Attachment size="sm" className="self-start">
@@ -821,15 +885,37 @@ export const AssistantChat = ({
               </AttachmentContent>
             </Attachment>
           )}
+          {photosCut && (
+            <Attachment
+              state="error"
+              size="sm"
+              role="alert"
+              className="self-start"
+            >
+              <AttachmentMedia>
+                <ImageOff />
+              </AttachmentMedia>
+              <AttachmentContent>
+                <AttachmentDescription className="whitespace-normal">
+                  {t(
+                    "assistant.photo.tooMany",
+                    "Up to {{count}} photos go with one question; the rest were left out.",
+                    { count: MAX_PHOTOS }
+                  )}
+                </AttachmentDescription>
+              </AttachmentContent>
+            </Attachment>
+          )}
           <input
             ref={attachInputRef}
             type="file"
             accept={`image/jpeg,image/png,image/webp,${FILE_ACCEPT}`}
+            multiple
             className="hidden"
             tabIndex={-1}
             aria-hidden
             onChange={(event) => {
-              void attach(event.target.files?.[0]);
+              void attach(Array.from(event.target.files ?? []));
               // The same file can be picked again after it is removed.
               event.target.value = "";
             }}
@@ -841,10 +927,10 @@ export const AssistantChat = ({
               onChange={(event) => setText(event.target.value)}
               onKeyDown={onKeyDown}
               onPaste={(event) => {
-                const pasted = Array.from(event.clipboardData.files).find(
+                const pasted = Array.from(event.clipboardData.files).filter(
                   (picked) => isPhoto(picked) || isTextFile(picked)
                 );
-                if (pasted) {
+                if (pasted.length > 0) {
                   event.preventDefault();
                   void attach(pasted);
                   return;
@@ -873,7 +959,7 @@ export const AssistantChat = ({
                 size="icon-sm"
                 variant="ghost"
                 className="rounded-full"
-                disabled={!isOnline || busy}
+                disabled={!isOnline || busy || shrinking}
                 onClick={() => attachInputRef.current?.click()}
                 aria-label={t("assistant.attach", "Attach a photo or file")}
               >

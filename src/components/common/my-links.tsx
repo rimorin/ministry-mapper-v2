@@ -1,3 +1,4 @@
+import { lazy, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { AnimatePresence } from "motion/react";
@@ -5,6 +6,8 @@ import * as m from "motion/react-m";
 import {
   ChevronRight,
   Map as MapIcon,
+  MapPin,
+  Navigation,
   Pin,
   UserRound,
   Users
@@ -23,7 +26,6 @@ import {
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemFooter,
   ItemGroup,
   ItemMedia,
   ItemTitle
@@ -34,7 +36,19 @@ import { duration, fadeIn, fadeSlideUp, listItemPresence } from "@/lib/motion";
 import ExpiryBadge from "../navigation/expirybadge";
 import { LINK_TYPES } from "../../utils/constants";
 import { resolveLocalized } from "../../utils/resolveLocalized";
+import { calculateDistance } from "../../utils/helpers/calculatedistance";
+import {
+  formatDistance,
+  isValidCoordinate
+} from "../../utils/helpers/maphelpers";
+import type { latlongInterface } from "../../utils/interface";
+import useGeolocation from "../../hooks/useGeolocation";
+import { useModalManagement } from "../../hooks/useModalManagement";
+import useNotification from "../../hooks/useNotification";
 import type { MyLink } from "../../hooks/useMyLinks";
+import { FROM_MY_MAPS } from "../../utils/backToMyMaps";
+
+const GetMapGeolocation = lazy(() => import("../modal/getlocation"));
 
 const fadeOut = { opacity: 0, transition: { duration: duration.fast } };
 
@@ -81,6 +95,44 @@ const MyLinks = ({
   onOpen
 }: MyLinksProps) => {
   const { t, i18n } = useTranslation();
+  const { showModal } = useModalManagement();
+  const { notifyWarning } = useNotification();
+  const { requestLocation, isSupported } = useGeolocation({
+    skipGeolocation: true
+  });
+  const [here, setHere] = useState<latlongInterface | null>(null);
+  const [canAskWhere, setCanAskWhere] = useState(false);
+
+  // Distances show at once where location is already allowed. Otherwise the
+  // list offers them, so opening it never asks.
+  useEffect(() => {
+    if (!navigator.permissions) {
+      setCanAskWhere(isSupported);
+      return;
+    }
+    // Some in-app browsers refuse to say; the list then offers distances.
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((status) => {
+        if (status.state === "granted") void requestLocation().then(setHere);
+        else setCanAskWhere(status.state === "prompt");
+      })
+      .catch(() => setCanAskWhere(isSupported));
+    // eslint-disable-next-line @eslint-react/exhaustive-deps -- checked once
+  }, []);
+
+  const showDistances = async () => {
+    setCanAskWhere(false);
+    const found = await requestLocation();
+    setHere(found);
+    if (!found)
+      notifyWarning(
+        t(
+          "errors.unableToGetLocation",
+          "Unable to get your current location. Please check your browser settings."
+        )
+      );
+  };
 
   // With nothing kept to show, a failed refresh is a failed load.
   const view = isLoading
@@ -175,14 +227,20 @@ const MyLinks = ({
       )}
       {view === "list" && (
         <m.div key="list" exit={fadeOut} className="space-y-3">
-          <m.p
-            variants={fadeIn}
-            initial="hidden"
-            animate="show"
-            className="text-sm text-muted-foreground"
-          >
-            {t("myLinks.description", "Tap a map to start working.")}
-          </m.p>
+          {canAskWhere &&
+            links.some((link) => isValidCoordinate(link.coordinates)) && (
+              <m.div variants={fadeIn} initial="hidden" animate="show">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-auto max-w-full py-1.5 text-left whitespace-normal"
+                  onClick={showDistances}
+                >
+                  <MapPin aria-hidden="true" />
+                  {t("myLinks.showDistances", "Show how far each map is")}
+                </Button>
+              </m.div>
+            )}
           <div className="space-y-5">
             {isStale && updatedAt && (
               <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -224,9 +282,38 @@ const MyLinks = ({
                         link.map_description,
                         i18n.language
                       );
-                      const details = [
-                        // Many maps are named with their territory's code already.
+                      const territoryName = resolveLocalized(
+                        link.territory_name,
+                        i18n.language
+                      );
+                      // Many maps are named with their territory's code or
+                      // name already.
+                      const territory = [
                         !title.includes(link.territory) && link.territory,
+                        territoryName &&
+                          !title.includes(territoryName) &&
+                          territoryName
+                      ]
+                        .filter(Boolean)
+                        .join(" · ");
+                      const place = isValidCoordinate(link.coordinates)
+                        ? link.coordinates
+                        : null;
+                      const distance =
+                        place &&
+                        here &&
+                        calculateDistance(
+                          here.lat,
+                          here.lng,
+                          place.lat,
+                          place.lng
+                        );
+                      const details = [
+                        territory,
+                        typeof distance === "number" &&
+                          t("myLinks.away", "{{distance}} away", {
+                            distance: formatDistance(distance)
+                          }),
                         showCongregation && link.congregation_name,
                         showAssigner &&
                           link.assigner &&
@@ -258,100 +345,119 @@ const MyLinks = ({
                           initial="hidden"
                           animate="show"
                           exit="exit"
+                          className="overflow-hidden rounded-xl border bg-card"
                         >
                           <Item
-                            variant="outline"
                             size="sm"
-                            className="flex-col items-stretch gap-0 overflow-hidden rounded-xl bg-card p-0 text-foreground no-underline active:scale-[0.99] motion-reduce:transition-none [a]:transition-[background-color,transform] [a]:hover:bg-accent/30"
+                            className="items-start gap-3 rounded-none border-0 p-4 text-foreground no-underline motion-reduce:transition-none [a]:transition-colors [a]:hover:bg-accent/30 [a]:active:bg-accent/50"
                             render={
-                              <Link href={`/map/${link.id}`} onClick={onOpen} />
+                              <Link
+                                href={`/map/${link.id}`}
+                                state={FROM_MY_MAPS}
+                                onClick={onOpen}
+                              />
                             }
                           >
-                            <div className="flex items-start gap-3 p-4">
-                              <ItemMedia
-                                variant="icon"
-                                className="size-10 rounded-lg bg-primary/10 text-primary"
-                              >
-                                {section.key === LINK_TYPES.PERSONAL ? (
-                                  <UserRound aria-hidden="true" />
-                                ) : (
-                                  <MapIcon aria-hidden="true" />
+                            <ItemMedia
+                              variant="icon"
+                              className="size-10 rounded-lg bg-primary/10 text-primary"
+                            >
+                              {section.key === LINK_TYPES.PERSONAL ? (
+                                <UserRound aria-hidden="true" />
+                              ) : (
+                                <MapIcon aria-hidden="true" />
+                              )}
+                            </ItemMedia>
+                            <ItemContent className="min-w-0 gap-3">
+                              <div className="space-y-0.5">
+                                <ItemTitle className="line-clamp-2 text-base leading-snug font-semibold">
+                                  {title}
+                                </ItemTitle>
+                                {details.length > 0 && (
+                                  <ItemDescription className="line-clamp-2 text-sm">
+                                    {details.join(" · ")}
+                                  </ItemDescription>
                                 )}
-                              </ItemMedia>
-                              <ItemContent className="min-w-0 gap-3">
-                                <div className="space-y-0.5">
-                                  <ItemTitle className="line-clamp-2 text-base leading-snug font-semibold">
-                                    {title}
-                                  </ItemTitle>
-                                  {details.length > 0 && (
-                                    <ItemDescription className="line-clamp-1 text-sm">
-                                      {details.join(" · ")}
-                                    </ItemDescription>
-                                  )}
-                                  {link.partners.length > 0 && (
-                                    <ItemDescription className="flex items-center gap-1.5 text-sm">
-                                      <Users
-                                        className="size-3.5 shrink-0"
-                                        aria-hidden="true"
-                                      />
-                                      <span className="min-w-0 truncate">
-                                        {t("myLinks.with", "With {{names}}", {
-                                          names: link.partners.join(", ")
-                                        })}
-                                      </span>
-                                    </ItemDescription>
-                                  )}
-                                  {(link.pinned ?? 0) > 0 && (
-                                    <p className="flex items-center gap-1.5 pt-0.5 text-sm font-medium text-info">
-                                      <Pin
-                                        className="size-3.5 shrink-0"
-                                        aria-hidden="true"
-                                      />
-                                      {t(
-                                        "myLinks.instructions",
-                                        "Read the instructions first"
-                                      )}
-                                    </p>
-                                  )}
-                                </div>
-                                {counted && (
-                                  <div className="space-y-1.5">
-                                    <div className="flex items-center gap-3">
-                                      <Progress
-                                        value={link.progress ?? 0}
-                                        className="h-1.5 flex-1 [&_[data-slot=progress-indicator]]:bg-status-done"
-                                        aria-label={t(
-                                          "territory.completed",
-                                          "Completed"
-                                        )}
-                                      />
-                                      <span className="shrink-0 text-sm font-medium tabular-nums">
-                                        {link.progress ?? 0}%
-                                      </span>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">
+                                {link.partners.length > 0 && (
+                                  <ItemDescription className="flex items-center gap-1.5 text-sm">
+                                    <Users
+                                      className="size-3.5 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="min-w-0 truncate">
+                                      {t("myLinks.with", "With {{names}}", {
+                                        names: link.partners.join(", ")
+                                      })}
+                                    </span>
+                                  </ItemDescription>
+                                )}
+                                {(link.pinned ?? 0) > 0 && (
+                                  <p className="flex items-center gap-1.5 pt-0.5 text-sm font-medium text-info">
+                                    <Pin
+                                      className="size-3.5 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                    {t(
+                                      "myLinks.instructions",
+                                      "Read the instructions first"
+                                    )}
+                                  </p>
+                                )}
+                              </div>
+                              {counted && (
+                                <div className="space-y-1.5">
+                                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                                    <span className="text-muted-foreground">
                                       {left.length > 0
                                         ? left.join(" · ")
                                         : t("myLinks.allDone", "All done")}
-                                    </p>
+                                    </span>
+                                    <span className="shrink-0 font-medium tabular-nums">
+                                      {link.progress ?? 0}%
+                                    </span>
                                   </div>
-                                )}
-                              </ItemContent>
-                              <ItemActions className="shrink-0 self-center">
-                                <ChevronRight
-                                  className="size-4 text-muted-foreground"
-                                  aria-hidden="true"
-                                />
-                              </ItemActions>
-                            </div>
-                            <ItemFooter className="border-t bg-muted/30 px-4 py-2.5">
-                              <ExpiryBadge
-                                plain
-                                endtime={new Date(link.expiry_date).getTime()}
-                                onExpired={onRefresh}
+                                  <Progress
+                                    value={link.progress ?? 0}
+                                    className="h-1.5 [&_[data-slot=progress-indicator]]:bg-status-done"
+                                    aria-label={t(
+                                      "territory.completed",
+                                      "Completed"
+                                    )}
+                                  />
+                                </div>
+                              )}
+                            </ItemContent>
+                            <ItemActions className="shrink-0 self-center">
+                              <ChevronRight
+                                className="size-4 text-muted-foreground"
+                                aria-hidden="true"
                               />
-                            </ItemFooter>
+                            </ItemActions>
                           </Item>
+                          {/* Outside the card's link: a button may not sit in one. */}
+                          <div className="flex items-center gap-2 border-t bg-muted/30 py-1 pr-1 pl-4">
+                            <ExpiryBadge
+                              plain
+                              endtime={new Date(link.expiry_date).getTime()}
+                              onExpired={onRefresh}
+                            />
+                            {place && (
+                              <Button
+                                variant="ghost"
+                                type="button"
+                                className="ml-auto"
+                                onClick={() =>
+                                  showModal(GetMapGeolocation, {
+                                    coordinates: place,
+                                    name: title
+                                  })
+                                }
+                              >
+                                <Navigation aria-hidden="true" />
+                                {t("common.directions", "Directions")}
+                              </Button>
+                            )}
+                          </div>
                         </m.div>
                       );
                     })}

@@ -782,6 +782,7 @@
       "propose_unit_add": "Prepared new units",
       "propose_territory_create": "Prepared a new territory",
       "propose_maps_create": "Prepared new maps",
+      "propose_file_import": "Prepared maps from the file",
       "map_details": "Looked at the map",
       "homes": "Checked homes",
       "propose_rename": "Prepared a rename",
@@ -789,6 +790,7 @@
       "calculate": "Worked out a figure",
       "territory_rounds": "Checked the coverage record",
       "read_image": "Read the photo",
+      "readPhotoNumber": "Read photo {{number}} of {{count}}",
       "read_file": "Read the file"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "Map",
       "map_type": "Map type",
       "maps": "Maps",
+      "new": "New",
       "marked": "Marked",
       "max_nobody_home_tries": "Nobody-home tries",
       "name": "Name",
@@ -1086,6 +1089,8 @@
       "useAllFound": "Use all {{count}} found",
       "creatingMaps": "Made {{made}} of {{count}} maps…",
       "warnFileRows": "The file has {{rows}} rows with numbers, but {{count}} maps were prepared from it. Check that none is missing.",
+      "warnFileSkipped_one": "Row {{rows}} of the file was left out; the answer says why.",
+      "warnFileSkipped_other": "Rows {{rows}} of the file were left out; the answer says why.",
       "roleEmailHint": "Those given a role are emailed. Undo takes the role back, not the email."
     },
     "suggestedQuestions": "Suggested questions",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "Remove the photo",
       "failed": "That photo could not be used. Try a JPEG or PNG.",
-      "alt": "The photo you attached"
+      "alt": "The photo you attached",
+      "altNumber": "Photo {{number}} you attached",
+      "removeNumber": "Remove photo {{number}}",
+      "tooMany": "Up to {{count}} photos go with one question; the rest were left out."
     },
     "group": {
       "puttingIn": "Putting in",
@@ -1197,19 +1205,20 @@
     "attach": "Attach a photo or file",
     "file": {
       "remove": "Remove the file",
-      "failed": "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 300 KB."
+      "failed": "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 2 MB."
     }
   },
   "myLinks": {
     "title": "My Maps",
     "congregationCount": "{{total}} congregations",
     "congregationsTitle": "Your congregations",
-    "description": "Tap a map to start working.",
     "personal": "Personal territory",
     "assigned": "Assigned",
     "emptyTitle": "No maps right now",
     "emptyMessage": "When your conductor assigns you a map, it appears here by itself.",
     "refresh": "Check again",
+    "showDistances": "Show how far each map is",
+    "away": "{{distance}} away",
     "from": "Assigned by {{name}}",
     "with": "With {{names}}",
     "loadFailed": "Your maps could not be loaded.",

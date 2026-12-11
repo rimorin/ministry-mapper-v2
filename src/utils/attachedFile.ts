@@ -2,7 +2,7 @@ import type { AssistantFile } from "../hooks/useAssistant";
 
 // The text files the assistant reads, as the backend takes them (file.go).
 const FILE_KINDS = [".csv", ".tsv", ".txt", ".json"];
-export const MAX_FILE_BYTES = 300_000;
+export const MAX_FILE_BYTES = 2_000_000;
 const MAX_NAME_LENGTH = 100;
 
 export const FILE_ACCEPT = [

@@ -782,6 +782,7 @@
       "propose_unit_add": "새 호수를 준비함",
       "propose_territory_create": "새 구역을 준비함",
       "propose_maps_create": "새 지도를 준비함",
+      "propose_file_import": "파일에서 지도 준비",
       "map_details": "지도를 확인함",
       "homes": "집 확인",
       "propose_rename": "이름 변경을 준비함",
@@ -789,6 +790,7 @@
       "calculate": "수치를 계산함",
       "territory_rounds": "구역 회차 기록 확인",
       "read_image": "사진을 읽었습니다",
+      "readPhotoNumber": "사진 {{number}}/{{count}} 읽음",
       "read_file": "파일을 읽었습니다"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "지도",
       "map_type": "지도 유형",
       "maps": "지도",
+      "new": "신규",
       "marked": "표시일",
       "max_nobody_home_tries": "부재 시도 횟수",
       "name": "이름",
@@ -1086,6 +1089,8 @@
       "useAllFound": "찾은 {{count}}개 모두 사용",
       "creatingMaps": "지도 {{count}}개 중 {{made}}개 만듦…",
       "warnFileRows": "파일에는 숫자가 있는 행이 {{rows}}개 있지만 준비된 지도는 {{count}}개입니다. 빠진 것이 없는지 확인하세요.",
+      "warnFileSkipped_one": "파일의 {{rows}}행은 제외되었습니다. 이유는 답변에 있습니다.",
+      "warnFileSkipped_other": "파일의 {{rows}}행은 제외되었습니다. 이유는 답변에 있습니다.",
       "roleEmailHint": "역할을 받은 사람에게 이메일이 발송됩니다. 실행 취소하면 역할은 되돌리지만 이메일은 되돌리지 않습니다."
     },
     "suggestedQuestions": "추천 질문",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "사진 제거",
       "failed": "그 사진은 사용할 수 없습니다. JPEG 또는 PNG로 시도하세요.",
-      "alt": "첨부한 사진"
+      "alt": "첨부한 사진",
+      "altNumber": "첨부한 사진 {{number}}",
+      "removeNumber": "사진 {{number}} 삭제",
+      "tooMany": "질문 하나에 사진은 {{count}}장까지 첨부됩니다. 나머지는 제외되었습니다."
     },
     "group": {
       "puttingIn": "추가",
@@ -1197,19 +1205,20 @@
     "attach": "사진 또는 파일 첨부",
     "file": {
       "remove": "파일 제거",
-      "failed": "이 파일은 사용할 수 없습니다. 300KB 이하의 CSV, TSV, TXT 또는 JSON 파일을 첨부하세요."
+      "failed": "이 파일은 사용할 수 없습니다. 2MB 이하의 CSV, TSV, TXT 또는 JSON 파일을 첨부하세요."
     }
   },
   "myLinks": {
     "title": "내 지도",
     "congregationCount": "회중 {{total}}개",
     "congregationsTitle": "내 회중",
-    "description": "지도를 눌러 시작하세요.",
     "personal": "개인 구역",
     "assigned": "배정됨",
     "emptyTitle": "지금은 지도가 없습니다",
     "emptyMessage": "지휘자가 지도를 배정하면 여기에 자동으로 표시됩니다.",
     "refresh": "다시 확인",
+    "showDistances": "각 지도까지의 거리 보기",
+    "away": "{{distance}} 거리",
     "from": "{{name}} 님이 배정",
     "with": "{{names}} 님과 함께",
     "loadFailed": "지도를 불러오지 못했습니다.",

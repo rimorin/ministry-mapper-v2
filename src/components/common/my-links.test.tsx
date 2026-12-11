@@ -1,6 +1,18 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, userEvent, waitFor } from "@/utils/test";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import {
+  render,
+  restoreBrowserStubs,
+  screen,
+  setNavigatorGeolocation,
+  setNavigatorPermissions,
+  userEvent,
+  waitFor,
+  within
+} from "@/utils/test";
 import MyLinks from "./my-links";
+
+const notify = vi.hoisted(() => ({ notifyWarning: vi.fn() }));
+vi.mock("../../hooks/useNotification", () => ({ default: () => notify }));
 import type { MyLink } from "../../hooks/useMyLinks";
 
 const inAnHour = () => new Date(Date.now() + 60 * 60 * 1000).toISOString();
@@ -12,6 +24,7 @@ const link = (overrides: Partial<MyLink>): MyLink => ({
   assigner: "Alpha Conductor",
   map_description: "Blk 100A",
   territory: "T-01",
+  territory_name: "",
   congregation_name: "Alpha Congregation",
   partners: [],
   ...overrides
@@ -198,7 +211,6 @@ describe("MyLinks", () => {
     );
 
     expect(screen.getByText("Blk 301")).toBeInTheDocument();
-    expect(screen.getByText("Tap a map to start working.")).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByText("No maps right now")).not.toBeInTheDocument()
     );
@@ -231,5 +243,132 @@ describe("MyLinks", () => {
 
     await userEvent.click(screen.getByRole("link", { name: /Blk 100A/ }));
     expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  describe("where each map is", () => {
+    afterEach(restoreBrowserStubs);
+
+    const atTheOffice = { lat: 1.3521, lng: 103.8198 };
+    // About 1.1 km north of the office.
+    const blk100 = { lat: 1.3621, lng: 103.8198 };
+    const located = (state: PermissionState) => {
+      setNavigatorPermissions({ query: vi.fn(async () => ({ state })) });
+      setNavigatorGeolocation({
+        getCurrentPosition: vi.fn((done: PositionCallback) =>
+          done({
+            coords: { latitude: atTheOffice.lat, longitude: atTheOffice.lng }
+          } as GeolocationPosition)
+        )
+      });
+    };
+
+    it("says how far each map is once location is allowed", async () => {
+      located("granted");
+      show({ links: [link({ coordinates: blk100 })] });
+
+      expect(await screen.findByText(/T-01 · 1.1 km away/)).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Show how far each map is" })
+      ).not.toBeInTheDocument();
+    });
+
+    it("asks for location only when the publisher wants distances", async () => {
+      located("prompt");
+      show({ links: [link({ coordinates: blk100 })] });
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Show how far each map is" })
+      );
+      expect(await screen.findByText(/T-01 · 1.1 km away/)).toBeInTheDocument();
+      expect(navigator.geolocation.getCurrentPosition).toHaveBeenCalledOnce();
+    });
+
+    it("says so when the location cannot be found", async () => {
+      setNavigatorPermissions({
+        query: vi.fn(async () => ({ state: "prompt" }))
+      });
+      setNavigatorGeolocation({
+        getCurrentPosition: vi.fn(
+          (_: PositionCallback, failed: PositionErrorCallback) =>
+            failed({ code: 1 } as GeolocationPositionError)
+        )
+      });
+      show({ links: [link({ coordinates: blk100 })] });
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Show how far each map is" })
+      );
+      await waitFor(() =>
+        expect(notify.notifyWarning).toHaveBeenCalledWith(
+          expect.stringMatching(/Unable to get your current location/)
+        )
+      );
+      expect(screen.queryByText(/km away/)).not.toBeInTheDocument();
+    });
+
+    it("offers distances where the browser will not say if location is allowed", async () => {
+      located("granted");
+      setNavigatorPermissions({
+        query: vi.fn(async () => {
+          throw new TypeError("unsupported");
+        })
+      });
+      show({ links: [link({ coordinates: blk100 })] });
+
+      expect(
+        await screen.findByRole("button", { name: "Show how far each map is" })
+      ).toBeInTheDocument();
+    });
+
+    it("offers directions outside the card's link, and none without a place", async () => {
+      located("denied");
+      show({
+        links: [
+          link({ coordinates: blk100 }),
+          link({ id: "link2", map_description: "Blk 200" })
+        ]
+      });
+
+      const card = screen.getByRole("link", { name: /Blk 100A/ });
+      expect(
+        within(card).queryByRole("button", { name: "Directions" })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getAllByRole("button", { name: "Directions" })
+      ).toHaveLength(1);
+      await waitFor(() =>
+        expect(navigator.permissions.query).toHaveBeenCalled()
+      );
+      expect(
+        screen.queryByRole("button", { name: "Show how far each map is" })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("names the territory beside its code, unless the map's name has it", () => {
+    show({
+      links: [
+        link({ territory_name: "Sunset" }),
+        link({
+          id: "link2",
+          map_description: "Sunset Road 1-9",
+          territory_name: { en: "Sunset" }
+        })
+      ]
+    });
+
+    expect(screen.getByRole("link", { name: /Blk 100A/ })).toHaveTextContent(
+      "T-01 · Sunset"
+    );
+    expect(
+      screen.getByRole("link", { name: /Sunset Road 1-9/ })
+    ).not.toHaveTextContent("T-01 · Sunset");
+  });
+
+  it("opens a map so the way back returns to the list", async () => {
+    show({ links: [link({})] });
+
+    await userEvent.click(screen.getByRole("link", { name: /Blk 100A/ }));
+    expect(history.state).toMatchObject({ fromMyMaps: true });
   });
 });

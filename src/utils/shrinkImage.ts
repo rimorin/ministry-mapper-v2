@@ -3,8 +3,9 @@
 // photo upright and drops what the file carries besides the picture, such as
 // where it was taken.
 
-// Mirrors MaxImageLength in the backend's assistant package.
+// Mirror MaxImageLength and MaxImages in the backend's assistant package.
 export const MAX_IMAGE_LENGTH = 2_000_000;
+export const MAX_PHOTOS = 10;
 
 // Longest side and JPEG quality, tried in order until the result fits.
 const ATTEMPTS: Array<[side: number, quality: number]> = [

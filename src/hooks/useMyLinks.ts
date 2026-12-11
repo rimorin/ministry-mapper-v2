@@ -8,6 +8,7 @@ import { safeStorage } from "../utils/safeStorage";
 import useNotification from "./useNotification";
 import useOnTabFocus from "./useOnTabFocus";
 import useRealtimeSubscription from "./useRealtime";
+import type { latlongInterface } from "../utils/interface";
 
 export interface MyLink {
   id: string;
@@ -16,7 +17,10 @@ export interface MyLink {
   assigner: string;
   map_description: string | Record<string, string>;
   territory: string;
+  territory_name: string | Record<string, string>;
   congregation_name: string;
+  // Where the map is; missing for a map without a location.
+  coordinates?: latlongInterface;
   // The other accounts on the same link, by name.
   partners: string[];
   // The account made this link and put itself on it.

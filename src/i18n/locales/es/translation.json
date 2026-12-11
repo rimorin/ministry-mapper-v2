@@ -782,6 +782,7 @@
       "propose_unit_add": "Preparé unidades nuevas",
       "propose_territory_create": "Preparé un territorio nuevo",
       "propose_maps_create": "Preparé mapas nuevos",
+      "propose_file_import": "Preparó mapas a partir del archivo",
       "map_details": "Revisé el mapa",
       "homes": "Revisó las casas",
       "propose_rename": "Preparé un cambio de nombre",
@@ -789,6 +790,7 @@
       "calculate": "Calculé una cifra",
       "territory_rounds": "Revisó el registro de cobertura",
       "read_image": "Leyó la foto",
+      "readPhotoNumber": "Leyó la foto {{number}} de {{count}}",
       "read_file": "Leyó el archivo"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "Mapa",
       "map_type": "Tipo de mapa",
       "maps": "Mapas",
+      "new": "Nuevo",
       "marked": "Marcada",
       "max_nobody_home_tries": "Intentos sin nadie",
       "name": "Nombre",
@@ -1086,6 +1089,8 @@
       "useAllFound": "Usar los {{count}} encontrados",
       "creatingMaps": "Creados {{made}} de {{count}} mapas…",
       "warnFileRows": "El archivo tiene {{rows}} filas con números, pero se prepararon {{count}} mapas a partir de él. Comprueba que no falte ninguno.",
+      "warnFileSkipped_one": "Se omitió la fila {{rows}} del archivo; la respuesta explica por qué.",
+      "warnFileSkipped_other": "Se omitieron las filas {{rows}} del archivo; la respuesta explica por qué.",
       "roleEmailHint": "Quienes reciben un rol reciben un correo. Deshacer quita el rol, no el correo."
     },
     "suggestedQuestions": "Preguntas sugeridas",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "Quitar la foto",
       "failed": "No se pudo usar esa foto. Pruebe con un JPEG o PNG.",
-      "alt": "La foto que adjuntó"
+      "alt": "La foto que adjuntó",
+      "altNumber": "Foto {{number}} que adjuntaste",
+      "removeNumber": "Quitar la foto {{number}}",
+      "tooMany": "Una pregunta lleva hasta {{count}} fotos; las demás se dejaron fuera."
     },
     "group": {
       "puttingIn": "Se añaden",
@@ -1197,19 +1205,20 @@
     "attach": "Adjuntar una foto o un archivo",
     "file": {
       "remove": "Quitar el archivo",
-      "failed": "No se pudo usar ese archivo. Adjunta un archivo CSV, TSV, TXT o JSON de hasta 300 KB."
+      "failed": "No se pudo usar ese archivo. Adjunta un archivo CSV, TSV, TXT o JSON de hasta 2 MB."
     }
   },
   "myLinks": {
     "title": "Mis mapas",
     "congregationCount": "{{total}} congregaciones",
     "congregationsTitle": "Tus congregaciones",
-    "description": "Toca un mapa para empezar.",
     "personal": "Territorio personal",
     "assigned": "Asignados",
     "emptyTitle": "No hay mapas por ahora",
     "emptyMessage": "Cuando tu conductor te asigne un mapa, aparecerá aquí automáticamente.",
     "refresh": "Comprobar de nuevo",
+    "showDistances": "Mostrar a qué distancia está cada mapa",
+    "away": "a {{distance}}",
     "from": "Asignado por {{name}}",
     "with": "Con {{names}}",
     "loadFailed": "No se pudieron cargar tus mapas.",

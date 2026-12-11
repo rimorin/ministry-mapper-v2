@@ -782,6 +782,7 @@
       "propose_unit_add": "已准备新单位",
       "propose_territory_create": "已准备新地区",
       "propose_maps_create": "已准备新地图",
+      "propose_file_import": "已根据文件准备地图",
       "map_details": "查看了地图",
       "homes": "查看住户",
       "propose_rename": "已准备改名",
@@ -789,6 +790,7 @@
       "calculate": "计算了数字",
       "territory_rounds": "查看覆盖记录",
       "read_image": "读取了照片",
+      "readPhotoNumber": "已读取第 {{number}} 张照片，共 {{count}} 张",
       "read_file": "读取了文件"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "地图",
       "map_type": "地图类型",
       "maps": "地图",
+      "new": "新建",
       "marked": "标记时间",
       "max_nobody_home_tries": "无人在家尝试次数",
       "name": "姓名",
@@ -1086,6 +1089,8 @@
       "useAllFound": "全部使用找到的 {{count}} 个",
       "creatingMaps": "已创建 {{count}} 张地图中的 {{made}} 张…",
       "warnFileRows": "文件中有 {{rows}} 行包含数字，但只根据它准备了 {{count}} 张地图。请检查是否有遗漏。",
+      "warnFileSkipped_one": "文件的第 {{rows}} 行未被采用；回答中说明了原因。",
+      "warnFileSkipped_other": "文件的第 {{rows}} 行未被采用；回答中说明了原因。",
       "roleEmailHint": "获得角色的人会收到电子邮件。撤销会收回角色，但不会撤回邮件。"
     },
     "suggestedQuestions": "建议的问题",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "移除照片",
       "failed": "无法使用该照片。请尝试 JPEG 或 PNG。",
-      "alt": "您添加的照片"
+      "alt": "您添加的照片",
+      "altNumber": "你附加的照片 {{number}}",
+      "removeNumber": "移除照片 {{number}}",
+      "tooMany": "每个问题最多附带 {{count}} 张照片；其余的未被采用。"
     },
     "group": {
       "puttingIn": "加入",
@@ -1197,19 +1205,20 @@
     "attach": "附加照片或文件",
     "file": {
       "remove": "移除文件",
-      "failed": "无法使用该文件。请附加不超过 300 KB 的 CSV、TSV、TXT 或 JSON 文件。"
+      "failed": "无法使用该文件。请附加不超过 2 MB 的 CSV、TSV、TXT 或 JSON 文件。"
     }
   },
   "myLinks": {
     "title": "我的地图",
     "congregationCount": "{{total}} 个会众",
     "congregationsTitle": "你的会众",
-    "description": "点按地图即可开始。",
     "personal": "个人区域",
     "assigned": "已分配",
     "emptyTitle": "目前没有地图",
     "emptyMessage": "当负责人为您分配地图后，它会自动显示在这里。",
     "refresh": "再次检查",
+    "showDistances": "显示每张地图的距离",
+    "away": "距离 {{distance}}",
     "from": "分配人：{{name}}",
     "with": "与{{names}}一起",
     "loadFailed": "无法加载您的地图。",

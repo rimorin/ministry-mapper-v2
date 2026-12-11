@@ -782,6 +782,7 @@
       "propose_unit_add": "新しい部屋番号を準備",
       "propose_territory_create": "新しい区域を準備",
       "propose_maps_create": "新しい地図を準備",
+      "propose_file_import": "ファイルから地図を準備",
       "map_details": "地図を確認",
       "homes": "家を確認",
       "propose_rename": "名前の変更を準備",
@@ -789,6 +790,7 @@
       "calculate": "数値を計算",
       "territory_rounds": "カバー記録を確認",
       "read_image": "写真を読み取りました",
+      "readPhotoNumber": "写真 {{number}}/{{count}} を読み取りました",
       "read_file": "ファイルを読み取りました"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "地図",
       "map_type": "地図の種類",
       "maps": "地図",
+      "new": "新規",
       "marked": "記録日",
       "max_nobody_home_tries": "不在の試行回数",
       "name": "名前",
@@ -1086,6 +1089,8 @@
       "useAllFound": "見つかった {{count}} 件をすべて使用",
       "creatingMaps": "{{count}} 件中 {{made}} 件の地図を作成…",
       "warnFileRows": "ファイルには数字を含む行が {{rows}} 行ありますが、作成準備された地図は {{count}} 件です。漏れがないか確認してください。",
+      "warnFileSkipped_one": "ファイルの {{rows}} 行目は除外されました。理由は回答に記載されています。",
+      "warnFileSkipped_other": "ファイルの {{rows}} 行目は除外されました。理由は回答に記載されています。",
       "roleEmailHint": "役割を付与された人にはメールが届きます。元に戻すと役割は取り消されますが、メールは取り消されません。"
     },
     "suggestedQuestions": "質問の例",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "写真を削除",
       "failed": "その写真は使用できませんでした。JPEG または PNG をお試しください。",
-      "alt": "添付した写真"
+      "alt": "添付した写真",
+      "altNumber": "添付した写真 {{number}}",
+      "removeNumber": "写真 {{number}} を削除",
+      "tooMany": "1つの質問に添付できる写真は {{count}} 枚までです。残りは除外されました。"
     },
     "group": {
       "puttingIn": "追加する人",
@@ -1197,19 +1205,20 @@
     "attach": "写真またはファイルを添付",
     "file": {
       "remove": "ファイルを削除",
-      "failed": "このファイルは使用できません。300 KB までの CSV、TSV、TXT、JSON ファイルを添付してください。"
+      "failed": "このファイルは使用できません。2 MB までの CSV、TSV、TXT、JSON ファイルを添付してください。"
     }
   },
   "myLinks": {
     "title": "マイマップ",
     "congregationCount": "{{total}}つの会衆",
     "congregationsTitle": "あなたの会衆",
-    "description": "地図をタップして始めてください。",
     "personal": "個人区域",
     "assigned": "割り当て済み",
     "emptyTitle": "現在、地図はありません",
     "emptyMessage": "管理者が地図を割り当てると、ここに自動で表示されます。",
     "refresh": "再確認",
+    "showDistances": "各地図までの距離を表示",
+    "away": "{{distance}}先",
     "from": "割り当て: {{name}}",
     "with": "{{names}}と一緒",
     "loadFailed": "地図を読み込めませんでした。",

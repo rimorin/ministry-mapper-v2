@@ -55,6 +55,9 @@ import AssistantBatchLinks from "./assistant-batch-links";
 import AssistantOnboard, { onboardReady } from "./assistant-onboard";
 import { KIND_ICONS, useValueLabel } from "./assistant-shared";
 
+// Rows of a file's import named on its card; the answer explains them.
+const SKIPPED_ROWS_SHOWN = 20;
+
 interface AssistantProposalCardProps {
   proposal: AssistantProposal;
   state?: ProposalState;
@@ -340,6 +343,10 @@ const AssistantProposalCard = ({
   };
 
   // The warnings the backend raised, in its words for the card.
+  const skipped = listOf(proposal.data?.skipped_rows);
+  const skippedRows =
+    skipped.slice(0, SKIPPED_ROWS_SHOWN).join(", ") +
+    (skipped.length > SKIPPED_ROWS_SHOWN ? "…" : "");
   const warningText: Record<string, string> = {
     self: t("assistant.action.warnSelf", "You are changing your own access."),
     removes_admin: t(
@@ -415,6 +422,11 @@ const AssistantProposalCard = ({
         rows: Number(proposal.data?.file_rows ?? 0),
         count: Number(proposal.data?.file_maps ?? mapPlans(proposal).length)
       }
+    ),
+    file_skipped: t(
+      "assistant.action.warnFileSkipped",
+      "Rows {{rows}} of the file were left out; the answer says why.",
+      { rows: skippedRows, count: skipped.length }
     )
   };
   const has = (code: string) => role.warnings.includes(code);
@@ -1273,6 +1285,7 @@ const AssistantProposalCard = ({
               type="button"
               variant="outline"
               size="sm"
+              disabled={!actionable}
               onClick={() => onStatus({ status: "cancelled" })}
             >
               {t("common.cancel", "Cancel")}

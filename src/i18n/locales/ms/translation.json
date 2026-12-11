@@ -782,6 +782,7 @@
       "propose_unit_add": "Menyediakan unit baharu",
       "propose_territory_create": "Menyediakan kawasan baharu",
       "propose_maps_create": "Menyediakan peta baharu",
+      "propose_file_import": "Menyediakan peta daripada fail",
       "map_details": "Melihat peta",
       "homes": "Menyemak rumah",
       "propose_rename": "Menyediakan penukaran nama",
@@ -789,6 +790,7 @@
       "calculate": "Mengira angka",
       "territory_rounds": "Menyemak rekod liputan",
       "read_image": "Membaca foto",
+      "readPhotoNumber": "Membaca foto {{number}} daripada {{count}}",
       "read_file": "Membaca fail"
     },
     "column": {
@@ -836,6 +838,7 @@
       "map": "Peta",
       "map_type": "Jenis peta",
       "maps": "Peta",
+      "new": "Baru",
       "marked": "Ditanda",
       "max_nobody_home_tries": "Cubaan tiada orang",
       "name": "Nama",
@@ -1086,6 +1089,8 @@
       "useAllFound": "Gunakan semua {{count}} yang ditemui",
       "creatingMaps": "{{made}} daripada {{count}} peta dibuat…",
       "warnFileRows": "Fail mempunyai {{rows}} baris bernombor, tetapi hanya {{count}} peta disediakan daripadanya. Semak supaya tiada yang tertinggal.",
+      "warnFileSkipped_one": "Baris {{rows}} dalam fail ditinggalkan; jawapan menerangkan sebabnya.",
+      "warnFileSkipped_other": "Baris {{rows}} dalam fail ditinggalkan; jawapan menerangkan sebabnya.",
       "roleEmailHint": "Mereka yang diberi peranan akan menerima e-mel. Buat asal menarik balik peranan, bukan e-mel."
     },
     "suggestedQuestions": "Soalan dicadangkan",
@@ -1166,7 +1171,10 @@
     "photo": {
       "remove": "Buang foto",
       "failed": "Foto itu tidak dapat digunakan. Cuba JPEG atau PNG.",
-      "alt": "Foto yang anda lampirkan"
+      "alt": "Foto yang anda lampirkan",
+      "altNumber": "Foto {{number}} yang anda lampirkan",
+      "removeNumber": "Buang foto {{number}}",
+      "tooMany": "Satu soalan membawa sehingga {{count}} foto; selebihnya ditinggalkan."
     },
     "group": {
       "puttingIn": "Dimasukkan",
@@ -1197,19 +1205,20 @@
     "attach": "Lampirkan foto atau fail",
     "file": {
       "remove": "Buang fail",
-      "failed": "Fail itu tidak dapat digunakan. Lampirkan fail CSV, TSV, TXT atau JSON sehingga 300 KB."
+      "failed": "Fail itu tidak dapat digunakan. Lampirkan fail CSV, TSV, TXT atau JSON sehingga 2 MB."
     }
   },
   "myLinks": {
     "title": "Peta saya",
     "congregationCount": "{{total}} sidang",
     "congregationsTitle": "Sidang anda",
-    "description": "Ketik peta untuk bermula.",
     "personal": "Kawasan peribadi",
     "assigned": "Ditugaskan",
     "emptyTitle": "Tiada peta buat masa ini",
     "emptyMessage": "Apabila konduktor menugaskan peta kepada anda, ia akan muncul di sini dengan sendirinya.",
     "refresh": "Semak lagi",
+    "showDistances": "Tunjukkan jarak setiap peta",
+    "away": "{{distance}} lagi",
     "from": "Ditugaskan oleh {{name}}",
     "with": "Bersama {{names}}",
     "loadFailed": "Peta anda tidak dapat dimuatkan.",

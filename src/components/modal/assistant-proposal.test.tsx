@@ -1132,6 +1132,41 @@ describe("AssistantProposalCard for new maps from a file", () => {
     ).toBeInTheDocument();
   });
 
+  it("names the rows an import left out, a few at most", () => {
+    show(
+      {
+        ...fromFile,
+        warnings: ["file_skipped"],
+        data: {
+          ...fromFile.data,
+          skipped_rows: Array.from({ length: 22 }, (_, i) => i + 2)
+        }
+      },
+      undefined,
+      false
+    );
+    expect(
+      screen.getByText(
+        "Rows 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21… of the file were left out; the answer says why."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("says a single left-out row in the singular", () => {
+    show(
+      {
+        ...fromFile,
+        warnings: ["file_skipped"],
+        data: { ...fromFile.data, skipped_rows: [14] }
+      },
+      undefined,
+      false
+    );
+    expect(
+      screen.getByText("Row 14 of the file was left out; the answer says why.")
+    ).toBeInTheDocument();
+  });
+
   it("counts the maps made while it runs", () => {
     show(fromFile, { status: "running", progress: 1 });
     expect(screen.getByText("Made 1 of 2 maps…")).toBeInTheDocument();
