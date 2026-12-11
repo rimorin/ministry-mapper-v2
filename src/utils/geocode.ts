@@ -37,6 +37,26 @@ export async function searchAddresses(
   return (data.features ?? []).map((feature) => feature.properties);
 }
 
+// Keeps lookups within the address service's rate limit. An answer can hold
+// many cards of new maps, each looking up its maps, so they share these.
+const LOOKUPS_AT_ONCE = 3;
+let lookups = 0;
+const waiting: (() => void)[] = [];
+
+const startLookup = async () => {
+  if (lookups < LOOKUPS_AT_ONCE) {
+    lookups++;
+    return;
+  }
+  await new Promise<void>((resolve) => waiting.push(resolve));
+};
+
+const endLookup = () => {
+  const next = waiting.shift();
+  if (next) next();
+  else lookups--;
+};
+
 // The best match for an address, or null when nothing matches, so the admin
 // picks the place on the map instead.
 export async function geocodeAddress(
@@ -44,8 +64,13 @@ export async function geocodeAddress(
   origin?: string,
   signal?: AbortSignal
 ): Promise<GeocodeMatch | null> {
-  const [match] = await searchAddresses(text, origin, 1, signal);
-  return match
-    ? { lat: match.lat, lng: match.lon, formatted: match.formatted }
-    : null;
+  await startLookup();
+  try {
+    const [match] = await searchAddresses(text, origin, 1, signal);
+    return match
+      ? { lat: match.lat, lng: match.lon, formatted: match.formatted }
+      : null;
+  } finally {
+    endLookup();
+  }
 }

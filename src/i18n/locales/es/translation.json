@@ -782,6 +782,7 @@
       "propose_unit_add": "Preparé unidades nuevas",
       "propose_territory_create": "Preparé un territorio nuevo",
       "propose_maps_create": "Preparé mapas nuevos",
+      "propose_file_import": "Preparó mapas a partir del archivo",
       "map_details": "Revisé el mapa",
       "homes": "Revisó las casas",
       "propose_rename": "Preparé un cambio de nombre",
@@ -836,6 +837,7 @@
       "map": "Mapa",
       "map_type": "Tipo de mapa",
       "maps": "Mapas",
+      "new": "Nuevo",
       "marked": "Marcada",
       "max_nobody_home_tries": "Intentos sin nadie",
       "name": "Nombre",
@@ -1086,6 +1088,8 @@
       "useAllFound": "Usar los {{count}} encontrados",
       "creatingMaps": "Creados {{made}} de {{count}} mapas…",
       "warnFileRows": "El archivo tiene {{rows}} filas con números, pero se prepararon {{count}} mapas a partir de él. Comprueba que no falte ninguno.",
+      "warnFileSkipped_one": "Se omitió la fila {{rows}} del archivo; la respuesta explica por qué.",
+      "warnFileSkipped_other": "Se omitieron las filas {{rows}} del archivo; la respuesta explica por qué.",
       "roleEmailHint": "Quienes reciben un rol reciben un correo. Deshacer quita el rol, no el correo."
     },
     "suggestedQuestions": "Preguntas sugeridas",
@@ -1197,7 +1201,7 @@
     "attach": "Adjuntar una foto o un archivo",
     "file": {
       "remove": "Quitar el archivo",
-      "failed": "No se pudo usar ese archivo. Adjunta un archivo CSV, TSV, TXT o JSON de hasta 300 KB."
+      "failed": "No se pudo usar ese archivo. Adjunta un archivo CSV, TSV, TXT o JSON de hasta 2 MB."
     }
   },
   "myLinks": {

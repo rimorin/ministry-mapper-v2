@@ -782,6 +782,7 @@
       "propose_unit_add": "Menyiapkan unit baru",
       "propose_territory_create": "Menyiapkan wilayah baru",
       "propose_maps_create": "Menyiapkan peta baru",
+      "propose_file_import": "Menyiapkan peta dari file",
       "map_details": "Melihat peta",
       "homes": "Memeriksa rumah",
       "propose_rename": "Menyiapkan penggantian nama",
@@ -836,6 +837,7 @@
       "map": "Peta",
       "map_type": "Jenis peta",
       "maps": "Peta",
+      "new": "Baru",
       "marked": "Ditandai",
       "max_nobody_home_tries": "Percobaan rumah kosong",
       "name": "Nama",
@@ -1086,6 +1088,8 @@
       "useAllFound": "Gunakan semua {{count}} yang ditemukan",
       "creatingMaps": "{{made}} dari {{count}} peta dibuat…",
       "warnFileRows": "File memiliki {{rows}} baris berisi angka, tetapi hanya {{count}} peta yang disiapkan darinya. Periksa agar tidak ada yang terlewat.",
+      "warnFileSkipped_one": "Baris {{rows}} dari file dilewati; jawabannya menjelaskan alasannya.",
+      "warnFileSkipped_other": "Baris {{rows}} dari file dilewati; jawabannya menjelaskan alasannya.",
       "roleEmailHint": "Mereka yang diberi peran akan menerima email. Urungkan mengambil kembali perannya, bukan emailnya."
     },
     "suggestedQuestions": "Pertanyaan yang disarankan",
@@ -1197,7 +1201,7 @@
     "attach": "Lampirkan foto atau file",
     "file": {
       "remove": "Hapus file",
-      "failed": "File itu tidak dapat digunakan. Lampirkan file CSV, TSV, TXT, atau JSON hingga 300 KB."
+      "failed": "File itu tidak dapat digunakan. Lampirkan file CSV, TSV, TXT, atau JSON hingga 2 MB."
     }
   },
   "myLinks": {

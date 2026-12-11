@@ -903,6 +903,87 @@ describe("AssistantModal", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("creates a file's maps with one press once every map has a location", async () => {
+    const newMaps = (id: string, territory: string, name: string) => ({
+      id,
+      kind: "maps_create",
+      candidates: [],
+      warnings: [],
+      target: { kind: "territory", id: territory, name: territory },
+      data: {
+        homes: 4,
+        maps: [
+          {
+            name,
+            type: "single",
+            units: ["1", "2", "3", "4"],
+            lowest_floor: 1,
+            top_floor: 1,
+            floors: 1,
+            homes: 4,
+            address: name,
+            lat: 1.3,
+            lng: 103.8
+          }
+        ]
+      }
+    });
+    const made: string[] = [];
+    let open_ = 0;
+    let release = () => {};
+    const firstMade = new Promise<void>((resolve) => (release = resolve));
+    getFirstItemOfListMock.mockResolvedValue({ id: "found" });
+    callFunctionMock.mockImplementation(
+      async (path: string, options: { body: { name: string } }) => {
+        if (path !== "/map/add") {
+          return {
+            ...overdueAnswer,
+            steps: [],
+            answer: "The 2 cards are ready to confirm below.",
+            proposals: [
+              newMaps("p1", "E01", "Jalan Mawar"),
+              newMaps("p2", "E02", "Jalan Melur")
+            ]
+          };
+        }
+        expect(open_).toBe(0);
+        open_++;
+        await firstMade;
+        open_--;
+        made.push(options.body.name);
+        return { id: `m${made.length}` };
+      }
+    );
+    await open();
+    await userEvent.type(
+      screen.getByLabelText("Ask a question…"),
+      "Set up our territories from this file{Enter}"
+    );
+
+    const [first, second] = await screen.findAllByRole("button", {
+      name: "Use this"
+    });
+    await userEvent.click(first);
+    expect(
+      screen.queryByRole("button", { name: /Confirm all/ })
+    ).not.toBeInTheDocument();
+    await userEvent.click(second);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Confirm all 2" })
+    );
+    for (const name of ["Create", "Cancel"]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    release();
+
+    await waitFor(() => expect(made).toEqual(["Jalan Mawar", "Jalan Melur"]));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /Confirm all/ })
+      ).not.toBeInTheDocument()
+    );
+  });
+
   it("confirms a prepared change from its card", async () => {
     callFunctionMock.mockResolvedValue({
       ...overdueAnswer,

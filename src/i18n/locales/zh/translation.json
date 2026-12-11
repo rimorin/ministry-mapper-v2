@@ -782,6 +782,7 @@
       "propose_unit_add": "已准备新单位",
       "propose_territory_create": "已准备新地区",
       "propose_maps_create": "已准备新地图",
+      "propose_file_import": "已根据文件准备地图",
       "map_details": "查看了地图",
       "homes": "查看住户",
       "propose_rename": "已准备改名",
@@ -836,6 +837,7 @@
       "map": "地图",
       "map_type": "地图类型",
       "maps": "地图",
+      "new": "新建",
       "marked": "标记时间",
       "max_nobody_home_tries": "无人在家尝试次数",
       "name": "姓名",
@@ -1086,6 +1088,8 @@
       "useAllFound": "全部使用找到的 {{count}} 个",
       "creatingMaps": "已创建 {{count}} 张地图中的 {{made}} 张…",
       "warnFileRows": "文件中有 {{rows}} 行包含数字，但只根据它准备了 {{count}} 张地图。请检查是否有遗漏。",
+      "warnFileSkipped_one": "文件的第 {{rows}} 行未被采用；回答中说明了原因。",
+      "warnFileSkipped_other": "文件的第 {{rows}} 行未被采用；回答中说明了原因。",
       "roleEmailHint": "获得角色的人会收到电子邮件。撤销会收回角色，但不会撤回邮件。"
     },
     "suggestedQuestions": "建议的问题",
@@ -1197,7 +1201,7 @@
     "attach": "附加照片或文件",
     "file": {
       "remove": "移除文件",
-      "failed": "无法使用该文件。请附加不超过 300 KB 的 CSV、TSV、TXT 或 JSON 文件。"
+      "failed": "无法使用该文件。请附加不超过 2 MB 的 CSV、TSV、TXT 或 JSON 文件。"
     }
   },
   "myLinks": {

@@ -12,6 +12,7 @@ import {
   Copy,
   DoorClosed,
   Download,
+  FileSpreadsheet,
   FileText,
   History,
   House,
@@ -57,6 +58,7 @@ import {
 import { useNetworkStatusContext } from "../middlewares/networkstatuscontext";
 import type { AssistantPlace } from "./assistant-canvas";
 import AssistantProposalCard from "./assistant-proposal";
+import { allMapsPlaced } from "./assistant-new-maps";
 import AssistantMapDetail from "./assistant-map-detail";
 import { AnswerReveal } from "./assistant-reveal";
 import { downloadCsv, toCsv, toTsv } from "../../utils/tableExport";
@@ -144,6 +146,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
   homes: House,
   read_image: Camera,
   read_file: FileText,
+  propose_file_import: FileSpreadsheet,
   maps_near: Navigation,
   activity: Activity,
   who_worked: Users,
@@ -250,7 +253,8 @@ const AssistantReply = ({
   };
 
   // One after another, never together: each quick link is given the map with
-  // the fewest people on it, so it has to see the links made before it.
+  // the fewest people on it, so it has to see the links made before it, and a
+  // file's territories are created one card at a time.
   const [confirmingAll, setConfirmingAll] = useState(false);
   const confirmAll = async (proposals: AssistantProposal[]) => {
     setConfirmingAll(true);
@@ -626,13 +630,21 @@ const AssistantReply = ({
   }
   const response = turn.response;
   if (!response) return null;
-  // The answer's link cards nobody has decided yet: a group's maps are given
-  // out with one press.
-  const waitingLinks = (response.proposals ?? []).filter(
-    (proposal) =>
-      isLinkProposal(proposal) &&
-      (turn.actions?.[proposal.id]?.status ?? "idle") === "idle"
+  // The answer's cards nobody has decided yet that one press confirms: a
+  // group's links, or a file's new maps once each has its location.
+  const undecided = (response.proposals ?? []).filter(
+    (proposal) => (turn.actions?.[proposal.id]?.status ?? "idle") === "idle"
   );
+  const waitingLinks = undecided.filter(isLinkProposal);
+  const waiting =
+    waitingLinks.length > 1
+      ? waitingLinks
+      : undecided.filter(
+          (proposal) =>
+            (proposal.kind === "territory_create" ||
+              proposal.kind === "maps_create") &&
+            allMapsPlaced(proposal, turn.actions?.[proposal.id])
+        );
   const steps = settledSteps(response.steps);
   const answerCopied = copied === turn.id;
   // Checks the answer asked to draw; their tables stay above as the data.
@@ -753,17 +765,17 @@ const AssistantReply = ({
                 )}
               </div>
             )}
-            {waitingLinks.length > 1 && (
+            {waiting.length > 1 && (
               <Button
                 type="button"
                 size="sm"
                 className="self-start"
                 disabled={!isOnline || busy || confirmingAll}
-                onClick={() => void confirmAll(waitingLinks)}
+                onClick={() => void confirmAll(waiting)}
               >
                 {confirmingAll ? <Spinner /> : <Check />}
                 {t("assistant.action.confirmAll", "Confirm all {{count}}", {
-                  count: waitingLinks.length
+                  count: waiting.length
                 })}
               </Button>
             )}
@@ -778,7 +790,7 @@ const AssistantReply = ({
                   // latest answer's: each re-checks its record first, so one
                   // gone out of date changes nothing. Not while an answer is
                   // being written.
-                  actionable={isOnline && !busy}
+                  actionable={isOnline && !busy && !confirmingAll}
                   online={isOnline}
                   members={members}
                   onStatus={(patch) => setAction(turn.id, proposal.id, patch)}

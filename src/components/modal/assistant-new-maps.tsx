@@ -17,8 +17,6 @@ const ChangeMapGeolocation = lazy(() => import("./changegeolocation"));
 // Units shown before "Show all".
 const UNIT_PREVIEW = 12;
 const MANY_MAPS = 10;
-// Keeps a card of many maps within the address service's rate limit.
-const LOOKUPS_AT_ONCE = 3;
 
 // Every new map needs a location before the card can be confirmed.
 export const allMapsPlaced = (
@@ -231,22 +229,15 @@ export const AssistantMapPlaces = ({
   useEffect(() => {
     if (!editable) return;
     const controller = new AbortController();
-    const waiting = places.flatMap((_, index) =>
-      locations[String(index)] || index in matches ? [] : [index]
-    );
-    const lookUpNext = async (): Promise<void> => {
-      const index = waiting.shift();
-      if (index === undefined || controller.signal.aborted) return;
-      const found = await geocodeAddress(
-        places[index].address,
-        origin,
-        controller.signal
-      ).catch(() => null);
-      if (controller.signal.aborted) return;
-      setMatches((previous) => ({ ...previous, [index]: found }));
-      return lookUpNext();
-    };
-    for (let i = 0; i < LOOKUPS_AT_ONCE; i++) void lookUpNext();
+    places.forEach((place, index) => {
+      if (locations[String(index)] || index in matches) return;
+      void geocodeAddress(place.address, origin, controller.signal)
+        .catch(() => null)
+        .then((found) => {
+          if (!controller.signal.aborted)
+            setMatches((previous) => ({ ...previous, [index]: found }));
+        });
+    });
     return () => controller.abort();
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- looked up once per card
   }, [cardId, editable]);
