@@ -1,3 +1,10 @@
+## [2.21.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.21.0...v2.21.1) (2026-12-11)
+
+### Bug Fixes
+
+* clear a copied pin when a house is saved ([518dd2b](https://github.com/rimorin/ministry-mapper-v2/commit/518dd2bc6260a87ee4aa9ecf3fdb06892d05279c))
+* send a publisher's congregation to feature flags ([2c6c8d1](https://github.com/rimorin/ministry-mapper-v2/commit/2c6c8d186e160c0c0adf6d648b61b5e3c040bb9d))
+
 ## [2.21.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.20.0...v2.21.0) (2026-12-11)
 
 ### Features
