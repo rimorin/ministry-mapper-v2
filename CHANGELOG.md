@@ -1,3 +1,17 @@
+## [2.21.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.20.0...v2.21.0) (2026-12-11)
+
+### Features
+
+* easier to find your way on the maps ([8299a52](https://github.com/rimorin/ministry-mapper-v2/commit/8299a52a8612b798c6fc9d8a17b88844aaba442e))
+* show house numbers on map markers ([6ef995a](https://github.com/rimorin/ministry-mapper-v2/commit/6ef995a242c91f2ab5ad6ae18e63718877142d50))
+
+### Bug Fixes
+
+* allow pinch zoom ([c82c011](https://github.com/rimorin/ministry-mapper-v2/commit/c82c011b2a334ee2c3b2dd5cc7239c5c9317f289))
+* cut long house numbers on map markers ([a9e9f29](https://github.com/rimorin/ministry-mapper-v2/commit/a9e9f29ffcfcb2c4c253c168e71ebf1fce99781e))
+* stop address pins piling up on the map's point ([cce940e](https://github.com/rimorin/ministry-mapper-v2/commit/cce940ec88fbece7622d23f8202da797ebd6b2a8))
+* use a clearer icon for show all ([d4a0161](https://github.com/rimorin/ministry-mapper-v2/commit/d4a0161cf5191aaf488d9b46d9f23a13e89adce2))
+
 ## [2.20.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.19.1...v2.20.0) (2026-12-09)
 
 ### Features
