@@ -60,6 +60,14 @@
     0 1px 3px rgb(0 0 0 / 0.3);
 }
 
+/* Names the map under its dial; shared caption style in common.css. */
+.map-progress-name {
+  top: calc(100% + 4px);
+  max-width: 112px;
+  padding: 0 5px;
+  line-height: 1.4;
+}
+
 /* Selection is interaction state, not territory data, so it uses a neutral
    halo — green, orange and blue keep their domain meanings. */
 .marker-selected .map-progress {

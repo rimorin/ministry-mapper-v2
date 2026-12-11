@@ -39,6 +39,7 @@ import GenericTextAreaField from "../form/textarea";
 import ModalUnitTitle from "../form/title";
 import HHTypeField from "../form/household";
 import AddressCoordinatesField from "../form/coordinates";
+import { isOwnPin } from "../../utils/helpers/maphelpers";
 import ComponentAuthorizer from "../navigation/authorizer";
 import DateFormat from "../../utils/helpers/dateformat";
 import { timeAgo } from "../../utils/helpers/timeago";
@@ -87,11 +88,17 @@ const UpdateUnitStatus = NiceModal.create(
         : undefined
     );
 
+    // A pin copied from the map shows as none but saves back unchanged, as
+    // clearing it is left to the congregation.
+    const ownPin = isOwnPin(coordinates, addressData?.coordinates)
+      ? coordinates
+      : undefined;
+
     const isNotHome = unitStatus === STATUS_CODES.NOT_HOME;
     const isDnc = unitStatus === STATUS_CODES.DO_NOT_CALL;
 
-    // NiceModal reuses the mounted component — reset all form state when a
-    // different unit is opened so stale values from the previous unit don't leak.
+    // A unit tapped while the last dialog is still closing reuses the mounted
+    // component (it is removed only after the exit animation), so reset the form.
     useEffect(() => {
       if (!unitDetails) return;
       const s = unitDetails.status;
@@ -155,7 +162,8 @@ const UpdateUnitStatus = NiceModal.create(
 
     const handleMapCoordinatesClick = async () => {
       const result = await showModal(ChangeMapGeolocation, {
-        coordinates: coordinates || addressData?.coordinates,
+        coordinates: ownPin,
+        center: addressData?.coordinates,
         isSelectOnly: true,
         origin: policy.origin,
         name: addressName
@@ -271,7 +279,7 @@ const UpdateUnitStatus = NiceModal.create(
               />
               {isSingleStory && (
                 <AddressCoordinatesField
-                  coordinates={coordinates}
+                  coordinates={ownPin}
                   onChange={setCoordinates}
                   onSelectOnMap={handleMapCoordinatesClick}
                 />

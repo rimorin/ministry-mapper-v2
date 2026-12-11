@@ -56,18 +56,9 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
     duration: number;
     distance: number;
   } | null>(null);
-  const [distanceToDestination, setDistanceToDestination] = useState<
-    number | null
-  >(null);
-
   const [routeStartLocation, setRouteStartLocation] =
     useState<latlongInterface | null>(null);
   const lastRouteUpdateLocation = useRef<latlongInterface | null>(null);
-  const isInitialMount = useRef(true);
-
-  const isWithinProximity =
-    distanceToDestination !== null &&
-    distanceToDestination <= DESTINATION_PROXIMITY_THRESHOLD_METERS;
 
   const { currentLocation, locationError, isSupported } = useGeolocation({
     enableWatch: true,
@@ -77,6 +68,18 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
       timeout: 15000
     }
   });
+
+  const distanceToDestination = currentLocation
+    ? calculateDistance(
+        currentLocation.lat,
+        currentLocation.lng,
+        coordinates.lat,
+        coordinates.lng
+      )
+    : null;
+  const isWithinProximity =
+    distanceToDestination !== null &&
+    distanceToDestination <= DESTINATION_PROXIMITY_THRESHOLD_METERS;
 
   useEffect(() => {
     if (!isSupported) {
@@ -102,14 +105,7 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
 
   useEffect(() => {
     if (currentLocation) {
-      const distance = calculateDistance(
-        currentLocation.lat,
-        currentLocation.lng,
-        coordinates.lat,
-        coordinates.lng
-      );
-      setDistanceToDestination(distance);
-      if (distance <= DESTINATION_PROXIMITY_THRESHOLD_METERS) {
+      if (isWithinProximity) {
         setRouteInfo(null);
       }
 
@@ -130,24 +126,13 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
         }
       }
     }
-  }, [currentLocation, coordinates]);
+  }, [currentLocation, isWithinProximity]);
 
   const handleTravelModeChange = (mode: TravelMode) => {
     setTravelMode(mode);
     localStorage.setItem(PREFERRED_TRAVEL_MODE_KEY, mode);
     trackEvent(ANALYTICS_EVENTS.TRAVEL_MODE_CHANGED, { mode });
   };
-
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-
-    if (lastRouteUpdateLocation.current) {
-      setRouteStartLocation(lastRouteUpdateLocation.current);
-    }
-  }, [travelMode]);
 
   return (
     <MapContainer

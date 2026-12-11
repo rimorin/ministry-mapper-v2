@@ -19,11 +19,14 @@ import AssignmentButtonGroup from "./assignmentbtn";
 import { getList, getUser } from "../../utils/pocketbase";
 import ComponentAuthorizer from "./authorizer";
 import NotHomeIcon from "../table/nothome";
-import { Circle } from "lucide-react";
+import { ChevronRight, Circle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { MapController } from "../map/mapcontroller";
+import { FitAll, initialView } from "../map/fitall";
 import CustomControl from "../map/customcontrol";
 import useGeolocation from "../../hooks/useGeolocation";
 import { ThemedTileLayer } from "../map/themedtilelayer";
+import { isValidCoordinate } from "../../utils/helpers/maphelpers";
 import {
   Popover,
   PopoverContent,
@@ -53,7 +56,8 @@ const MARKER_LEGEND = [
 const MapView: React.FC<MapViewProps> = ({
   sortedAddressList,
   policy,
-  territoryName
+  territoryName,
+  onOpenMap
 }) => {
   const { t } = useTranslation();
   const { currentLocation } = useGeolocation();
@@ -98,12 +102,14 @@ const MapView: React.FC<MapViewProps> = ({
   if (!sortedAddressList.length) return <div>No addresses found</div>;
 
   const defaultCenter = sortedAddressList[0].coordinates || DEFAULT_COORDINATES;
+  const points = sortedAddressList
+    .map((address) => address.coordinates)
+    .filter(isValidCoordinate);
 
   return (
     <div className="relative z-0 min-h-0 w-full flex-1 overflow-hidden rounded-xl shadow-md">
       <MapContainer
-        center={[defaultCenter.lat, defaultCenter.lng]}
-        zoom={18}
+        {...initialView(points, defaultCenter, 18)}
         style={{ height: "100%", width: "100%" }}
         zoomControl
         scrollWheelZoom
@@ -111,10 +117,10 @@ const MapView: React.FC<MapViewProps> = ({
         <ThemedTileLayer />
         <MapController
           center={center}
-          onCenterChange={setCenter}
           onMapClick={() => setSelectedAddress(null)}
           zoomLevel={18}
         />
+        <FitAll points={points} />
         {currentLocation && (
           <Marker
             position={[currentLocation.lat, currentLocation.lng]}
@@ -129,7 +135,7 @@ const MapView: React.FC<MapViewProps> = ({
             isSelected={selectedAddress?.id === addressElement.id}
             onClick={() => {
               setSelectedAddress(addressElement);
-              setCenter(addressElement.coordinates);
+              setCenter({ ...addressElement.coordinates });
             }}
           />
         ))}
@@ -189,13 +195,24 @@ const MapView: React.FC<MapViewProps> = ({
         {selectedAddress && (
           <CustomControl position="bottomright">
             <div className="w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-background/95 text-sm shadow-lg ring-1 ring-foreground/10">
-              <div className="border-b px-4 py-3">
-                <p className="font-semibold leading-tight">
-                  {selectedAddress.name}
-                </p>
-                <p className="mt-0.5 text-xs capitalize text-muted-foreground">
-                  {selectedAddress.type}
-                </p>
+              <div className="flex items-center gap-2 border-b py-3 pl-4 pr-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold leading-tight">
+                    {selectedAddress.name}
+                  </p>
+                  <p className="mt-0.5 text-xs capitalize text-muted-foreground">
+                    {selectedAddress.type}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => onOpenMap(selectedAddress.id)}
+                >
+                  {t("common.open", "Open")}
+                  <ChevronRight />
+                </Button>
               </div>
               {/* Publishers misread these for each other, so each count carries
                   the glyph and colour its status uses on the unit tiles. */}

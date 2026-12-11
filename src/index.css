@@ -219,8 +219,10 @@
 }
 
 @layer base {
+  /* Pinch zoom stays; a quick double tap does not zoom. Set on every element
+     because scroll areas, like the address grid, reset touch-action. */
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 touch-manipulation;
   }
   html {
     height: 100%;

@@ -1,12 +1,14 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import useScrollPersistence from "./useScrollPersistence";
+import useScrollPersistence, { saveListFocus } from "./useScrollPersistence";
 
 const STORAGE_KEY = "mapListScroll";
 
 const mockElement = { scrollTop: 0 };
+const scrollToRow = vi.fn();
+const noIndex = () => -1;
 vi.mock("react-window", () => ({
-  useListRef: () => ({ current: { element: mockElement } })
+  useListRef: () => ({ current: { element: mockElement, scrollToRow } })
 }));
 
 describe("useScrollPersistence", () => {
@@ -25,7 +27,7 @@ describe("useScrollPersistence", () => {
   describe("return value", () => {
     it("should return listRef and onScroll", () => {
       const { result } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
       expect(result.current.listRef).toBeDefined();
       expect(typeof result.current.onScroll).toBe("function");
@@ -35,7 +37,7 @@ describe("useScrollPersistence", () => {
   describe("scroll saving", () => {
     it("should save scroll position to localStorage after debounce", () => {
       const { result } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
 
       act(() => {
@@ -53,7 +55,7 @@ describe("useScrollPersistence", () => {
 
     it("should debounce multiple scroll events and only save the last", () => {
       const { result } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
 
       act(() => {
@@ -81,7 +83,7 @@ describe("useScrollPersistence", () => {
         JSON.stringify({ id: "territory-uuid-1", offset: 500 })
       );
       const { result } = renderHook(() =>
-        useScrollPersistence("territory-uuid-2")
+        useScrollPersistence("territory-uuid-2", noIndex)
       );
 
       act(() => {
@@ -99,7 +101,7 @@ describe("useScrollPersistence", () => {
 
     it("should not write to localStorage if unmounted before debounce fires", () => {
       const { result, unmount } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
 
       act(() => {
@@ -119,7 +121,7 @@ describe("useScrollPersistence", () => {
         throw new Error("QuotaExceededError");
       });
       const { result } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
 
       expect(() =>
@@ -140,11 +142,29 @@ describe("useScrollPersistence", () => {
         JSON.stringify({ id: "territory-uuid-1", offset: 500 })
       );
 
-      renderHook(() => useScrollPersistence("territory-uuid-1"));
+      renderHook(() => useScrollPersistence("territory-uuid-1", noIndex));
 
       act(() => vi.runAllTimers());
 
       expect(mockElement.scrollTop).toBe(500);
+    });
+
+    it("should open on a saved map focus in place of the offset", () => {
+      saveListFocus("territory-uuid-1", "map-4");
+
+      renderHook(() =>
+        useScrollPersistence("territory-uuid-1", (mapId) =>
+          mapId === "map-4" ? 3 : -1
+        )
+      );
+
+      act(() => vi.runAllTimers());
+
+      expect(scrollToRow).toHaveBeenCalledWith({ index: 3, align: "start" });
+      expect(mockElement.scrollTop).toBe(0);
+      expect(
+        JSON.parse(localStorage.getItem(STORAGE_KEY)!).mapId
+      ).toBeUndefined();
     });
 
     it("should not restore scroll position for a different territory", () => {
@@ -153,7 +173,7 @@ describe("useScrollPersistence", () => {
         JSON.stringify({ id: "territory-uuid-1", offset: 500 })
       );
 
-      renderHook(() => useScrollPersistence("territory-uuid-2"));
+      renderHook(() => useScrollPersistence("territory-uuid-2", noIndex));
 
       act(() => vi.runAllTimers());
 
@@ -163,7 +183,7 @@ describe("useScrollPersistence", () => {
     it("should not schedule RAF when there is no stored data", () => {
       const rafSpy = vi.spyOn(globalThis, "requestAnimationFrame");
 
-      renderHook(() => useScrollPersistence("territory-uuid-1"));
+      renderHook(() => useScrollPersistence("territory-uuid-1", noIndex));
 
       expect(rafSpy).not.toHaveBeenCalled();
       rafSpy.mockRestore();
@@ -176,7 +196,7 @@ describe("useScrollPersistence", () => {
       );
       const rafSpy = vi.spyOn(globalThis, "requestAnimationFrame");
 
-      renderHook(() => useScrollPersistence("territory-uuid-1"));
+      renderHook(() => useScrollPersistence("territory-uuid-1", noIndex));
 
       expect(rafSpy).not.toHaveBeenCalled();
       rafSpy.mockRestore();
@@ -186,7 +206,7 @@ describe("useScrollPersistence", () => {
       localStorage.setItem(STORAGE_KEY, "not-valid-json{");
 
       expect(() =>
-        renderHook(() => useScrollPersistence("territory-uuid-1"))
+        renderHook(() => useScrollPersistence("territory-uuid-1", noIndex))
       ).not.toThrow();
       expect(mockElement.scrollTop).toBe(0);
     });
@@ -201,7 +221,7 @@ describe("useScrollPersistence", () => {
       const cancelRafSpy = vi.spyOn(globalThis, "cancelAnimationFrame");
 
       const { unmount } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
       unmount();
 
@@ -212,7 +232,7 @@ describe("useScrollPersistence", () => {
     it("should cancel debounce timer on unmount", () => {
       const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
       const { result, unmount } = renderHook(() =>
-        useScrollPersistence("territory-uuid-1")
+        useScrollPersistence("territory-uuid-1", noIndex)
       );
 
       act(() => {

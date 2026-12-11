@@ -90,7 +90,7 @@ export function TagInput({
         onKeyDown={handleKeyDown}
         onBlur={() => commit(inputValue)}
         placeholder={value.length === 0 ? placeholder : undefined}
-        className="min-w-16 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+        className="min-w-16 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
         {...ariaProps}
       />
     </div>

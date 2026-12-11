@@ -4,7 +4,7 @@ import { useListRef } from "react-window";
 const STORAGE_KEY = "mapListScroll";
 const DEBOUNCE_MS = 150;
 
-type ScrollRecord = { id: string; offset: number };
+type ScrollRecord = { id: string; offset: number; mapId?: string };
 
 function readScrollRecord(): ScrollRecord | null {
   try {
@@ -25,19 +25,34 @@ function writeScrollRecord(record: ScrollRecord) {
   }
 }
 
-function useScrollPersistence(id: string) {
+// Opens this territory's list on the map next time, in place of the saved
+// position, once.
+export function saveListFocus(id: string, mapId: string) {
+  writeScrollRecord({ id, offset: 0, mapId });
+}
+
+function useScrollPersistence(id: string, indexOf: (mapId: string) => number) {
   const listRef = useListRef(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const stored = readScrollRecord();
-    const offset = stored?.id === id ? (stored.offset ?? 0) : 0;
+    const record = stored?.id === id ? stored : null;
+    const offset = record?.offset ?? 0;
+    const focusIndex = record?.mapId ? indexOf(record.mapId) : -1;
+    if (record?.mapId) writeScrollRecord({ id, offset });
     // RAF needed: react-window's DOM element resolves in a second render cycle
     const rafId =
-      offset > 0
+      focusIndex >= 0 || offset > 0
         ? requestAnimationFrame(() => {
-            if (listRef.current?.element)
+            if (focusIndex >= 0) {
+              listRef.current?.scrollToRow({
+                index: focusIndex,
+                align: "start"
+              });
+            } else if (listRef.current?.element) {
               listRef.current.element.scrollTop = offset;
+            }
           })
         : 0;
     return () => {

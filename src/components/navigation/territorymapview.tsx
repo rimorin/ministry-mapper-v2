@@ -15,6 +15,7 @@ import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import { MapController } from "../map/mapcontroller";
 import CustomControl from "../map/customcontrol";
 import { MapCurrentTarget } from "../map/mapcurrenttarget";
+import { FitAll, initialView } from "../map/fitall";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import useGeolocation from "../../hooks/useGeolocation";
 import { useTranslation } from "react-i18next";
@@ -172,34 +173,14 @@ const TerritoryMapView = ({
   const territoriesWithoutCoordinates =
     territories?.filter((territory) => !hasBoundary(territory)) || [];
 
-  const defaultCenter: [number, number] = [
-    DEFAULT_COORDINATES.Singapore.lat,
-    DEFAULT_COORDINATES.Singapore.lng
-  ];
+  const savedCenter =
+    cachedMapState && cachedMapState.congregationId === congregationCode
+      ? cachedMapState.center
+      : undefined;
 
-  const getMapCenter = (): [number, number] => {
-    if (
-      cachedMapState &&
-      cachedMapState.congregationId === congregationCode &&
-      cachedMapState.center
-    ) {
-      return cachedMapState.center;
-    }
-
-    if (territoriesWithCoordinates.length === 0) return defaultCenter;
-
-    const firstTerritory = territoriesWithCoordinates[0];
-    if (firstTerritory.coordinates && firstTerritory.coordinates.length >= 3) {
-      const validCoords = firstTerritory.coordinates.filter(isValidCoordinate);
-      if (validCoords.length >= 3) {
-        return getPolygonCenter(validCoords);
-      }
-    }
-
-    return defaultCenter;
-  };
-
-  const mapCenter = getMapCenter();
+  const boundaryPoints = territoriesWithCoordinates
+    .flatMap((territory) => territory.coordinates ?? [])
+    .filter(isValidCoordinate);
 
   const handleMapCenterChange = (center: latlongInterface) => {
     if (saveTimeoutRef.current) {
@@ -244,8 +225,13 @@ const TerritoryMapView = ({
   return (
     <div style={{ height: "100%", width: "100%" }}>
       <MapContainer
-        center={mapCenter}
-        zoom={DEFAULT_MAP_ZOOM}
+        {...(savedCenter
+          ? { center: savedCenter, zoom: DEFAULT_MAP_ZOOM }
+          : initialView(
+              boundaryPoints,
+              DEFAULT_COORDINATES.Singapore,
+              DEFAULT_MAP_ZOOM
+            ))}
         style={{ height: "100%", width: "100%" }}
       >
         <ThemedTileLayer />
@@ -259,6 +245,8 @@ const TerritoryMapView = ({
             handleMapCenterChange(center);
           }}
         />
+
+        <FitAll points={boundaryPoints} />
 
         {/* Current location marker and target button */}
         {currentLocation && (

@@ -421,9 +421,10 @@ export interface ConfigureAddressCoordinatesModalProps
     mapInterface,
     congregationInterface,
     footerInterface,
-    coordinatesInterface,
     nameInterface,
     originInterface {
+  coordinates?: latlongInterface;
+  center?: latlongInterface;
   isSelectOnly: boolean;
 }
 
@@ -456,7 +457,9 @@ export interface NewPrivateAddressModalProps
 }
 
 export interface NewTerritoryCodeModalProps
-  extends congregationInterface, footerInterface, originInterface {}
+  extends congregationInterface, footerInterface, originInterface {
+  neighbours: TerritoryPolygonCoordinate[];
+}
 
 export interface ConfigureTerritoryCoordinatesModalProps
   extends footerInterface, originInterface {
@@ -464,6 +467,8 @@ export interface ConfigureTerritoryCoordinatesModalProps
   territoryName?: string;
   coordinates?: TerritoryPolygonCoordinate;
   isSelectOnly?: boolean;
+  // Other territories' boundaries, drawn faintly so a new one lines up.
+  neighbours: TerritoryPolygonCoordinate[];
 }
 
 export interface NewUnitModalProps
@@ -687,6 +692,7 @@ export interface MapViewProps {
   sortedAddressList: addressDetails[];
   policy: Policy;
   territoryName?: string;
+  onOpenMap: (mapId: string) => void;
 }
 
 export interface MissingSetupPageProps {

@@ -434,7 +434,10 @@ const MapListing: React.FC<MapListingProps> = ({
   const { confirm } = useConfirm();
   const [dropDirections, setDropDirections] = useState<DropDirections>({});
   const [screenSize, setScreenSize] = useState<"xs" | "sm" | "md" | "lg">("lg");
-  const { listRef, onScroll: handleScroll } = useScrollPersistence(territoryId);
+  const { listRef, onScroll: handleScroll } = useScrollPersistence(
+    territoryId,
+    (mapId) => sortedAddressList.findIndex((map) => map.id === mapId)
+  );
   useEffect(() => {
     const updateScreenSize = () => {
       const width = window.innerWidth;

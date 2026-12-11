@@ -17,6 +17,15 @@ export const isValidCoordinate = (
   );
 };
 
+// A unit pin equal to its map's point was copied from the map, not set for
+// the unit, so it shows nothing about where the unit is.
+export const isOwnPin = (
+  pin: unknown,
+  mapPoint?: latlongInterface
+): pin is latlongInterface =>
+  isValidCoordinate(pin) &&
+  !(mapPoint && pin.lat === mapPoint.lat && pin.lng === mapPoint.lng);
+
 /**
  * Calculate the centroid of a polygon from its coordinates
  * @returns Tuple [lat, lng] for use with Leaflet Marker positions

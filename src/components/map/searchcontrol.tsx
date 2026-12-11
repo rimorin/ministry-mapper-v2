@@ -116,7 +116,7 @@ export const SearchControl = ({
               }, 200)
             }
             placeholder="Search address…"
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground min-w-0"
+            className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground min-w-0 md:text-sm"
           />
           {query && (
             <button

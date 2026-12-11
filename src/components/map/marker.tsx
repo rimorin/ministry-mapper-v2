@@ -24,14 +24,20 @@ const trackFill = (progress: number) =>
 
 // Progress rides in as a custom property because Tailwind cannot generate a
 // class from a runtime value. Dials precede the value so the number paints over
-// them; CSS hides each until its wrapper class applies.
-export const buildProgressMarkerHtml = (display: string, progress: number) =>
+// them; CSS hides each until its wrapper class applies. The name sits outside
+// the dial, whose layout containment would otherwise hold it.
+export const buildProgressMarkerHtml = (
+  display: string,
+  progress: number,
+  name = ""
+) =>
   `<div class="map-progress" style="--progress:${Number(progress) || 0}">` +
   `<span class="map-progress-track" data-fill="${trackFill(progress)}"></span>` +
   `<span class="map-progress-dial" data-dial="assignment"></span>` +
   `<span class="map-progress-dial" data-dial="personal"></span>` +
   `<span class="map-progress-value">${escapeHtml(display)}</span>` +
-  `</div>`;
+  `</div>` +
+  (name ? `<span class="map-progress-name">${escapeHtml(name)}</span>` : "");
 
 export const buildMarkerClasses = (
   isSelected: boolean,
@@ -103,7 +109,8 @@ const AddressMarker: React.FC<AddressMarkerProps> = ({
   const markerIcon = divIcon({
     html: buildProgressMarkerHtml(
       addressElement.aggregates.display,
-      addressElement.aggregates.value
+      addressElement.aggregates.value,
+      addressElement.name
     ),
     className: buildMarkerClasses(isSelected, hasAssignments, hasPersonal),
     iconSize: [ICON_SIZE, ICON_SIZE],

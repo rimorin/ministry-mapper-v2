@@ -25,6 +25,7 @@ import useNotification from "../../hooks/useNotification";
 import useConfirm from "../../hooks/useConfirm";
 import useTerritoryManagement from "../../hooks/useTerritoryManagement";
 import useMapManagement from "../../hooks/useMapManagement";
+import { saveListFocus } from "../../hooks/useScrollPersistence";
 import useUpdateOnScreenChange from "../../hooks/useUpdateOnScreenChange";
 import useCongregationManagement from "../../hooks/useCongManagement";
 import useUIState from "../../hooks/useUIManagement";
@@ -597,11 +598,21 @@ function Admin({ user }: adminProps) {
     );
   };
 
+  const boundariesExcept = (territoryId?: string) =>
+    [...territories.values()]
+      .filter(
+        (territory) =>
+          territory.id !== territoryId &&
+          (territory.coordinates?.length ?? 0) >= 3
+      )
+      .map((territory) => territory.coordinates ?? []);
+
   const handleCreateTerritory = () => {
     showModal(NewTerritoryCode, {
       footerSaveAcl: userAccessLevel,
       congregation: congregationCode,
-      origin: policy.origin
+      origin: policy.origin,
+      neighbours: boundariesExcept()
     });
   };
 
@@ -633,6 +644,7 @@ function Admin({ user }: adminProps) {
       territoryId: selectedTerritory.id,
       territoryName: selectedTerritory.name,
       coordinates: selectedTerritoryData?.coordinates || [],
+      neighbours: boundariesExcept(selectedTerritory.id),
       origin: policy.origin,
       footerSaveAcl: userAccessLevel
     });
@@ -1010,6 +1022,10 @@ function Admin({ user }: adminProps) {
                 isMapView={isMapView}
                 isAssignmentLoading={isAssignmentLoading}
                 onToggleMapView={() => setIsMapView(!isMapView)}
+                onOpenMap={(mapId) => {
+                  saveListFocus(selectedTerritory.id, mapId);
+                  setIsMapView(false);
+                }}
                 onGenerateLink={handleGenerateTerritoryMap}
                 sortedAddressList={displayAddressList}
                 sortMode={sortMode}

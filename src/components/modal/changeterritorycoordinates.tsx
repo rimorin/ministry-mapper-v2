@@ -23,7 +23,7 @@ import {
   useMapEvents,
   useMap
 } from "react-leaflet";
-import { LatLngExpression, LatLngBounds } from "leaflet";
+import { LatLngExpression, LatLngBounds, divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   ConfigureTerritoryCoordinatesModalProps,
@@ -67,6 +67,21 @@ const POLYLINE_CLOSING_STYLE = {
   ...POLYLINE_STYLE,
   opacity: 0.3
 } as const;
+
+const NEIGHBOUR_STYLE = {
+  color: "#374151",
+  fillColor: "#374151",
+  fillOpacity: 0.18,
+  weight: 2,
+  dashArray: "6 4"
+} as const;
+
+const VERTEX_ICON = divIcon({
+  className: "",
+  html: `<span class="boundary-vertex" style="border-color:${PRIMARY_BLUE}"></span>`,
+  iconSize: [28, 28],
+  iconAnchor: [14, 14]
+});
 
 interface TerritoryPolygonDrawerProps {
   vertices: latlongInterface[];
@@ -332,11 +347,14 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
     territoryId,
     territoryName = "",
     coordinates = [],
+    neighbours,
     origin,
     isSelectOnly = false
   }: ConfigureTerritoryCoordinatesModalProps) => {
     const [vertices, setVertices] = useState<latlongInterface[]>(coordinates);
     const [isDrawing, setIsDrawing] = useState(false);
+    // Cancelling a redraw goes back to the shape before it, drags included.
+    const preDrawVertices = useRef(coordinates);
     const [isSaving, setIsSaving] = useState(false);
     const [searchCenter, setSearchCenter] = useState<latlongInterface | null>(
       null
@@ -384,6 +402,7 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
     const mapCenter = searchCenter;
 
     const handleStartDrawing = () => {
+      preDrawVertices.current = vertices;
       setVertices([]);
       setIsDrawing(true);
       trackEvent(ANALYTICS_EVENTS.TERRITORY_BOUNDARY_DRAW_STARTED);
@@ -395,7 +414,7 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
     };
 
     const handleCancelDrawing = () => {
-      setVertices(coordinates);
+      setVertices(preDrawVertices.current);
       setIsDrawing(false);
     };
 
@@ -472,6 +491,15 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
               >
                 <ThemedTileLayer />
 
+                {neighbours.map((boundary, index) => (
+                  <Polygon
+                    key={index}
+                    positions={boundary}
+                    pathOptions={NEIGHBOUR_STYLE}
+                    interactive={false}
+                  />
+                ))}
+
                 {/* Search control for location search */}
                 <SearchControl
                   onLocationSelect={(location) => {
@@ -528,6 +556,27 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
                   />
                 )}
 
+                {!isDrawing &&
+                  vertices.length >= 3 &&
+                  vertices.map((vertex, index) => (
+                    <Marker
+                      key={index}
+                      position={[vertex.lat, vertex.lng]}
+                      icon={VERTEX_ICON}
+                      draggable
+                      eventHandlers={{
+                        drag: (e) => {
+                          const { lat, lng } = e.target.getLatLng();
+                          setVertices((prev) =>
+                            prev.map((point, i) =>
+                              i === index ? { lat, lng } : point
+                            )
+                          );
+                        }
+                      }}
+                    />
+                  ))}
+
                 {isDrawing && (
                   <TerritoryPolygonDrawer
                     vertices={vertices}
@@ -540,7 +589,15 @@ const ConfigureTerritoryCoordinates = NiceModal.create(
 
                 {!isDrawing && (
                   <CustomControl position="bottomleft">
-                    <div onClick={(e) => e.stopPropagation()}>
+                    <div
+                      className="flex flex-col items-start gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {vertices.length >= 3 && (
+                        <span className="rounded-md bg-background/95 px-2.5 py-1 text-xs text-muted-foreground shadow-md">
+                          {t("territory.dragPoint", "Drag a point to move it")}
+                        </span>
+                      )}
                       <Button
                         size="sm"
                         onClick={handleStartDrawing}

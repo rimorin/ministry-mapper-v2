@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import { XIcon } from "lucide-react";
+import { MapPin, XIcon } from "lucide-react";
 import SubmitButton from "../common/submit-button";
 import { useTranslation } from "react-i18next";
 import "leaflet/dist/leaflet.css";
@@ -51,6 +51,7 @@ const ChangeMapGeolocation = NiceModal.create(
     mapId = "",
     name = "",
     coordinates,
+    center,
     origin,
     isSelectOnly = false
   }: ConfigureAddressCoordinatesModalProps) => {
@@ -59,28 +60,34 @@ const ChangeMapGeolocation = NiceModal.create(
     });
     const { t } = useTranslation();
     const { runAction } = useNotification();
-    const [addressLocation, setAddressLocation] =
-      useState<latlongInterface>(coordinates);
+    const [addressLocation, setAddressLocation] = useState(coordinates);
     const [isSaving, setIsSaving] = useState(false);
     const [searchCenter, setSearchCenter] = useState<latlongInterface | null>(
       null
     );
     const [recenterTrigger, setRecenterTrigger] = useState(0);
     const hasInitiallyRecentered = useRef(false);
+    // Close enough to tell one house from the next.
+    const zoom = isSelectOnly ? 19 : 16;
 
     const { currentLocation: deviceLocation, center: initialCenter } =
       useGeolocation({
-        coordinates,
+        coordinates: coordinates ?? center,
         skipGeolocation: false
       });
 
     useEffect(() => {
-      if (!coordinates && deviceLocation && !hasInitiallyRecentered.current) {
+      if (
+        !coordinates &&
+        !center &&
+        deviceLocation &&
+        !hasInitiallyRecentered.current
+      ) {
         setSearchCenter(deviceLocation);
         setRecenterTrigger((prev) => prev + 1);
         hasInitiallyRecentered.current = true;
       }
-    }, [deviceLocation, coordinates]);
+    }, [deviceLocation, coordinates, center]);
 
     const mapCenter = searchCenter;
 
@@ -135,7 +142,7 @@ const ChangeMapGeolocation = NiceModal.create(
             >
               <MapContainer
                 center={[initialCenter.lat, initialCenter.lng]}
-                zoom={16}
+                zoom={zoom}
                 style={{ height: "100%", width: "100%" }}
                 zoomControl
                 scrollWheelZoom
@@ -152,7 +159,7 @@ const ChangeMapGeolocation = NiceModal.create(
                 <MapController
                   center={mapCenter}
                   trigger={recenterTrigger}
-                  zoomLevel={16}
+                  zoomLevel={zoom}
                 />
                 <MapClickHandler onMapClick={setAddressLocation} />
                 {deviceLocation && (
@@ -177,16 +184,18 @@ const ChangeMapGeolocation = NiceModal.create(
                     icon={addressMarkerIcon}
                   />
                 )}
-                {addressLocation && name && (
+                {(name || !addressLocation) && (
                   <CustomControl position="bottomleft">
-                    <div className="max-w-80 rounded-lg border border-border bg-card text-[0.9rem] text-card-foreground shadow-md">
-                      <div className="flex items-center gap-2 p-3">
-                        <i
-                          className="bi bi-geo-alt-fill text-primary"
-                          style={{ fontSize: "1.1rem" }}
-                        ></i>
-                        <span className="font-medium truncate">{name}</span>
-                      </div>
+                    <div className="flex max-w-80 items-center gap-2 rounded-lg border border-border bg-card p-3 text-[0.9rem] text-card-foreground shadow-md">
+                      <MapPin className="size-4 shrink-0 text-primary" />
+                      <span className="truncate font-medium">
+                        {addressLocation
+                          ? name
+                          : t(
+                              "address.tapToPin",
+                              "Tap the map to place the pin"
+                            )}
+                      </span>
                     </div>
                   </CustomControl>
                 )}
@@ -196,7 +205,7 @@ const ChangeMapGeolocation = NiceModal.create(
               <Button variant="secondary" type="button" onClick={modal.hide}>
                 {t("common.cancel", "Cancel")}
               </Button>
-              <SubmitButton pending={isSaving}>
+              <SubmitButton pending={isSaving} disabled={!addressLocation}>
                 {isSelectOnly
                   ? t("common.select", "Select")
                   : t("common.save", "Save")}

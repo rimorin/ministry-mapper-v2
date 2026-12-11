@@ -3,11 +3,7 @@ import {
   territorySingleProps,
   unitDetails
 } from "../../utils/interface";
-import {
-  DEFAULT_AGGREGATES,
-  DEFAULT_COORDINATES,
-  STATUS_CODES
-} from "../../utils/constants";
+import { DEFAULT_AGGREGATES, STATUS_CODES } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 import { MapPin, ChevronRight } from "lucide-react";
 import "leaflet/dist/leaflet.css";
@@ -17,6 +13,7 @@ import { useMemo, useState } from "react";
 import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import { MapCurrentTarget } from "../map/mapcurrenttarget";
 import { MapController } from "../map/mapcontroller";
+import { FitAll, initialView } from "../map/fitall";
 import CustomControl from "../map/customcontrol";
 import useGeolocation from "../../hooks/useGeolocation";
 import { ThemedTileLayer } from "../map/themedtilelayer";
@@ -26,6 +23,7 @@ import {
 } from "../../hooks/useAddressFilter";
 import escapeHtml from "../../utils/helpers/escapehtml";
 import { isEndgame } from "../../utils/policies";
+import { isOwnPin } from "../../utils/helpers/maphelpers";
 
 // Inline SVG strings for Leaflet divIcon markers — avoids react-dom/server entirely.
 // SVG paths sourced from lucide-icons/lucide@main. Tailwind classes are applied by the
@@ -40,9 +38,10 @@ const STATIC_ICON_HTML: Partial<Record<string, string>> = {
 };
 
 const hasPin = (
-  unit: unitDetails
+  unit: unitDetails,
+  mapPoint: latlongInterface
 ): unit is unitDetails & { coordinates: latlongInterface } =>
-  !!unit.coordinates?.lat && !!unit.coordinates?.lng;
+  isOwnPin(unit.coordinates, mapPoint);
 
 const getStatusIconHtml = (status: string, nhcount: string): string => {
   if (status === STATUS_CODES.NOT_HOME) {
@@ -64,12 +63,15 @@ const TerritoryMapView = ({
   );
   const { t } = useTranslation();
   const { currentLocation } = useGeolocation();
-  const [center, setCenter] = useState(
-    mapCoordinates || DEFAULT_COORDINATES.Singapore
-  );
+  const [center, setCenter] = useState<latlongInterface | null>(null);
 
+  const pinnedPoints =
+    houses?.units
+      .filter((unit) => hasPin(unit, mapCoordinates))
+      .map((unit) => unit.coordinates) ?? [];
   // No marker means no way to reach these from this view.
-  const unpinned = houses?.units.filter((unit) => !hasPin(unit)) ?? [];
+  const unpinned =
+    houses?.units.filter((unit) => !hasPin(unit, mapCoordinates)) ?? [];
 
   const handleUnpinnedClick = () => {
     handleHouseUpdate({
@@ -81,7 +83,7 @@ const TerritoryMapView = ({
   const houseMarkers = useMemo(
     () =>
       houses?.units.map((element, index) => {
-        if (!hasPin(element)) return null;
+        if (!hasPin(element, mapCoordinates)) return null;
 
         const houseType =
           element.type?.map((type) => type.code).join(", ") || "";
@@ -99,6 +101,7 @@ const TerritoryMapView = ({
         const houseIcon = divIcon({
           html: `<div data-id="${escapeHtml(element.id)}" data-floor="${escapeHtml(element.floor)}" class="map-marker ${escapeHtml(className)}">
           <div class="map-marker-label">${escapeHtml(houseType)}</div>
+          <div class="map-marker-number">${escapeHtml(element.number)}</div>
           ${statusIconHtml ? `<div class="map-marker-status">${statusIconHtml}</div>` : ""}
         </div>`,
           className: "",
@@ -128,7 +131,15 @@ const TerritoryMapView = ({
           />
         );
       }),
-    [houses?.units, filter, isFiltered, endgame, policy, handleHouseUpdate]
+    [
+      houses?.units,
+      mapCoordinates,
+      filter,
+      isFiltered,
+      endgame,
+      policy,
+      handleHouseUpdate
+    ]
   );
 
   return (
@@ -140,18 +151,14 @@ const TerritoryMapView = ({
       }
     >
       <MapContainer
-        center={[mapCoordinates.lat, mapCoordinates.lng]}
-        zoom={17}
+        {...initialView(pinnedPoints, mapCoordinates, 17)}
         style={{ height: "100%", width: "100%" }}
         zoomControl={true}
         scrollWheelZoom={true}
       >
         <ThemedTileLayer />
-        <MapController
-          center={center}
-          onCenterChange={setCenter}
-          zoomLevel={17}
-        />
+        <MapController center={center} zoomLevel={17} />
+        <FitAll points={pinnedPoints} />
         {currentLocation && (
           <>
             <CustomControl position="topright">
