@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}} address needs a pin",
     "unpinnedCount_other": "{{count}} addresses need a pin",
     "unpinnedHint": "Tap to set the first — {{units}}",
+    "tapToPin": "Tap the map to place the pin",
     "noPinSet": "No pin set",
     "filter": "Filter",
     "filterCount": "Filter · {{count}}",

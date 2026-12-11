@@ -421,9 +421,10 @@ export interface ConfigureAddressCoordinatesModalProps
     mapInterface,
     congregationInterface,
     footerInterface,
-    coordinatesInterface,
     nameInterface,
     originInterface {
+  coordinates?: latlongInterface;
+  center?: latlongInterface;
   isSelectOnly: boolean;
 }
 

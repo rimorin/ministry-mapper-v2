@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}} dirección necesita un marcador",
     "unpinnedCount_other": "{{count}} direcciones necesitan un marcador",
     "unpinnedHint": "Toca para marcar la primera — {{units}}",
+    "tapToPin": "Toca el mapa para colocar el marcador",
     "noPinSet": "Sin marcador",
     "filter": "Filtrar",
     "filterCount": "Filtrar · {{count}}",

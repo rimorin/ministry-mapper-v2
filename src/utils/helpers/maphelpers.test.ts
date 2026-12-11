@@ -3,6 +3,7 @@ import {
   getPolygonCenter,
   getPolygonCenterAsObject,
   isValidCoordinate,
+  isOwnPin,
   getDefaultMapCenter,
   getNextSequence,
   formatDistance,
@@ -25,6 +26,26 @@ describe("isValidCoordinate", () => {
     expect(isValidCoordinate({ lat: 1.3521, lng: "103.8198" })).toBe(false);
     expect(isValidCoordinate({ lat: 1.3521 })).toBe(false);
     expect(isValidCoordinate({ lng: 103.8198 })).toBe(false);
+  });
+});
+
+describe("isOwnPin", () => {
+  const mapPoint = { lat: 1.3521, lng: 103.8456 };
+
+  it("accepts a pin set for the unit", () => {
+    expect(isOwnPin({ lat: 1.3522, lng: 103.8457 }, mapPoint)).toBe(true);
+  });
+
+  it("rejects a pin copied from the map", () => {
+    expect(isOwnPin({ ...mapPoint }, mapPoint)).toBe(false);
+  });
+
+  it("rejects a missing pin", () => {
+    expect(isOwnPin(undefined, mapPoint)).toBe(false);
+  });
+
+  it("accepts any valid pin when the map has no point", () => {
+    expect(isOwnPin(mapPoint)).toBe(true);
   });
 });
 

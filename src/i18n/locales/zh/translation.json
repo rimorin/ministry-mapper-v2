@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}} 个地址需要标记",
     "unpinnedCount_other": "{{count}} 个地址需要标记",
     "unpinnedHint": "点击标记第一个 — {{units}}",
+    "tapToPin": "点按地图以放置图钉",
     "noPinSet": "未标记",
     "filter": "筛选",
     "filterCount": "筛选 · {{count}}",

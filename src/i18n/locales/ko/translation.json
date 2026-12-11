@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}}개 주소에 위치 표시가 필요합니다",
     "unpinnedCount_other": "{{count}}개 주소에 위치 표시가 필요합니다",
     "unpinnedHint": "탭하여 첫 번째 주소 설정 — {{units}}",
+    "tapToPin": "지도를 탭해 핀을 놓으세요",
     "noPinSet": "위치 미지정",
     "filter": "필터",
     "filterCount": "필터 · {{count}}",

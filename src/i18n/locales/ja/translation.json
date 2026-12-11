@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}} 件の住所にピンが必要です",
     "unpinnedCount_other": "{{count}} 件の住所にピンが必要です",
     "unpinnedHint": "タップして最初の住所を設定 — {{units}}",
+    "tapToPin": "地図をタップしてピンを置いてください",
     "noPinSet": "ピンなし",
     "filter": "絞り込み",
     "filterCount": "絞り込み · {{count}}",

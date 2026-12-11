@@ -257,6 +257,7 @@
     "unpinnedCount_one": "{{count}} alamat perlu ditanda",
     "unpinnedCount_other": "{{count}} alamat perlu ditanda",
     "unpinnedHint": "Ketik untuk menanda yang pertama — {{units}}",
+    "tapToPin": "Ketik peta untuk meletakkan pin",
     "noPinSet": "Belum ditanda",
     "filter": "Tapis",
     "filterCount": "Tapis · {{count}}",

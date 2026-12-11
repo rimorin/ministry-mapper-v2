@@ -231,6 +231,7 @@
     "unpinnedCount_one": "{{count}} alamat perlu ditandai",
     "unpinnedCount_other": "{{count}} alamat perlu ditandai",
     "unpinnedHint": "Ketuk untuk menandai yang pertama — {{units}}",
+    "tapToPin": "Ketuk peta untuk menaruh penanda",
     "noPinSet": "Belum ditandai",
     "filter": "Filter",
     "filterCount": "Filter · {{count}}",

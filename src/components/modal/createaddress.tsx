@@ -147,7 +147,8 @@ const CreateAddress = NiceModal.create(
 
     const handleMapCoordinatesClick = async () => {
       const result = await showModal(ChangeMapGeolocation, {
-        coordinates: coordinates || addressData.coordinates,
+        coordinates,
+        center: addressData.coordinates,
         isSelectOnly: true,
         origin: policy.origin,
         name: addressName

@@ -26,6 +26,7 @@ import {
 } from "../../hooks/useAddressFilter";
 import escapeHtml from "../../utils/helpers/escapehtml";
 import { isEndgame } from "../../utils/policies";
+import { isOwnPin } from "../../utils/helpers/maphelpers";
 
 // Inline SVG strings for Leaflet divIcon markers — avoids react-dom/server entirely.
 // SVG paths sourced from lucide-icons/lucide@main. Tailwind classes are applied by the
@@ -40,9 +41,10 @@ const STATIC_ICON_HTML: Partial<Record<string, string>> = {
 };
 
 const hasPin = (
-  unit: unitDetails
+  unit: unitDetails,
+  mapPoint: latlongInterface
 ): unit is unitDetails & { coordinates: latlongInterface } =>
-  !!unit.coordinates?.lat && !!unit.coordinates?.lng;
+  isOwnPin(unit.coordinates, mapPoint);
 
 const getStatusIconHtml = (status: string, nhcount: string): string => {
   if (status === STATUS_CODES.NOT_HOME) {
@@ -69,7 +71,8 @@ const TerritoryMapView = ({
   );
 
   // No marker means no way to reach these from this view.
-  const unpinned = houses?.units.filter((unit) => !hasPin(unit)) ?? [];
+  const unpinned =
+    houses?.units.filter((unit) => !hasPin(unit, mapCoordinates)) ?? [];
 
   const handleUnpinnedClick = () => {
     handleHouseUpdate({
@@ -81,7 +84,7 @@ const TerritoryMapView = ({
   const houseMarkers = useMemo(
     () =>
       houses?.units.map((element, index) => {
-        if (!hasPin(element)) return null;
+        if (!hasPin(element, mapCoordinates)) return null;
 
         const houseType =
           element.type?.map((type) => type.code).join(", ") || "";
@@ -128,7 +131,15 @@ const TerritoryMapView = ({
           />
         );
       }),
-    [houses?.units, filter, isFiltered, endgame, policy, handleHouseUpdate]
+    [
+      houses?.units,
+      mapCoordinates,
+      filter,
+      isFiltered,
+      endgame,
+      policy,
+      handleHouseUpdate
+    ]
   );
 
   return (
