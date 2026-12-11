@@ -790,6 +790,7 @@
       "calculate": "Calculé una cifra",
       "territory_rounds": "Revisó el registro de cobertura",
       "read_image": "Leyó la foto",
+      "readPhotoNumber": "Leyó la foto {{number}} de {{count}}",
       "read_file": "Leyó el archivo"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "Quitar la foto",
       "failed": "No se pudo usar esa foto. Pruebe con un JPEG o PNG.",
-      "alt": "La foto que adjuntó"
+      "alt": "La foto que adjuntó",
+      "altNumber": "Foto {{number}} que adjuntaste",
+      "removeNumber": "Quitar la foto {{number}}",
+      "tooMany": "Una pregunta lleva hasta {{count}} fotos; las demás se dejaron fuera."
     },
     "group": {
       "puttingIn": "Se añaden",

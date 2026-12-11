@@ -790,6 +790,7 @@
       "calculate": "计算了数字",
       "territory_rounds": "查看覆盖记录",
       "read_image": "读取了照片",
+      "readPhotoNumber": "已读取第 {{number}} 张照片，共 {{count}} 张",
       "read_file": "读取了文件"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "移除照片",
       "failed": "无法使用该照片。请尝试 JPEG 或 PNG。",
-      "alt": "您添加的照片"
+      "alt": "您添加的照片",
+      "altNumber": "你附加的照片 {{number}}",
+      "removeNumber": "移除照片 {{number}}",
+      "tooMany": "每个问题最多附带 {{count}} 张照片；其余的未被采用。"
     },
     "group": {
       "puttingIn": "加入",

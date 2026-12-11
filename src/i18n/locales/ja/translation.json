@@ -790,6 +790,7 @@
       "calculate": "数値を計算",
       "territory_rounds": "カバー記録を確認",
       "read_image": "写真を読み取りました",
+      "readPhotoNumber": "写真 {{number}}/{{count}} を読み取りました",
       "read_file": "ファイルを読み取りました"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "写真を削除",
       "failed": "その写真は使用できませんでした。JPEG または PNG をお試しください。",
-      "alt": "添付した写真"
+      "alt": "添付した写真",
+      "altNumber": "添付した写真 {{number}}",
+      "removeNumber": "写真 {{number}} を削除",
+      "tooMany": "1つの質問に添付できる写真は {{count}} 枚までです。残りは除外されました。"
     },
     "group": {
       "puttingIn": "追加する人",

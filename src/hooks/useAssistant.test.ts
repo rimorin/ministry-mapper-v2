@@ -501,32 +501,35 @@ describe("useAssistant", () => {
     expect(body.people).toEqual({ "Person QXWB": "Bro Tan" });
   });
 
-  it("sends a photo with its question, keeps it for the turn, and not for the next", async () => {
+  it("sends photos with their question, keeps them for the turn, and not for the next", async () => {
     callFunctionMock.mockResolvedValue(answer());
     const congregation = nextCongregation();
     const { result } = renderHook(() => useAssistant(congregation));
-    const photo = "data:image/jpeg;base64,/9j/4AAQ";
+    const photos = [
+      "data:image/jpeg;base64,/9j/4AAQ",
+      "data:image/jpeg;base64,/9j/4BBB"
+    ];
 
-    await act(() => result.current.ask("What is this?", undefined, photo));
-    expect(callFunctionMock.mock.calls[0][1].body.image).toBe(photo);
-    expect(result.current.turns[0].image).toBe(photo);
+    await act(() => result.current.ask("What is this?", undefined, photos));
+    expect(callFunctionMock.mock.calls[0][1].body.images).toEqual(photos);
+    expect(result.current.turns[0].images).toEqual(photos);
 
     await act(() => result.current.ask("And the floors?"));
-    expect(callFunctionMock.mock.calls[1][1].body.image).toBeUndefined();
+    expect(callFunctionMock.mock.calls[1][1].body.images).toBeUndefined();
   });
 
-  it("asks again with the photo the failed question carried", async () => {
+  it("asks again with the photos the failed question carried", async () => {
     callFunctionMock.mockRejectedValueOnce(pbError(500, "Something failed."));
     callFunctionMock.mockResolvedValueOnce(answer());
     const congregation = nextCongregation();
     const { result } = renderHook(() => useAssistant(congregation));
-    const photo = "data:image/jpeg;base64,/9j/4AAQ";
+    const photos = ["data:image/jpeg;base64,/9j/4AAQ"];
 
-    await act(() => result.current.ask("What is this?", undefined, photo));
+    await act(() => result.current.ask("What is this?", undefined, photos));
     await act(async () => result.current.retry(result.current.turns[0].id));
     await waitFor(() => expect(result.current.turns[0]?.status).toBe("done"));
 
-    expect(callFunctionMock.mock.calls[1][1].body.image).toBe(photo);
+    expect(callFunctionMock.mock.calls[1][1].body.images).toEqual(photos);
   });
 
   it("sends a file with its question, and asks again with it", async () => {

@@ -790,6 +790,7 @@
       "calculate": "수치를 계산함",
       "territory_rounds": "구역 회차 기록 확인",
       "read_image": "사진을 읽었습니다",
+      "readPhotoNumber": "사진 {{number}}/{{count}} 읽음",
       "read_file": "파일을 읽었습니다"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "사진 제거",
       "failed": "그 사진은 사용할 수 없습니다. JPEG 또는 PNG로 시도하세요.",
-      "alt": "첨부한 사진"
+      "alt": "첨부한 사진",
+      "altNumber": "첨부한 사진 {{number}}",
+      "removeNumber": "사진 {{number}} 삭제",
+      "tooMany": "질문 하나에 사진은 {{count}}장까지 첨부됩니다. 나머지는 제외되었습니다."
     },
     "group": {
       "puttingIn": "추가",

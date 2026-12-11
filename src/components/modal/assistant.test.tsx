@@ -1,6 +1,13 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import NiceModal from "@ebay/nice-modal-react";
-import { render, screen, waitFor, userEvent, within } from "@/utils/test";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  userEvent,
+  within
+} from "@/utils/test";
 
 const {
   callFunctionMock,
@@ -45,6 +52,12 @@ vi.mock("./assistant-canvas", () => ({
 
 vi.mock("../middlewares/networkstatuscontext", () => ({
   useNetworkStatusContext: () => networkState
+}));
+
+// A canvas cannot draw in the test DOM; each photo stands for itself.
+vi.mock("../../utils/shrinkImage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../utils/shrinkImage")>()),
+  shrinkImage: async (photo: File) => `data:image/jpeg;base64,${photo.name}`
 }));
 
 const { default: AssistantModal, AssistantChat } = await import("./assistant");
@@ -1134,6 +1147,49 @@ describe("AssistantModal", () => {
       await screen.findByText(/That file could not be used/)
     ).toBeVisible();
     expect(box).toHaveValue("");
+  });
+
+  it("sends up to ten photos with a question and numbers their readings", async () => {
+    const reading = {
+      tool: "read_image",
+      result: { columns: ["floor", "units", "homes"], rows: [], total: 0 }
+    };
+    callFunctionMock.mockResolvedValue({
+      ...overdueAnswer,
+      steps: [reading, reading]
+    });
+    await open();
+    const photo = (name: string) =>
+      new File(["x"], name, { type: "image/jpeg" });
+    await userEvent.upload(
+      document.querySelector<HTMLInputElement>('input[type="file"]')!,
+      Array.from({ length: 11 }, (_, i) => photo(`p${i + 1}`))
+    );
+    expect(
+      await screen.findByText(
+        "Up to 10 photos go with one question; the rest were left out."
+      )
+    ).toBeVisible();
+    expect(screen.getAllByAltText(/^Photo \d+ you attached$/)).toHaveLength(10);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove photo 2" })
+    );
+    const box = screen.getByRole("textbox", { name: "Ask a question…" });
+    fireEvent.drop(box, {
+      dataTransfer: { types: ["Files"], files: [photo("dropped")] }
+    });
+    expect(
+      await screen.findByAltText("Photo 10 you attached")
+    ).toBeInTheDocument();
+    await userEvent.type(box, "Create a map from these{Enter}");
+    await visible(screen.findByText("T01 has not been completed in 6 months."));
+    const sent = callFunctionMock.mock.calls[0][1].body.images;
+    expect(sent).toHaveLength(10);
+    expect(sent).not.toContain("data:image/jpeg;base64,p2");
+    expect(sent).toContain("data:image/jpeg;base64,dropped");
+    expect(screen.getByText("Read photo 1 of 2")).toBeVisible();
+    expect(screen.getByText("Read photo 2 of 2")).toBeVisible();
   });
 
   it("disables asking while offline", async () => {

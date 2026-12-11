@@ -790,6 +790,7 @@
       "calculate": "Worked out a figure",
       "territory_rounds": "Checked the coverage record",
       "read_image": "Read the photo",
+      "readPhotoNumber": "Read photo {{number}} of {{count}}",
       "read_file": "Read the file"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "Remove the photo",
       "failed": "That photo could not be used. Try a JPEG or PNG.",
-      "alt": "The photo you attached"
+      "alt": "The photo you attached",
+      "altNumber": "Photo {{number}} you attached",
+      "removeNumber": "Remove photo {{number}}",
+      "tooMany": "Up to {{count}} photos go with one question; the rest were left out."
     },
     "group": {
       "puttingIn": "Putting in",

@@ -790,6 +790,7 @@
       "calculate": "Menghitung angka",
       "territory_rounds": "Memeriksa catatan cakupan",
       "read_image": "Membaca foto",
+      "readPhotoNumber": "Membaca foto {{number}} dari {{count}}",
       "read_file": "Membaca file"
     },
     "column": {
@@ -1170,7 +1171,10 @@
     "photo": {
       "remove": "Hapus foto",
       "failed": "Foto itu tidak dapat digunakan. Coba JPEG atau PNG.",
-      "alt": "Foto yang Anda lampirkan"
+      "alt": "Foto yang Anda lampirkan",
+      "altNumber": "Foto {{number}} yang Anda lampirkan",
+      "removeNumber": "Hapus foto {{number}}",
+      "tooMany": "Satu pertanyaan memuat hingga {{count}} foto; sisanya tidak disertakan."
     },
     "group": {
       "puttingIn": "Dimasukkan",

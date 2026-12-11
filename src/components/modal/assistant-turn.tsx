@@ -482,7 +482,7 @@ const AssistantReply = ({
   // finished answer's table does open.
   const renderStep =
     (turnId: string, openIndex = -1, streaming = false) =>
-    (step: AssistantStep, index: number) => {
+    (step: AssistantStep, index: number, steps: AssistantStep[]) => {
       // Checks are remade once, when they take their final form (rows open),
       // and keep that form until the answer is done.
       const key = streaming ? `live-${index}` : `final-${index}`;
@@ -492,7 +492,19 @@ const AssistantReply = ({
           step.tool.replace(/^propose_/, "") as AssistantProposal["kind"]
         ] ??
         Search;
-      const title = t(`assistant.tool.${step.tool}`, humanize(step.tool));
+      const isPhoto = (s: AssistantStep) => s.tool === "read_image";
+      const photos = steps.filter(isPhoto).length;
+      const title =
+        isPhoto(step) && photos > 1
+          ? t(
+              "assistant.tool.readPhotoNumber",
+              "Read photo {{number}} of {{count}}",
+              {
+                number: steps.slice(0, index + 1).filter(isPhoto).length,
+                count: photos
+              }
+            )
+          : t(`assistant.tool.${step.tool}`, humanize(step.tool));
       const line = (
         <TraceLine status={step.error ? "error" : undefined}>
           <TraceIcon>
@@ -721,7 +733,9 @@ const AssistantReply = ({
                 <IconAction
                   label={t("assistant.action.askAgain", "Ask again")}
                   disabled={!isOnline || busy}
-                  onClick={() => void ask(turn.question, turn.view, turn.image)}
+                  onClick={() =>
+                    void ask(turn.question, turn.view, turn.images)
+                  }
                 >
                   <RefreshCcw />
                 </IconAction>
@@ -802,7 +816,7 @@ const AssistantReply = ({
                   }
                   onAskAgain={
                     isOnline && !busy
-                      ? () => void ask(turn.question, turn.view, turn.image)
+                      ? () => void ask(turn.question, turn.view, turn.images)
                       : undefined
                   }
                   onShareLocation={

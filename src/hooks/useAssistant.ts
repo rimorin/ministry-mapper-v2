@@ -352,9 +352,9 @@ export interface AssistantTurn {
   question: string;
   // The view the question was asked with, so a retry asks about the same.
   view?: AssistantView;
-  // The photo sent with the question, as a data URL. Kept only in this page's
+  // The photos sent with the question, as data URLs. Kept only in this page's
   // memory, to show beside the question and to ask again with.
-  image?: string;
+  images?: string[];
   // The file sent with the question, kept the same way.
   file?: AssistantFile;
   // stopped: the admin pressed Stop before the answer arrived.
@@ -690,7 +690,7 @@ export default function useAssistant(
   const ask = async (
     question: string,
     view?: AssistantView,
-    image?: string,
+    images?: string[],
     file?: AssistantFile
   ) => {
     const trimmed = question.trim();
@@ -715,7 +715,7 @@ export default function useAssistant(
         id,
         question: trimmed,
         view,
-        image,
+        images,
         file,
         status: "pending",
         progress: []
@@ -749,7 +749,7 @@ export default function useAssistant(
           locale: i18n.resolvedLanguage ?? i18n.language,
           people,
           memberLinks,
-          image,
+          images,
           file,
           location: sharedLocations.get(congregation),
           conversation,
@@ -824,7 +824,7 @@ export default function useAssistant(
     update(congregation, (previous) =>
       previous.filter((candidate) => candidate.id !== turnId)
     );
-    void ask(turn.question, turn.view, turn.image, turn.file);
+    void ask(turn.question, turn.view, turn.images, turn.file);
   };
 
   // Records a rating or a card's outcome on the logged question, for history
