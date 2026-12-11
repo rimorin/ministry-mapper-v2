@@ -405,7 +405,8 @@
 }
 
 /* Sits on the bottom edge, clear of the status icon, so the type tag keeps
-   its corner and the marker below covers as little of it as possible. */
+   its corner and the marker below covers as little of it as possible. Long
+   numbers are cut at about 9 characters; the sheet title shows them whole. */
 .map-marker-number {
   position: absolute;
   bottom: -7px;
@@ -415,6 +416,9 @@
   font-weight: 600;
   line-height: 1.3;
   padding: 0 4px;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   background-color: var(--mm-marker-label-bg);
   color: #ffffff;
