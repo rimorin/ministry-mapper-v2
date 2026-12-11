@@ -1,3 +1,11 @@
+## [2.22.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.21.1...v2.22.0) (2026-12-11)
+
+### Features
+
+* attach up to 10 photos to an assistant question ([3411271](https://github.com/rimorin/ministry-mapper-v2/commit/341127138d7cda3a81b8c1da5477fe893c71b1e4))
+* confirm a file's new maps together in the assistant ([438a4f6](https://github.com/rimorin/ministry-mapper-v2/commit/438a4f6c0a66dbaf6d8d0b1d924641da15bbfce1))
+* show distance and directions on each map in My Maps ([c80bf04](https://github.com/rimorin/ministry-mapper-v2/commit/c80bf04537a768e8a905697079ef7345c4ba050e))
+
 ## [2.21.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.21.0...v2.21.1) (2026-12-11)
 
 ### Bug Fixes
