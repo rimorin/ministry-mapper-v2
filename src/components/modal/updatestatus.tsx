@@ -88,8 +88,7 @@ const UpdateUnitStatus = NiceModal.create(
         : undefined
     );
 
-    // A pin copied from the map shows as none but saves back unchanged, as
-    // clearing it is left to the congregation.
+    // A pin copied from the map's point counts as none, so saving clears it.
     const ownPin = isOwnPin(coordinates, addressData?.coordinates)
       ? coordinates
       : undefined;
@@ -140,7 +139,7 @@ const UpdateUnitStatus = NiceModal.create(
         status: unitStatus || STATUS_CODES.DEFAULT,
         not_home_tries: hhNhcount ? parseInt(hhNhcount) : 0,
         dnc_time: hhDnctime ? new Date(hhDnctime).toISOString() : "",
-        coordinates: coordinates ? JSON.stringify(coordinates) : null
+        coordinates: ownPin ? JSON.stringify(ownPin) : null
       };
       await runAction(
         async () => {
