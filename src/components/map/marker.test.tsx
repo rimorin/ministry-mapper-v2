@@ -42,6 +42,16 @@ describe("buildProgressMarkerHtml", () => {
     expect(html).toContain('data-dial="personal"');
   });
 
+  it("adds the map name, escaped, outside the dial", () => {
+    const html = buildProgressMarkerHtml("50%", 50, "Blk <5> & Co");
+    expect(html).toContain(
+      '</div><span class="map-progress-name">Blk &lt;5&gt; &amp; Co</span>'
+    );
+    expect(buildProgressMarkerHtml("50%", 50)).not.toContain(
+      "map-progress-name"
+    );
+  });
+
   it("orders the dials before the value so the number paints on top", () => {
     const html = buildProgressMarkerHtml("100%", 100);
     expect(html.indexOf('data-dial="personal"')).toBeLessThan(

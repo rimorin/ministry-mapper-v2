@@ -5,8 +5,9 @@ import useScrollPersistence from "./useScrollPersistence";
 const STORAGE_KEY = "mapListScroll";
 
 const mockElement = { scrollTop: 0 };
+const scrollToRow = vi.fn();
 vi.mock("react-window", () => ({
-  useListRef: () => ({ current: { element: mockElement } })
+  useListRef: () => ({ current: { element: mockElement, scrollToRow } })
 }));
 
 describe("useScrollPersistence", () => {
@@ -145,6 +146,20 @@ describe("useScrollPersistence", () => {
       act(() => vi.runAllTimers());
 
       expect(mockElement.scrollTop).toBe(500);
+    });
+
+    it("should show a focused row in place of the saved position", () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ id: "territory-uuid-1", offset: 500 })
+      );
+
+      renderHook(() => useScrollPersistence("territory-uuid-1", 3));
+
+      act(() => vi.runAllTimers());
+
+      expect(scrollToRow).toHaveBeenCalledWith({ index: 3, align: "start" });
+      expect(mockElement.scrollTop).toBe(0);
     });
 
     it("should not restore scroll position for a different territory", () => {

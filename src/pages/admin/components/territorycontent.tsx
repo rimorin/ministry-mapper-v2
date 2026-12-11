@@ -62,6 +62,9 @@ interface TerritoryContentProps {
   onCreateMap: () => void;
   // The map at the top of the list, for the assistant.
   onMapInView?: (mapId: string) => void;
+  focusMapId?: string;
+  onFocused: () => void;
+  onOpenMap: (mapId: string) => void;
 }
 
 export default function TerritoryContent({
@@ -95,7 +98,10 @@ export default function TerritoryContent({
   onCreateTerritory,
   hasAnyMaps,
   onCreateMap,
-  onMapInView
+  onMapInView,
+  focusMapId,
+  onFocused,
+  onOpenMap
 }: TerritoryContentProps) {
   const hasOptions = congregationOptions.length > 0;
   const hasTerritories = territories.size > 0;
@@ -152,6 +158,7 @@ export default function TerritoryContent({
           sortedAddressList={sortedAddressList}
           policy={policy}
           territoryName={selectedTerritory.name}
+          onOpenMap={onOpenMap}
         />
       ) : (
         <MapListing
@@ -174,6 +181,8 @@ export default function TerritoryContent({
           territoryId={selectedTerritory.id}
           territoryName={selectedTerritory.name}
           onMapInView={onMapInView}
+          focusMapId={focusMapId}
+          onFocused={onFocused}
         />
       )}
     </m.div>

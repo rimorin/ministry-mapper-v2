@@ -457,7 +457,9 @@ export interface NewPrivateAddressModalProps
 }
 
 export interface NewTerritoryCodeModalProps
-  extends congregationInterface, footerInterface, originInterface {}
+  extends congregationInterface, footerInterface, originInterface {
+  neighbours: TerritoryPolygonCoordinate[];
+}
 
 export interface ConfigureTerritoryCoordinatesModalProps
   extends footerInterface, originInterface {
@@ -465,6 +467,8 @@ export interface ConfigureTerritoryCoordinatesModalProps
   territoryName?: string;
   coordinates?: TerritoryPolygonCoordinate;
   isSelectOnly?: boolean;
+  // Other territories' boundaries, drawn faintly so a new one lines up.
+  neighbours?: TerritoryPolygonCoordinate[];
 }
 
 export interface NewUnitModalProps
@@ -608,6 +612,10 @@ export interface MapListingProps {
   territoryName?: string;
   // The map at the top of the list, for the assistant to know what is open.
   onMapInView?: (mapId: string) => void;
+  // A map opened from map view, scrolled to once in place of the saved
+  // position; onFocused clears it so a later remount restores as usual.
+  focusMapId?: string;
+  onFocused?: () => void;
 }
 
 export interface MapRowProps {
@@ -688,6 +696,7 @@ export interface MapViewProps {
   sortedAddressList: addressDetails[];
   policy: Policy;
   territoryName?: string;
+  onOpenMap: (mapId: string) => void;
 }
 
 export interface MissingSetupPageProps {

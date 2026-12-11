@@ -15,6 +15,7 @@ import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import { MapController } from "../map/mapcontroller";
 import CustomControl from "../map/customcontrol";
 import { MapCurrentTarget } from "../map/mapcurrenttarget";
+import { FitAll } from "../map/fitall";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import useGeolocation from "../../hooks/useGeolocation";
 import { useTranslation } from "react-i18next";
@@ -177,14 +178,12 @@ const TerritoryMapView = ({
     DEFAULT_COORDINATES.Singapore.lng
   ];
 
+  const hasSavedView =
+    !!cachedMapState?.center &&
+    cachedMapState.congregationId === congregationCode;
+
   const getMapCenter = (): [number, number] => {
-    if (
-      cachedMapState &&
-      cachedMapState.congregationId === congregationCode &&
-      cachedMapState.center
-    ) {
-      return cachedMapState.center;
-    }
+    if (hasSavedView) return cachedMapState!.center;
 
     if (territoriesWithCoordinates.length === 0) return defaultCenter;
 
@@ -258,6 +257,13 @@ const TerritoryMapView = ({
             setCenterToLocation(null);
             handleMapCenterChange(center);
           }}
+        />
+
+        <FitAll
+          points={territoriesWithCoordinates
+            .flatMap((territory) => territory.coordinates ?? [])
+            .filter(isValidCoordinate)}
+          fitOnOpen={!hasSavedView}
         />
 
         {/* Current location marker and target button */}

@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import { MapCurrentTarget } from "../map/mapcurrenttarget";
 import { MapController } from "../map/mapcontroller";
+import { FitAll } from "../map/fitall";
 import CustomControl from "../map/customcontrol";
 import useGeolocation from "../../hooks/useGeolocation";
 import { ThemedTileLayer } from "../map/themedtilelayer";
@@ -70,6 +71,8 @@ const TerritoryMapView = ({
     mapCoordinates || DEFAULT_COORDINATES.Singapore
   );
 
+  const pinned =
+    houses?.units.filter((unit) => hasPin(unit, mapCoordinates)) ?? [];
   // No marker means no way to reach these from this view.
   const unpinned =
     houses?.units.filter((unit) => !hasPin(unit, mapCoordinates)) ?? [];
@@ -164,6 +167,7 @@ const TerritoryMapView = ({
           onCenterChange={setCenter}
           zoomLevel={17}
         />
+        <FitAll points={pinned.map((unit) => unit.coordinates)} />
         {currentLocation && (
           <>
             <CustomControl position="topright">

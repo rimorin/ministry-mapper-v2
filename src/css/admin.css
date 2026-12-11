@@ -60,6 +60,26 @@
     0 1px 3px rgb(0 0 0 / 0.3);
 }
 
+/* Names the map under its dial, so it can be found without tapping. Long
+   names are cut; the card that opens on a tap shows them whole. */
+.map-progress-name {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  background-color: var(--mm-marker-label-bg);
+  color: #ffffff;
+  border-radius: 3px;
+}
+
 /* Selection is interaction state, not territory data, so it uses a neutral
    halo — green, orange and blue keep their domain meanings. */
 .marker-selected .map-progress {

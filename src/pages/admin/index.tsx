@@ -189,6 +189,7 @@ function Admin({ user }: adminProps) {
   // the page for nothing.
   const mapInViewRef = useRef("");
   const [mapInView, setMapInView] = useState("");
+  const [focusMapId, setFocusMapId] = useState<string>();
   useAnalyticsIdentity(userCongregationAccesses, congregationCode);
   // Fetched here once: the sidebar counts them and the panel lists them.
   const myLinks = useMyLinks();
@@ -597,11 +598,21 @@ function Admin({ user }: adminProps) {
     );
   };
 
+  const boundariesExcept = (territoryId?: string) =>
+    [...territories.values()]
+      .filter(
+        (territory) =>
+          territory.id !== territoryId &&
+          (territory.coordinates?.length ?? 0) >= 3
+      )
+      .map((territory) => territory.coordinates ?? []);
+
   const handleCreateTerritory = () => {
     showModal(NewTerritoryCode, {
       footerSaveAcl: userAccessLevel,
       congregation: congregationCode,
-      origin: policy.origin
+      origin: policy.origin,
+      neighbours: boundariesExcept()
     });
   };
 
@@ -633,6 +644,7 @@ function Admin({ user }: adminProps) {
       territoryId: selectedTerritory.id,
       territoryName: selectedTerritory.name,
       coordinates: selectedTerritoryData?.coordinates || [],
+      neighbours: boundariesExcept(selectedTerritory.id),
       origin: policy.origin,
       footerSaveAcl: userAccessLevel
     });
@@ -1010,6 +1022,12 @@ function Admin({ user }: adminProps) {
                 isMapView={isMapView}
                 isAssignmentLoading={isAssignmentLoading}
                 onToggleMapView={() => setIsMapView(!isMapView)}
+                focusMapId={focusMapId}
+                onFocused={() => setFocusMapId(undefined)}
+                onOpenMap={(mapId) => {
+                  setFocusMapId(mapId);
+                  setIsMapView(false);
+                }}
                 onGenerateLink={handleGenerateTerritoryMap}
                 sortedAddressList={displayAddressList}
                 sortMode={sortMode}

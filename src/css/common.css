@@ -425,6 +425,17 @@
   border-radius: 3px;
 }
 
+/* The dot shows; the 28px icon box around it takes the drag. */
+.boundary-vertex {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  cursor: grab;
+}
+
 /* Marks the address the "next address" button jumped to, and clears when the
    next tap moves on. Inset so the cell keeps its exact footprint, and so the
    ring follows whatever rounding the element already has. */

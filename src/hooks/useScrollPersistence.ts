@@ -25,7 +25,8 @@ function writeScrollRecord(record: ScrollRecord) {
   }
 }
 
-function useScrollPersistence(id: string) {
+// focusIndex, when not -1, is a row to show in place of the saved position.
+function useScrollPersistence(id: string, focusIndex = -1) {
   const listRef = useListRef(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -34,12 +35,16 @@ function useScrollPersistence(id: string) {
     const offset = stored?.id === id ? (stored.offset ?? 0) : 0;
     // RAF needed: react-window's DOM element resolves in a second render cycle
     const rafId =
-      offset > 0
-        ? requestAnimationFrame(() => {
-            if (listRef.current?.element)
-              listRef.current.element.scrollTop = offset;
-          })
-        : 0;
+      focusIndex >= 0
+        ? requestAnimationFrame(() =>
+            listRef.current?.scrollToRow({ index: focusIndex, align: "start" })
+          )
+        : offset > 0
+          ? requestAnimationFrame(() => {
+              if (listRef.current?.element)
+                listRef.current.element.scrollTop = offset;
+            })
+          : 0;
     return () => {
       cancelAnimationFrame(rafId);
       if (debounceRef.current) clearTimeout(debounceRef.current);

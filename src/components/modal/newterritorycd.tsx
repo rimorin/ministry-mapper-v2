@@ -40,7 +40,7 @@ const ConfigureTerritoryCoordinates = lazy(
 );
 
 const NewTerritoryCode = NiceModal.create(
-  ({ congregation, origin }: NewTerritoryCodeModalProps) => {
+  ({ congregation, origin, neighbours }: NewTerritoryCodeModalProps) => {
     const { t } = useTranslation();
     const { notifyWarning, runAction } = useNotification();
     const { showModal } = useModalManagement();
@@ -63,6 +63,7 @@ const NewTerritoryCode = NiceModal.create(
     const handleLocationSelect = async () => {
       const result = await showModal(ConfigureTerritoryCoordinates, {
         coordinates,
+        neighbours,
         origin,
         isSelectOnly: true
       });

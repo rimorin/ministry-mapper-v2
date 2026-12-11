@@ -427,14 +427,23 @@ const MapListing: React.FC<MapListingProps> = ({
   isReadonly,
   territoryId,
   territoryName,
-  onMapInView
+  onMapInView,
+  focusMapId,
+  onFocused
 }) => {
   const { t } = useTranslation();
   const { showModal } = useModalManagement();
   const { confirm } = useConfirm();
   const [dropDirections, setDropDirections] = useState<DropDirections>({});
   const [screenSize, setScreenSize] = useState<"xs" | "sm" | "md" | "lg">("lg");
-  const { listRef, onScroll: handleScroll } = useScrollPersistence(territoryId);
+  const { listRef, onScroll: handleScroll } = useScrollPersistence(
+    territoryId,
+    sortedAddressList.findIndex((map) => map.id === focusMapId)
+  );
+  useEffect(() => {
+    if (focusMapId) onFocused?.();
+    // eslint-disable-next-line @eslint-react/exhaustive-deps -- the hook above reads the focus once, on mount
+  }, []);
   useEffect(() => {
     const updateScreenSize = () => {
       const width = window.innerWidth;
