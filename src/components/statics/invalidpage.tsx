@@ -8,6 +8,7 @@ import { authCardClass } from "../form/authcard";
 import AuthLayout from "../navigation/authlayout";
 import type { LinkEnd } from "../../hooks/useMapLink";
 import { getUser } from "../../utils/pocketbase";
+import { backToMyMaps } from "../../utils/backToMyMaps";
 
 interface InvalidPageProps {
   reason: LinkEnd;
@@ -53,6 +54,7 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
             <Link
               href="/"
               replace
+              onClick={backToMyMaps}
               className={cn(buttonVariants({ size: "lg" }), "w-full")}
             >
               {t("mapEnded.backToMyMaps", "Back to My Maps")}

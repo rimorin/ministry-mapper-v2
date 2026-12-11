@@ -21,8 +21,9 @@ const MyLinksPanel = ({ myLinks }: MyLinksPanelProps) => {
       {/* Relative so a state on its way out stays where it was drawn. */}
       <div
         className={cn(
-          // The bottom clears the home bar of an app opened from the Home Screen.
-          "relative mx-auto w-full max-w-2xl space-y-3 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))]",
+          // The bottom leaves room to scroll the last map clear of a toast,
+          // above the home bar of an app opened from the Home Screen.
+          "relative mx-auto w-full max-w-2xl space-y-3 p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(6rem+env(safe-area-inset-bottom))]",
           // An empty page centres its message, as the shell's welcome does.
           isEmpty && "flex min-h-full flex-col justify-center pb-[20%]"
         )}

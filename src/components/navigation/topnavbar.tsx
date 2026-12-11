@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import AppLogo from "../common/app-logo";
+import { backToMyMaps } from "../../utils/backToMyMaps";
 import ExpiryBadge from "./expirybadge";
 import PendingBadge from "./pendingbadge";
 
@@ -33,6 +34,7 @@ const TopNavbar = ({
           <Link
             href="/"
             replace
+            onClick={backToMyMaps}
             aria-label={t("myLinks.title", "My Maps")}
             className={cn(
               buttonVariants({ variant: "outline", size: "icon" }),
