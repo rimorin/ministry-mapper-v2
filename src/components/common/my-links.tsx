@@ -406,24 +406,24 @@ const MyLinks = ({
                               </div>
                               {counted && (
                                 <div className="space-y-1.5">
-                                  <div className="flex items-center gap-3">
-                                    <Progress
-                                      value={link.progress ?? 0}
-                                      className="h-1.5 flex-1 [&_[data-slot=progress-indicator]]:bg-status-done"
-                                      aria-label={t(
-                                        "territory.completed",
-                                        "Completed"
-                                      )}
-                                    />
-                                    <span className="shrink-0 text-sm font-medium tabular-nums">
+                                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                                    <span className="text-muted-foreground">
+                                      {left.length > 0
+                                        ? left.join(" · ")
+                                        : t("myLinks.allDone", "All done")}
+                                    </span>
+                                    <span className="shrink-0 font-medium tabular-nums">
                                       {link.progress ?? 0}%
                                     </span>
                                   </div>
-                                  <p className="text-sm text-muted-foreground">
-                                    {left.length > 0
-                                      ? left.join(" · ")
-                                      : t("myLinks.allDone", "All done")}
-                                  </p>
+                                  <Progress
+                                    value={link.progress ?? 0}
+                                    className="h-1.5 [&_[data-slot=progress-indicator]]:bg-status-done"
+                                    aria-label={t(
+                                      "territory.completed",
+                                      "Completed"
+                                    )}
+                                  />
                                 </div>
                               )}
                             </ItemContent>
