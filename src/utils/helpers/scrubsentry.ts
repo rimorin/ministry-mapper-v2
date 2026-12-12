@@ -9,7 +9,8 @@ export const isExpectedAuthError = (error: unknown): boolean =>
     (error.status === 403 && error.message.startsWith("Auth required")));
 
 // A share link's id is in /map/:id and in its assignment record's path.
-const LINK_ID_IN_PATH = /(\/map\/|\/assignments\/records\/)[a-z0-9]{15}\b/g;
+const LINK_ID_IN_PATH =
+  /(\/map\/|\/assignments\/records\/)[A-Za-z0-9]{15,25}\b/g;
 
 export const scrubUrl = (url: string): string =>
   url.split(/[?#]/)[0].replace(LINK_ID_IN_PATH, "$1:id");
