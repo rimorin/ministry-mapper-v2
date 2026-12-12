@@ -1,3 +1,9 @@
+## [2.22.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.22.0...v2.22.1) (2026-12-12)
+
+### Bug Fixes
+
+* scrub 25-character share link ids from Sentry events ([428232b](https://github.com/rimorin/ministry-mapper-v2/commit/428232b37a6824ec9ea1d21267aeb98f3a6c2fa4))
+
 ## [2.22.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.21.1...v2.22.0) (2026-12-11)
 
 ### Features
