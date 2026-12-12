@@ -1247,9 +1247,19 @@
     "bodyPush": "Tambahkannya ke Skrin Utama untuk mendapat pemberitahuan apabila anda diberi peta.",
     "add": "Tambah ke Skrin Utama",
     "notNow": "Bukan sekarang",
-    "stepShare": "Ketik <share/> <b>Kongsi</b>",
-    "stepAdd": "Pilih <add/> <b>Tambah ke Skrin Utama</b>",
-    "stepShareHint": "Tidak nampak Kongsi? Ketik ⋯ dahulu."
+    "showMe": "Tunjukkan caranya",
+    "guide": {
+      "progress": "Langkah {{step}} daripada {{total}}",
+      "menu": "Ketik <menu/> di sebelah alamat web",
+      "older": "iPhone lama? Ketik <share/> <b>Kongsi</b> atau ⋯ di bawah, kemudian <b>Tambah ke Skrin Utama</b>.",
+      "share": "Ketik <share/> <b>Kongsi</b>",
+      "more": "Ketik <more/> <b>Lihat Lagi</b>",
+      "add": "Ketik <add/> <b>Tambah ke Skrin Utama</b>",
+      "confirm": "Biarkan <b>Buka sebagai App Web</b> dihidupkan, kemudian ketik <b>Tambah</b>",
+      "done": "Kemudian buka Ministry Mapper dari Skrin Utama",
+      "back": "Kembali",
+      "next": "Seterusnya"
+    }
   },
   "push": {
     "promptTitle": "Dapatkan pemberitahuan apabila anda diberi peta",

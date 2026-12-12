@@ -1247,9 +1247,19 @@
     "bodyPush": "홈 화면에 추가하면 지도가 배정될 때 알림을 받을 수 있습니다.",
     "add": "홈 화면에 추가",
     "notNow": "나중에",
-    "stepShare": "<share/> <b>공유</b>를 탭하세요",
-    "stepAdd": "<add/> <b>홈 화면에 추가</b>를 선택하세요",
-    "stepShareHint": "공유가 보이지 않나요? 먼저 ⋯를 탭하세요."
+    "showMe": "방법 보기",
+    "guide": {
+      "progress": "{{total}}단계 중 {{step}}단계",
+      "menu": "웹 주소 옆의 <menu/>를 탭하세요",
+      "older": "이전 iPhone인가요? 아래쪽의 <share/> <b>공유</b> 또는 ⋯를 탭한 다음 <b>홈 화면에 추가</b>를 탭하세요.",
+      "share": "<share/> <b>공유</b>를 탭하세요",
+      "more": "<more/> <b>더 보기</b>를 탭하세요",
+      "add": "<add/> <b>홈 화면에 추가</b>를 탭하세요",
+      "confirm": "<b>웹 앱으로 열기</b>를 켠 상태로 두고 <b>추가</b>를 탭하세요",
+      "done": "이제 홈 화면에서 Ministry Mapper를 여세요",
+      "back": "뒤로",
+      "next": "다음"
+    }
   },
   "push": {
     "promptTitle": "지도가 배정되면 알림 받기",

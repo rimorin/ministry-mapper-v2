@@ -70,23 +70,18 @@ describe("InstallCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("walks an iPhone through adding the app from Safari", () => {
+  it("shows an iPhone a picture guide to adding the app from Safari", async () => {
     device.apple = true;
     render(<InstallCard />);
 
     expect(screen.getByText("Keep your maps one tap away")).toBeInTheDocument();
-    const [share, add] = screen.getAllByRole("listitem");
-    expect(share).toHaveTextContent("Tap Share");
-    expect(add).toHaveTextContent("Choose Add to Home Screen");
-    // Safari's buttons are drawn in the sentence that names them.
-    expect(share.querySelector("svg")).not.toBeNull();
-    expect(add.querySelector("svg")).not.toBeNull();
-    expect(
-      screen.getByText("Don't see Share? Tap ⋯ first.")
-    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Add to Home Screen" })
     ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show me how" }));
+
+    expect(await screen.findByText("Step 1 of 6")).toBeInTheDocument();
   });
 
   it("installs on Android with the browser's own prompt", async () => {

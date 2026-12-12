@@ -1247,9 +1247,19 @@
     "bodyPush": "ホーム画面に追加すると、地図が割り当てられたときに通知を受け取れます。",
     "add": "ホーム画面に追加",
     "notNow": "後で",
-    "stepShare": "<share/> <b>共有</b>をタップ",
-    "stepAdd": "<add/> <b>ホーム画面に追加</b>を選ぶ",
-    "stepShareHint": "共有が見当たらない場合は、先に ⋯ をタップ。"
+    "showMe": "やり方を見る",
+    "guide": {
+      "progress": "ステップ {{step}}/{{total}}",
+      "menu": "Webアドレスの横の <menu/> をタップ",
+      "older": "古いiPhoneの場合は、画面下部の <share/> <b>共有</b>または ⋯ をタップし、<b>ホーム画面に追加</b>を選びます。",
+      "share": "<share/> <b>共有</b>をタップ",
+      "more": "<more/> <b>さらに表示</b>をタップ",
+      "add": "<add/> <b>ホーム画面に追加</b>をタップ",
+      "confirm": "<b>Webアプリとして開く</b>をオンのまま、<b>追加</b>をタップ",
+      "done": "あとはホーム画面から Ministry Mapper を開くだけです",
+      "back": "戻る",
+      "next": "次へ"
+    }
   },
   "push": {
     "promptTitle": "地図が割り当てられたら通知を受け取る",

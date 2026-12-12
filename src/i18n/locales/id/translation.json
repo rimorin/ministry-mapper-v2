@@ -1247,9 +1247,19 @@
     "bodyPush": "Tambahkan ke Layar Utama agar Anda mendapat notifikasi saat diberi peta.",
     "add": "Tambah ke Layar Utama",
     "notNow": "Nanti saja",
-    "stepShare": "Ketuk <share/> <b>Bagikan</b>",
-    "stepAdd": "Pilih <add/> <b>Tambah ke Layar Utama</b>",
-    "stepShareHint": "Tidak melihat Bagikan? Ketuk ⋯ terlebih dahulu."
+    "showMe": "Tunjukkan caranya",
+    "guide": {
+      "progress": "Langkah {{step}} dari {{total}}",
+      "menu": "Ketuk <menu/> di samping alamat web",
+      "older": "iPhone lama? Ketuk <share/> <b>Bagikan</b> atau ⋯ di bawah, lalu <b>Tambah ke Layar Utama</b>.",
+      "share": "Ketuk <share/> <b>Bagikan</b>",
+      "more": "Ketuk <more/> <b>Lihat Lainnya</b>",
+      "add": "Ketuk <add/> <b>Tambah ke Layar Utama</b>",
+      "confirm": "Biarkan <b>Buka sebagai App Web</b> menyala, lalu ketuk <b>Tambah</b>",
+      "done": "Lalu buka Ministry Mapper dari Layar Utama",
+      "back": "Kembali",
+      "next": "Berikutnya"
+    }
   },
   "push": {
     "promptTitle": "Dapatkan notifikasi saat Anda diberi peta",

@@ -1247,9 +1247,19 @@
     "bodyPush": "添加到主屏幕，分配到地图时即可收到通知。",
     "add": "添加到主屏幕",
     "notNow": "暂不",
-    "stepShare": "点按 <share/> <b>共享</b>",
-    "stepAdd": "选择 <add/> <b>添加到主屏幕</b>",
-    "stepShareHint": "看不到“共享”？请先点按 ⋯。"
+    "showMe": "教我怎么做",
+    "guide": {
+      "progress": "第 {{step}} 步，共 {{total}} 步",
+      "menu": "点按网址旁边的 <menu/>",
+      "older": "较旧的 iPhone？点按底部的 <share/> <b>共享</b>或 ⋯，然后点按<b>添加到主屏幕</b>。",
+      "share": "点按 <share/> <b>共享</b>",
+      "more": "点按 <more/> <b>查看更多</b>",
+      "add": "点按 <add/> <b>添加到主屏幕</b>",
+      "confirm": "保持<b>作为网页App打开</b>开启，然后点按<b>添加</b>",
+      "done": "然后从主屏幕打开 Ministry Mapper",
+      "back": "返回",
+      "next": "下一步"
+    }
   },
   "push": {
     "promptTitle": "分配到地图时接收通知",

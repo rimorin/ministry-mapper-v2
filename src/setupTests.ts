@@ -13,6 +13,15 @@ MotionGlobalConfig.skipAnimations = true;
 if (typeof Element !== "undefined" && !Element.prototype.getAnimations) {
   Element.prototype.getAnimations = () => [];
 }
+// jsdom has no IntersectionObserver, which the Carousel (Embla) needs.
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;
 window.matchMedia =
   window.matchMedia ||
   function () {

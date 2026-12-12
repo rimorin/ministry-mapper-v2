@@ -1247,9 +1247,19 @@
     "bodyPush": "Add it to your Home Screen to get notified when you're given a map.",
     "add": "Add to Home Screen",
     "notNow": "Not now",
-    "stepShare": "Tap <share/> <b>Share</b>",
-    "stepAdd": "Choose <add/> <b>Add to Home Screen</b>",
-    "stepShareHint": "Don't see Share? Tap ⋯ first."
+    "showMe": "Show me how",
+    "guide": {
+      "progress": "Step {{step}} of {{total}}",
+      "menu": "Tap <menu/> next to the web address",
+      "older": "Older iPhone? Tap <share/> <b>Share</b> or ⋯ at the bottom, then <b>Add to Home Screen</b>.",
+      "share": "Tap <share/> <b>Share</b>",
+      "more": "Tap <more/> <b>View More</b>",
+      "add": "Tap <add/> <b>Add to Home Screen</b>",
+      "confirm": "Keep <b>Open as Web App</b> on, then tap <b>Add</b>",
+      "done": "Then open Ministry Mapper from your Home Screen",
+      "back": "Back",
+      "next": "Next"
+    }
   },
   "push": {
     "promptTitle": "Get notified when you're given a map",
