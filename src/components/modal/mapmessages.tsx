@@ -350,7 +350,7 @@ const UpdateMapMessages = NiceModal.create(
           userPermission={policy.userRole}
         >
           <form
-            className="border-t p-3"
+            className="border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             onSubmit={(event) => {
               event.preventDefault();
               void send();
