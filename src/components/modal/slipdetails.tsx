@@ -18,7 +18,11 @@ import { Calendar } from "@/components/ui/calendar";
 import MemberPicker from "@/components/common/member-picker";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
 import { Label } from "@/components/ui/label";
-import { USER_ACCESS_LEVELS, LINK_TYPES } from "../../utils/constants";
+import {
+  USER_ACCESS_LEVELS,
+  LINK_TYPES,
+  MAX_PERSONAL_LINK_DAYS
+} from "../../utils/constants";
 import GenericInputField from "../form/input";
 import { ConfirmSlipDetailsModalProps } from "../../utils/interface";
 import useNotification from "../../hooks/useNotification";
@@ -408,7 +412,10 @@ const ConfirmSlipDetails = NiceModal.create(
                     <Calendar
                       mode="single"
                       disabled={{
-                        before: new Date(Date.now() + 3600 * 1000 * 24)
+                        before: new Date(Date.now() + 3600 * 1000 * 24),
+                        after: new Date(
+                          Date.now() + 3600 * 1000 * 24 * MAX_PERSONAL_LINK_DAYS
+                        )
                       }}
                       onSelect={(selectedDate) => {
                         if (!selectedDate) return;
