@@ -222,7 +222,6 @@ interface AppSidebarProps {
   assistantOpen?: boolean;
 }
 
-// One action in a sidebar section, with its icon.
 const SubAction = ({
   icon: Icon,
   label,

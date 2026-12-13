@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, userEvent } from "@/utils/test";
 import PublisherDashboard from "./index";
 import { USER_GUIDE_URL } from "../../utils/constants";
@@ -28,6 +28,11 @@ const show = (congregations: string[]) =>
   );
 
 describe("PublisherDashboard", () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
   it("names the congregation under the title, with no maps in hand", () => {
     show(["Alpha Congregation"]);
     expect(screen.getByRole("heading", { name: "My Maps" })).toBeVisible();
@@ -95,8 +100,6 @@ describe("PublisherDashboard", () => {
     );
 
     expect(await screen.findByText("Step 1 of 6")).toBeInTheDocument();
-    localStorage.clear();
-    vi.restoreAllMocks();
   });
 
   it("leaves install out of the menu on a computer", async () => {

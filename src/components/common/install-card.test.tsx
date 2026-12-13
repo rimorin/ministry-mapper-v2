@@ -56,6 +56,7 @@ describe("InstallCard", () => {
   afterEach(() => {
     // Clears any offer left over from a test.
     window.dispatchEvent(new Event("appinstalled"));
+    delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
     vi.restoreAllMocks();
   });
 
@@ -110,7 +111,6 @@ describe("InstallCard", () => {
     expect(
       screen.getByRole("button", { name: "Show me how" })
     ).toBeInTheDocument();
-    delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
   });
 
   it("installs on Android with the browser's own prompt", async () => {

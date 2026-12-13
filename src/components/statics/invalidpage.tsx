@@ -19,8 +19,13 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
   const { t } = useTranslation();
   const signedIn = Boolean(getUser("id"));
 
-  const { title, body } = {
+  const {
+    title,
+    body,
+    icon: Icon
+  } = {
     expired: {
+      icon: TimerOff,
       title: t("mapEnded.expiredTitle", "Time's up for this map"),
       body: t(
         "mapEnded.expiredBody",
@@ -28,11 +33,13 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
       )
     },
     "taken-back": {
+      icon: MapPinOff,
       title: t("mapEnded.takenBackTitle", "This map was taken back"),
       body: t("mapEnded.takenBackBody", "Your conductor ended this assignment.")
     },
     "accounts-only": signedIn
       ? {
+          icon: LockKeyhole,
           title: t(
             "mapEnded.otherAccountTitle",
             "This map is for another account"
@@ -43,6 +50,7 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
           )
         }
       : {
+          icon: LockKeyhole,
           title: t("mapEnded.signInTitle", "Sign in to open this map"),
           body: t(
             "mapEnded.signInBody",
@@ -50,6 +58,7 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
           )
         },
     unknown: {
+      icon: MapPinOff,
       title: t("mapEnded.unknownTitle", "This map is no longer available"),
       body: t(
         "mapEnded.unknownBody",
@@ -57,12 +66,6 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
       )
     }
   }[reason];
-  const Icon =
-    reason === "expired"
-      ? TimerOff
-      : reason === "accounts-only"
-        ? LockKeyhole
-        : MapPinOff;
 
   return (
     <AuthLayout>
