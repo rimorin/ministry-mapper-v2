@@ -58,12 +58,13 @@ const ResponsiveDialogContent = ({
     // Dialog size classes (sm:max-w-*) are not forwarded — a bottom sheet is
     // always full-width. The inner div mirrors the dialog's p-6/gap-6 body so
     // children render identically in both presentations. The padding keeps
-    // the buttons clear of the home bar; the margin ends the body at the
-    // keyboard's top (as a margin, so the provider's own scroll slack, which
-    // reads the padding, does not count the keyboard twice).
+    // the buttons clear of the home bar, which the keyboard covers when open;
+    // the margin ends the body at the keyboard's top (as a margin, so the
+    // provider's own scroll slack, which reads the padding, does not count
+    // the keyboard twice).
     return (
       <DrawerContent>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 pt-2 mb-[var(--drawer-keyboard-inset,0px)] pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 pt-2 mb-[var(--drawer-keyboard-inset,0px)] pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem-var(--drawer-keyboard-inset,0px)))]">
           {children}
         </div>
       </DrawerContent>
