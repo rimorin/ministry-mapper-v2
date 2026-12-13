@@ -1239,7 +1239,13 @@
     "unknownTitle": "Peta ini tidak lagi tersedia",
     "unknownBody": "Masanya telah tamat, atau konduktor anda telah menamatkannya.",
     "backToMyMaps": "Kembali ke Peta saya",
-    "askForLink": "Minta pautan baharu daripada konduktor anda jika perlu. Anda boleh menutup tab ini."
+    "askForLink": "Minta pautan baharu daripada konduktor anda jika perlu. Anda boleh menutup tab ini.",
+    "otherAccountTitle": "Peta ini untuk akaun lain",
+    "otherAccountBody": "Peta ini diberikan kepada akaun yang berbeza daripada akaun yang log masuk di sini.",
+    "signInTitle": "Log masuk untuk membuka peta ini",
+    "signInBody": "Peta ini diberikan kepada akaun anda. Log masuk, kemudian bukanya dari Peta saya.",
+    "signIn": "Log Masuk",
+    "homeScreenHint": "Sudah menambah Ministry Mapper ke Skrin Utama? Bukanya dari situ."
   },
   "install": {
     "title": "Buka peta anda dengan satu ketikan",

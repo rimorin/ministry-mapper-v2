@@ -1239,7 +1239,13 @@
     "unknownTitle": "이 지도는 더 이상 사용할 수 없습니다",
     "unknownBody": "시간이 끝났거나 지휘자가 종료했습니다.",
     "backToMyMaps": "내 지도로 돌아가기",
-    "askForLink": "새 링크가 필요하면 지휘자에게 요청하세요. 이 탭은 닫아도 됩니다."
+    "askForLink": "새 링크가 필요하면 지휘자에게 요청하세요. 이 탭은 닫아도 됩니다.",
+    "otherAccountTitle": "이 지도는 다른 계정용입니다",
+    "otherAccountBody": "여기에 로그인된 계정이 아닌 다른 계정에 배정되었습니다.",
+    "signInTitle": "이 지도를 열려면 로그인하세요",
+    "signInBody": "이 지도는 회원님의 계정에 배정되었습니다. 로그인한 다음 내 지도에서 여세요.",
+    "signIn": "로그인",
+    "homeScreenHint": "Ministry Mapper를 홈 화면에 추가했나요? 그곳에서 여세요."
   },
   "install": {
     "title": "지도를 한 번의 탭으로 여세요",

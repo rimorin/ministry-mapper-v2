@@ -1239,7 +1239,13 @@
     "unknownTitle": "Este mapa ya no está disponible",
     "unknownBody": "Se acabó su tiempo o tu conductor lo terminó.",
     "backToMyMaps": "Volver a Mis mapas",
-    "askForLink": "Pide a tu conductor un enlace nuevo si lo necesitas. Puedes cerrar esta pestaña."
+    "askForLink": "Pide a tu conductor un enlace nuevo si lo necesitas. Puedes cerrar esta pestaña.",
+    "otherAccountTitle": "Este mapa es para otra cuenta",
+    "otherAccountBody": "Se asignó a una cuenta distinta de la que tiene la sesión iniciada aquí.",
+    "signInTitle": "Inicia sesión para abrir este mapa",
+    "signInBody": "Se asignó a tu cuenta. Inicia sesión y ábrelo desde Mis mapas.",
+    "signIn": "Iniciar sesión",
+    "homeScreenHint": "¿Agregaste Ministry Mapper a tu pantalla de inicio? Ábrelo desde ahí."
   },
   "install": {
     "title": "Ten tus mapas a un toque",

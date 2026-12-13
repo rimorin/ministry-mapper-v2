@@ -429,7 +429,7 @@ describe("assistant actions for groups, links and structure", () => {
       people: [
         { name: "Ann", picked: "u1" },
         { name: "Bob" },
-        { name: "Cara" }
+        { name: "Cara", picked: "u3" }
       ],
       data: { near_me: false, rows: [[0, 1], [2]] }
     };
@@ -444,7 +444,23 @@ describe("assistant actions for groups, links and structure", () => {
       1,
       "/territory/link",
       expect.objectContaining({
-        body: { territory: "t1", publisher: "Ann, Bob", assignees: ["u1"] }
+        body: {
+          territory: "t1",
+          publisher: "Ann, Bob",
+          assignees: ["u1"],
+          accounts_only: false
+        }
+      })
+    );
+    // Everyone on Cara's link has an account, so a copy passed on opens nothing.
+    expect(pb.callFunction).toHaveBeenNthCalledWith(
+      2,
+      "/territory/link",
+      expect.objectContaining({
+        body: expect.objectContaining({
+          assignees: ["u3"],
+          accounts_only: true
+        })
       })
     );
   });

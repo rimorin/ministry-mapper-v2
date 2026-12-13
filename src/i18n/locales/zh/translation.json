@@ -1239,7 +1239,13 @@
     "unknownTitle": "此地图已不可用",
     "unknownBody": "时间已到，或负责人已将其结束。",
     "backToMyMaps": "返回我的地图",
-    "askForLink": "如需新链接，请联系负责人。您可以关闭此标签页。"
+    "askForLink": "如需新链接，请联系负责人。您可以关闭此标签页。",
+    "otherAccountTitle": "此地图属于另一个账户",
+    "otherAccountBody": "它分配给了另一个账户，而不是此处已登录的账户。",
+    "signInTitle": "登录以打开此地图",
+    "signInBody": "此地图已分配给您的账户。请登录，然后从“我的地图”中打开。",
+    "signIn": "登录",
+    "homeScreenHint": "已将 Ministry Mapper 添加到主屏幕？请从那里打开。"
   },
   "install": {
     "title": "一键打开您的地图",

@@ -1239,7 +1239,13 @@
     "unknownTitle": "This map is no longer available",
     "unknownBody": "Its time ran out, or your conductor ended it.",
     "backToMyMaps": "Back to My Maps",
-    "askForLink": "Ask your conductor if you need a new link. You can close this tab."
+    "askForLink": "Ask your conductor if you need a new link. You can close this tab.",
+    "otherAccountTitle": "This map is for another account",
+    "otherAccountBody": "It was given to a different account from the one signed in here.",
+    "signInTitle": "Sign in to open this map",
+    "signInBody": "It was given to your account. Sign in, then open it from My Maps.",
+    "signIn": "Sign in",
+    "homeScreenHint": "Added Ministry Mapper to your Home Screen? Open it from there instead."
   },
   "install": {
     "title": "Keep your maps one tap away",

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { ClientResponseError } from "pocketbase";
 import { useTranslation } from "react-i18next";
 import { callFunction, isUnauthorizedError } from "../utils/pocketbase";
 import { resolveLocalized } from "../utils/resolveLocalized";
@@ -25,7 +26,22 @@ type CachedLinkMap = Omit<LinkMapResponse, "addresses">;
 
 // Why a link stopped working: its time ran out, the conductor took it back,
 // or the server refused it without saying which.
-export type LinkEnd = "expired" | "taken-back" | "unknown";
+export type LinkEnd = "expired" | "taken-back" | "accounts-only" | "unknown";
+
+// Why the backend refused a link: a link kept to its accounts says so to
+// anyone else, any other refusal is a 401. Another 403, such as a proxy's,
+// leaves the saved copy standing.
+const refusalOf = (error: unknown): LinkEnd | null => {
+  if (isUnauthorizedError(error)) return "unknown";
+  if (
+    error instanceof ClientResponseError &&
+    error.status === 403 &&
+    error.response?.error === "Accounts only"
+  ) {
+    return "accounts-only";
+  }
+  return null;
+};
 
 // With a saved copy to fall back on, weak signal gives way to it after this
 // long instead of leaving the page loading. The same limit useNetworkStatus
@@ -170,9 +186,9 @@ export default function useMapLink() {
         live.then(
           (late) => late && onAddresses?.(late.addresses),
           (error) => {
-            if (linkIdRef.current === linkId && isUnauthorizedError(error)) {
-              markLinkExpired();
-            }
+            const refusal = refusalOf(error);
+            if (linkIdRef.current === linkId && refusal)
+              markLinkExpired(refusal);
           }
         );
         return await showSavedCopy(standIn!);
@@ -182,8 +198,9 @@ export default function useMapLink() {
       return { mapId: result.details.id };
     } catch (error) {
       if (linkIdRef.current !== linkId) return;
-      if (isUnauthorizedError(error)) {
-        markLinkExpired();
+      const refusal = refusalOf(error);
+      if (refusal) {
+        markLinkExpired(refusal);
         return;
       }
       if (cached) return await showSavedCopy(cached);

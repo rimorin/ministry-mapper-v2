@@ -1239,7 +1239,13 @@
     "unknownTitle": "Peta ini tidak tersedia lagi",
     "unknownBody": "Waktunya sudah habis, atau pengurus Anda telah mengakhirinya.",
     "backToMyMaps": "Kembali ke Peta saya",
-    "askForLink": "Minta tautan baru kepada pengurus Anda jika perlu. Anda dapat menutup tab ini."
+    "askForLink": "Minta tautan baru kepada pengurus Anda jika perlu. Anda dapat menutup tab ini.",
+    "otherAccountTitle": "Peta ini untuk akun lain",
+    "otherAccountBody": "Peta ini diberikan ke akun yang berbeda dari akun yang masuk di sini.",
+    "signInTitle": "Masuk untuk membuka peta ini",
+    "signInBody": "Peta ini diberikan ke akun Anda. Masuk, lalu buka dari Peta saya.",
+    "signIn": "Masuk",
+    "homeScreenHint": "Sudah menambahkan Ministry Mapper ke Layar Utama? Buka dari sana."
   },
   "install": {
     "title": "Buka peta Anda dengan sekali ketuk",

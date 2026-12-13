@@ -223,7 +223,10 @@ const ConfirmSlipDetails = NiceModal.create(
               publisher: publisherText,
               congregation: policy.congregation,
               ...(assignees.length > 0 && {
-                assignees: assignees.map((member) => member.id)
+                assignees: assignees.map((member) => member.id),
+                // With nobody named who has no account, a copy passed on
+                // opens nothing.
+                accounts_only: others.length === 0
               })
             },
             {

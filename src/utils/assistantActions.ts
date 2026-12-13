@@ -55,6 +55,14 @@ interface Context {
 const unique = (ids: string[]) => [...new Set(ids)];
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+// A link is kept to its accounts when every person on it was matched to an
+// account that is still among those it is given to.
+const keptToAccounts = (
+  assignees: string[],
+  people: (ProposalPerson | undefined)[] = []
+) =>
+  people.length > 0 &&
+  people.every((person) => person?.picked && assignees.includes(person.picked));
 const pickedOf = (people?: ProposalPerson[]) =>
   (people ?? []).flatMap((person) => person.picked ?? []);
 
@@ -1105,7 +1113,13 @@ const runGroupLinks = async (ctx: Context): Promise<Outcome> => {
           territory: target.id,
           publisher: names,
           ...(from && { coordinates: { lat: from.lat, lng: from.lng } }),
-          ...(assignees.length > 0 && { assignees })
+          ...(assignees.length > 0 && {
+            assignees,
+            accounts_only: keptToAccounts(
+              assignees,
+              batchRows(proposal)[row].map((place) => proposal.people?.[place])
+            )
+          })
         }
       });
       if (!first && isPoint(link.coordinates)) first = link.coordinates;
@@ -1485,7 +1499,10 @@ const RUN: Partial<Record<Kind, (ctx: Context) => Promise<Outcome>>> = {
           expiry_date: addHours(proposal.hours ?? 0),
           publisher: proposal.value,
           congregation,
-          ...(assignees.length > 0 && { assignees })
+          ...(assignees.length > 0 && {
+            assignees,
+            accounts_only: keptToAccounts(assignees, proposal.people)
+          })
         },
         { requestKey: key("link") }
       );
@@ -1573,7 +1590,10 @@ const RUN: Partial<Record<Kind, (ctx: Context) => Promise<Outcome>>> = {
           territory: target.id,
           publisher: proposal.value,
           ...(from && { coordinates: { lat: from.lat, lng: from.lng } }),
-          ...(assignees.length > 0 && { assignees })
+          ...(assignees.length > 0 && {
+            assignees,
+            accounts_only: keptToAccounts(assignees, proposal.people)
+          })
         }
       });
       if (
