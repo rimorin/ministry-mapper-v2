@@ -789,7 +789,7 @@ export function AppSidebar({
           <SidebarFooter className="p-0">
             <SidebarSeparator className="data-horizontal:w-auto" />
             <TooltipProvider>
-              <div className="flex gap-2 p-3">
+              <div className="flex gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <Tooltip>
                   <TooltipTrigger render={<span className="flex-1" />}>
                     <div className="flex flex-col items-center gap-0.5">

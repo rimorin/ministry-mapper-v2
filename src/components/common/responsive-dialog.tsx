@@ -61,7 +61,7 @@ const ResponsiveDialogContent = ({
     // typed in, the keyboard provider pads it so the buttons clear the keyboard.
     return (
       <DrawerContent>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 pt-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6 pt-2 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
           {children}
         </div>
       </DrawerContent>
