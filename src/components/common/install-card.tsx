@@ -13,33 +13,24 @@ import {
 import { listItemPresence } from "@/lib/motion";
 import { BRAND_URL } from "../../utils/constants";
 import { needsHomeScreenForPush } from "../../utils/push";
+import { safeStorage } from "../../utils/safeStorage";
 import useInstall from "../../hooks/useInstall";
 
 const DISMISSED_KEY = "mm-install-dismissed";
-
-const wasDismissed = () => {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
 
 // Shown once on a phone that has not added the app yet: without the link a
 // conductor used to send, the Home Screen is how the maps are found again.
 const InstallCard = () => {
   const { t } = useTranslation();
   const { way: available, install } = useInstall();
-  const [dismissed, setDismissed] = useState(wasDismissed);
+  const [dismissed, setDismissed] = useState(
+    () => safeStorage.get(DISMISSED_KEY) === "1"
+  );
   const way = dismissed ? null : available;
 
   const dismiss = () => {
     setDismissed(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, "1");
-    } catch {
-      // Storage is blocked: the card comes back next time.
-    }
+    safeStorage.set(DISMISSED_KEY, "1");
   };
 
   // Leaves the way the map cards do, rather than vanishing under the thumb.
