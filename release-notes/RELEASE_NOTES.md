@@ -122,8 +122,12 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
 ## 2026-12-13
 
-[NEW:ADMIN] A step-by-step guide to add Ministry Mapper to your iPhone Home Screen.
-  In Safari, open your account menu and tap Add to Home Screen. Pictures show each tap.
+[NEW:ADMIN] Add Ministry Mapper to your phone's Home Screen.
+  Open your account menu and tap Add to Home Screen.
+  - iPhone (Safari): a picture guide shows each tap.
+  - Android (Chrome, Edge or Samsung Internet): your browser offers to install the app. Tap Install.
+
+  Not in the menu on Android? In Chrome, tap ⋮, then Add to Home screen.
 
   Once added, Ministry Mapper opens full screen from your Home Screen, like an app.
 

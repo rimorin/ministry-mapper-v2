@@ -2,8 +2,12 @@
 
 ## 2026-12-13
 
-[NEW:ADMIN] 将 Ministry Mapper 添加到 iPhone 主屏幕的分步指南。
-  在 Safari 中打开你的账户菜单，点按添加到主屏幕。每一步都有图片说明。
+[NEW:ADMIN] 将 Ministry Mapper 添加到手机主屏幕。
+  打开你的账户菜单，点按添加到主屏幕。
+  - iPhone（Safari）：用图片说明每一步。
+  - Android（Chrome、Edge 或三星浏览器）：浏览器会提示安装应用，点按安装。
+
+  在 Android 上菜单里没有？在 Chrome 中点按 ⋮，然后选择添加到主屏幕。
 
   添加后，Ministry Mapper 会像应用一样从主屏幕全屏打开。
 
