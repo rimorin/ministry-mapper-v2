@@ -1,5 +1,14 @@
 # Nota Pelepasan (Bahasa Melayu)
 
+## 2026-12-13
+
+[NEW:ADMIN] Panduan langkah demi langkah untuk menambah Ministry Mapper ke Skrin Utama iPhone anda.
+  Dalam Safari, buka menu akaun anda dan ketik Tambah ke Skrin Utama. Gambar menunjukkan setiap ketikan.
+
+  Selepas ditambah, Ministry Mapper dibuka skrin penuh dari Skrin Utama, seperti aplikasi.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Mesej di satu tempat, dan arahan yang terus dilihat penyiar.

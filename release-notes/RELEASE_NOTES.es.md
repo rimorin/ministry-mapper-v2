@@ -1,5 +1,14 @@
 # Notas de versión (Español)
 
+## 2026-12-13
+
+[NEW:ADMIN] Una guía paso a paso para agregar Ministry Mapper a la pantalla de inicio de tu iPhone.
+  En Safari, abre el menú de tu cuenta y toca Agregar a inicio. Las imágenes muestran cada toque.
+
+  Una vez agregado, Ministry Mapper se abre a pantalla completa desde tu pantalla de inicio, como una app.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Los mensajes en un solo lugar, e instrucciones que los publicadores ven al instante.

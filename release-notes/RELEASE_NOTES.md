@@ -120,6 +120,17 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
 ---
 
+## 2026-12-13
+
+[NEW:ADMIN] A step-by-step guide to add Ministry Mapper to your iPhone Home Screen.
+  In Safari, open your account menu and tap Add to Home Screen. Pictures show each tap.
+
+  Once added, Ministry Mapper opens full screen from your Home Screen, like an app.
+
+![Add to Home Screen guide](https://assets.ministry-mapper.com/release-notes/2026-12-13/install-guide.png)
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Messages in one place, and instructions publishers see at once.

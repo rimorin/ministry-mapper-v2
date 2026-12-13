@@ -1,5 +1,14 @@
 # Catatan Rilis (Bahasa Indonesia)
 
+## 2026-12-13
+
+[NEW:ADMIN] Panduan langkah demi langkah untuk menambahkan Ministry Mapper ke Layar Utama iPhone Anda.
+  Di Safari, buka menu akun Anda lalu ketuk Tambah ke Layar Utama. Gambar menunjukkan setiap ketukan.
+
+  Setelah ditambahkan, Ministry Mapper terbuka layar penuh dari Layar Utama, seperti aplikasi.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Pesan di satu tempat, dan instruksi yang langsung dilihat penyiar.
