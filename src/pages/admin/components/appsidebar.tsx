@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Settings,
   SquarePen,
+  SquarePlus,
   Trash2,
   User,
   UserPlus,
@@ -71,6 +72,7 @@ import PendingBadge from "../../../components/navigation/pendingbadge";
 import { USER_ACCESS_LEVELS } from "../../../utils/constants";
 import { territoryDetails } from "../../../utils/interface";
 import { Policy } from "../../../utils/policies";
+import useInstall from "../../../hooks/useInstall";
 
 // How the assistant's shortcut reads on this keyboard.
 const ASSISTANT_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -248,6 +250,7 @@ export function AppSidebar({
   assistantOpen = false
 }: AppSidebarProps) {
   const { t } = useTranslation();
+  const { way: installWay, install } = useInstall();
   const { isMobile, setOpenMobile } = useSidebar();
   const manage = useCollapsibleSection("x", {
     persistKey: "sidebar-manage-open",
@@ -273,7 +276,7 @@ export function AppSidebar({
     }
   };
 
-  const handleAction = (action: () => void | Promise<void>) => () => {
+  const handleAction = (action: () => unknown) => () => {
     closeSidebar();
     void action();
   };
@@ -792,6 +795,21 @@ export function AppSidebar({
                                 {t("user.profile", "Profile")}
                               </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
+                            {installWay && (
+                              <SidebarMenuSubItem>
+                                <SidebarMenuSubButton
+                                  render={
+                                    <button
+                                      type="button"
+                                      onClick={handleAction(install)}
+                                    />
+                                  }
+                                >
+                                  <SquarePlus className="size-3.5 shrink-0 text-muted-foreground" />
+                                  {t("install.add", "Add to Home Screen")}
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            )}
                             <ComponentAuthorizer
                               requiredPermission={
                                 USER_ACCESS_LEVELS.CONDUCTOR.CODE

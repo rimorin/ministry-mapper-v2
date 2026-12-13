@@ -52,5 +52,11 @@ export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
+// Only Safari itself has the Add to Home Screen steps the guide shows. Its user
+// agent ends "Version/… Mobile/… Safari/…" (no Mobile/ on an iPad); other iOS
+// browsers and in-app views add their own name there or leave parts out.
+export const isSafari = () =>
+  /Version\/[\d.]+ (Mobile\/\w+ )?Safari\//.test(navigator.userAgent);
+
 export const isTouchScreen = () =>
   window.matchMedia("(pointer: coarse)").matches;

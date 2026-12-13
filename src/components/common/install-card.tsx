@@ -1,4 +1,4 @@
-import { lazy, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -12,18 +12,8 @@ import {
 } from "@/components/ui/item";
 import { listItemPresence } from "@/lib/motion";
 import { BRAND_URL } from "../../utils/constants";
-import {
-  canOfferInstall,
-  isAppleMobile,
-  isInstalled,
-  isTouchScreen,
-  offerInstall,
-  subscribeInstall
-} from "../../utils/install";
 import { needsHomeScreenForPush } from "../../utils/push";
-import { useModalManagement } from "../../hooks/useModalManagement";
-
-const InstallGuide = lazy(() => import("../modal/install-guide"));
+import useInstall from "../../hooks/useInstall";
 
 const DISMISSED_KEY = "mm-install-dismissed";
 
@@ -39,22 +29,9 @@ const wasDismissed = () => {
 // conductor used to send, the Home Screen is how the maps are found again.
 const InstallCard = () => {
   const { t } = useTranslation();
-  const { showModal } = useModalManagement();
-  const canOffer = useSyncExternalStore(
-    subscribeInstall,
-    canOfferInstall,
-    () => false
-  );
+  const { way: available, install } = useInstall();
   const [dismissed, setDismissed] = useState(wasDismissed);
-
-  const way =
-    dismissed || isInstalled() || !isTouchScreen()
-      ? null
-      : canOffer
-        ? "offer"
-        : isAppleMobile()
-          ? "steps"
-          : null;
+  const way = dismissed ? null : available;
 
   const dismiss = () => {
     setDismissed(true);
@@ -63,10 +40,6 @@ const InstallCard = () => {
     } catch {
       // Storage is blocked: the card comes back next time.
     }
-  };
-
-  const install = async () => {
-    if (await offerInstall()) dismiss();
   };
 
   // Leaves the way the map cards do, rather than vanishing under the thumb.
@@ -119,19 +92,17 @@ const InstallCard = () => {
               </Button>
             </div>
             <ItemFooter className="flex-col items-stretch gap-0 border-t bg-muted/30 px-4 py-3">
-              {way === "offer" ? (
-                <Button type="button" className="w-full" onClick={install}>
-                  {t("install.add", "Add to Home Screen")}
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  className="w-full"
-                  onClick={() => showModal(InstallGuide, {})}
-                >
-                  {t("install.showMe", "Show me how")}
-                </Button>
-              )}
+              <Button
+                type="button"
+                className="w-full"
+                onClick={async () => {
+                  if (await install()) dismiss();
+                }}
+              >
+                {way === "offer"
+                  ? t("install.add", "Add to Home Screen")
+                  : t("install.showMe", "Show me how")}
+              </Button>
             </ItemFooter>
           </Item>
         </m.div>

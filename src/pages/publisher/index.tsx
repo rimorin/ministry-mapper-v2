@@ -6,6 +6,7 @@ import {
   Languages,
   LogOut,
   Palette,
+  SquarePlus,
   UserRound
 } from "lucide-react";
 import {
@@ -32,6 +33,7 @@ import { USER_GUIDE_URL } from "../../utils/constants";
 import LanguageSelector from "../../i18n/LanguageSelector";
 import type useMyLinks from "../../hooks/useMyLinks";
 import { useModalManagement } from "../../hooks/useModalManagement";
+import useInstall from "../../hooks/useInstall";
 import { ANALYTICS_EVENTS, trackEvent } from "../../utils/analytics";
 import { getUser } from "../../utils/pocketbase";
 
@@ -67,6 +69,7 @@ const PublisherDashboard = ({
   const { currentLanguage, changeLanguage, languageOptions } =
     use(LanguageContext);
   const { showModal } = useModalManagement();
+  const { way: installWay, install } = useInstall();
   const { theme } = use(ThemeContext);
   const userEmail = getUser("email") as string | null;
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
@@ -143,6 +146,12 @@ const PublisherDashboard = ({
                 <UserRound />
                 {t("user.profileAndNotifications", "Profile & notifications")}
               </DropdownMenuItem>
+              {installWay && (
+                <DropdownMenuItem onClick={install}>
+                  <SquarePlus />
+                  {t("install.add", "Add to Home Screen")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={toggleLanguageSelector}>
                 <Languages />
                 {t("common.language", "Language")}
