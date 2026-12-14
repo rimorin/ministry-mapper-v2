@@ -377,6 +377,20 @@ describe("useMapLink", () => {
       expect(localStorage.getItem("mm-assignment-link123")).toBeNull();
     });
 
+    it("asks for the right account when a link is kept to its accounts", async () => {
+      vi.spyOn(pocketbase, "callFunction").mockRejectedValue(
+        new ClientResponseError({
+          status: 403,
+          response: { error: "Accounts only" }
+        })
+      );
+      const { result } = renderHook(() => useMapLink());
+
+      await result.current.getMapData("link123");
+
+      await waitFor(() => expect(result.current.linkEnd).toBe("accounts-only"));
+    });
+
     it("should return undefined and finish loading when fetch fails and no cache exists", async () => {
       vi.spyOn(pocketbase, "callFunction").mockRejectedValue(
         new Error("Network error")

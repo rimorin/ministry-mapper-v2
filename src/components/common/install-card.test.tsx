@@ -56,6 +56,7 @@ describe("InstallCard", () => {
   afterEach(() => {
     // Clears any offer left over from a test.
     window.dispatchEvent(new Event("appinstalled"));
+    delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
     vi.restoreAllMocks();
   });
 
@@ -70,23 +71,46 @@ describe("InstallCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("walks an iPhone through adding the app from Safari", () => {
+  it("shows an iPhone a picture guide to adding the app from Safari", async () => {
     device.apple = true;
     render(<InstallCard />);
 
     expect(screen.getByText("Keep your maps one tap away")).toBeInTheDocument();
-    const [share, add] = screen.getAllByRole("listitem");
-    expect(share).toHaveTextContent("Tap Share");
-    expect(add).toHaveTextContent("Choose Add to Home Screen");
-    // Safari's buttons are drawn in the sentence that names them.
-    expect(share.querySelector("svg")).not.toBeNull();
-    expect(add.querySelector("svg")).not.toBeNull();
-    expect(
-      screen.getByText("Don't see Share? Tap ⋯ first.")
-    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Add to Home Screen" })
     ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show me how" }));
+
+    expect(await screen.findByText("Step 1 of 6")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Chrome", "CriOS/140.0.0.0 Mobile/15E148 Safari/604.1"],
+    ["the Google app", "GSA/390.0 Mobile/15E148 Safari/604.1"],
+    ["DuckDuckGo", "Version/18.4 Mobile/15E148 DuckDuckGo/7 Safari/605.1.15"]
+  ])("shows no Safari guide in %s on an iPhone", (_, browser) => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      `Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${browser}`
+    );
+    render(<InstallCard />);
+
+    expect(screen.queryByText(/Home Screen/)).not.toBeInTheDocument();
+  });
+
+  it("guides Safari on an iPad, which reports itself as a Mac", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15"
+    );
+    Object.defineProperty(navigator, "maxTouchPoints", {
+      value: 5,
+      configurable: true
+    });
+    render(<InstallCard />);
+
+    expect(
+      screen.getByRole("button", { name: "Show me how" })
+    ).toBeInTheDocument();
   });
 
   it("installs on Android with the browser's own prompt", async () => {

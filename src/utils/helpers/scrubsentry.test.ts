@@ -8,7 +8,7 @@ import {
   scrubUrl
 } from "./scrubsentry";
 
-const LINK = "1qA4H6QyLtWVO2UCJjvahrWLx";
+const LINK = "AbCdEfGhIjKlMnOpQrStUvWxY";
 
 describe("scrubUrl", () => {
   it("replaces a share link id in the map address", () => {

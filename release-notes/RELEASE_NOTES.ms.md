@@ -1,5 +1,18 @@
 # Nota Pelepasan (Bahasa Melayu)
 
+## 2026-12-13
+
+[NEW:ADMIN] Tambah Ministry Mapper ke Skrin Utama telefon anda.
+  Buka menu akaun anda dan ketik Tambah ke Skrin Utama.
+  - iPhone (Safari): panduan bergambar menunjukkan setiap ketikan.
+  - Android (Chrome, Edge atau Samsung Internet): pelayar anda menawarkan untuk memasang aplikasi. Ketik Pasang.
+
+  Tiada dalam menu pada Android? Dalam Chrome, ketik ⋮, kemudian Tambah ke skrin Utama.
+
+  Selepas ditambah, Ministry Mapper dibuka skrin penuh dari Skrin Utama, seperti aplikasi.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Mesej di satu tempat, dan arahan yang terus dilihat penyiar.

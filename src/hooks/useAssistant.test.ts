@@ -1475,7 +1475,11 @@ describe("useAssistant record proposals", () => {
 
     expect(createDataMock).toHaveBeenCalledWith(
       "assignments",
-      expect.objectContaining({ assignees: ["u1", "u2"] }),
+      // Bro Lim has no account, so the link stays open to whoever holds it.
+      expect.objectContaining({
+        assignees: ["u1", "u2"],
+        accounts_only: false
+      }),
       expect.anything()
     );
     expect(callFunctionMock.mock.lastCall?.[1].body).toMatchObject({
@@ -1948,7 +1952,8 @@ describe("useAssistant assisting actions", () => {
       body: {
         territory: "t1",
         publisher: "John Tan, Sis Ong",
-        assignees: ["u1"]
+        assignees: ["u1"],
+        accounts_only: false
       }
     });
     expect(action(hook)).toMatchObject({

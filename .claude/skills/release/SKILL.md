@@ -25,5 +25,6 @@ Claude never merges the PR; the user does. Run part A when asked to prepare a re
 4. Live site: `curl -s https://ministry-mapper.com/version.json` shows the expected version, then open it with the Playwright MCP and read the console for errors. An old installed copy may need one reload to take the update.
 5. Sentry: issues in `ministry-mapper-fe` first seen since the deploy (Sentry MCP `search_issues`). Name any new one.
 6. Staging: if `git merge-base --is-ancestor origin/staging origin/master`, fast-forward it with `git push origin origin/master:staging` (no force), so staging shows the released version. If staging already has newer work, leave it.
-7. Docs: if the release changed something users see, offer the `update-docs` skill.
-8. Report: merged commit, version, deploy status, live check.
+7. Image scan: once Coolify has scanned the new production image (its `checked_at` is after the deploy), run the `image-scan` skill and name any critical or high finding.
+8. Docs: if the release changed something users see, offer the `update-docs` skill.
+9. Report: merged commit, version, deploy status, live check, image scan.

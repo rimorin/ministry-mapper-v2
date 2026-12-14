@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, userEvent } from "@/utils/test";
 import PublisherDashboard from "./index";
 import { USER_GUIDE_URL } from "../../utils/constants";
@@ -28,6 +28,11 @@ const show = (congregations: string[]) =>
   );
 
 describe("PublisherDashboard", () => {
+  afterEach(() => {
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
   it("names the congregation under the title, with no maps in hand", () => {
     show(["Alpha Congregation"]);
     expect(screen.getByRole("heading", { name: "My Maps" })).toBeVisible();
@@ -71,5 +76,41 @@ describe("PublisherDashboard", () => {
     expect(open).toHaveBeenCalledWith(USER_GUIDE_URL, "_blank", "noopener");
     open.mockRestore();
     account.email = null;
+  });
+
+  it("keeps the install guide in the menu on an iPhone", async () => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(pointer: coarse)",
+          addEventListener: () => {},
+          removeEventListener: () => {}
+        }) as unknown as MediaQueryList
+    );
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1"
+    );
+    localStorage.setItem("mm-install-dismissed", "1");
+    const user = userEvent.setup();
+    show(["Alpha Congregation"]);
+
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Add to Home Screen" })
+    );
+
+    expect(await screen.findByText("Step 1 of 6")).toBeInTheDocument();
+  });
+
+  it("leaves install out of the menu on a computer", async () => {
+    const user = userEvent.setup();
+    show(["Alpha Congregation"]);
+
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+
+    await screen.findByRole("menuitem", { name: /Theme/ });
+    expect(
+      screen.queryByRole("menuitem", { name: "Add to Home Screen" })
+    ).toBeNull();
   });
 });

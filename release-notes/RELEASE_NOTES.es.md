@@ -1,5 +1,18 @@
 # Notas de versión (Español)
 
+## 2026-12-13
+
+[NEW:ADMIN] Agrega Ministry Mapper a la pantalla de inicio de tu teléfono.
+  Abre el menú de tu cuenta y toca Agregar a inicio.
+  - iPhone (Safari): una guía con imágenes muestra cada toque.
+  - Android (Chrome, Edge o Samsung Internet): tu navegador ofrece instalar la app. Toca Instalar.
+
+  ¿No aparece en el menú en Android? En Chrome, toca ⋮ y luego Agregar a la pantalla principal.
+
+  Una vez agregado, Ministry Mapper se abre a pantalla completa desde tu pantalla de inicio, como una app.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Los mensajes en un solo lugar, e instrucciones que los publicadores ven al instante.

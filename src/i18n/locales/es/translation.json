@@ -1239,7 +1239,13 @@
     "unknownTitle": "Este mapa ya no está disponible",
     "unknownBody": "Se acabó su tiempo o tu conductor lo terminó.",
     "backToMyMaps": "Volver a Mis mapas",
-    "askForLink": "Pide a tu conductor un enlace nuevo si lo necesitas. Puedes cerrar esta pestaña."
+    "askForLink": "Pide a tu conductor un enlace nuevo si lo necesitas. Puedes cerrar esta pestaña.",
+    "otherAccountTitle": "Este mapa es para otra cuenta",
+    "otherAccountBody": "Se asignó a una cuenta distinta de la que tiene la sesión iniciada aquí.",
+    "signInTitle": "Inicia sesión para abrir este mapa",
+    "signInBody": "Se asignó a tu cuenta. Inicia sesión y ábrelo desde Mis mapas.",
+    "signIn": "Iniciar sesión",
+    "homeScreenHint": "¿Agregaste Ministry Mapper a tu pantalla de inicio? Ábrelo desde ahí."
   },
   "install": {
     "title": "Ten tus mapas a un toque",
@@ -1247,9 +1253,19 @@
     "bodyPush": "Agrégalo a tu pantalla de inicio para recibir un aviso cuando te asignen un mapa.",
     "add": "Agregar a inicio",
     "notNow": "Ahora no",
-    "stepShare": "Toca <share/> <b>Compartir</b>",
-    "stepAdd": "Elige <add/> <b>Agregar a inicio</b>",
-    "stepShareHint": "¿No ves Compartir? Toca ⋯ primero."
+    "showMe": "Muéstrame cómo",
+    "guide": {
+      "progress": "Paso {{step}} de {{total}}",
+      "menu": "Toca <menu/> junto a la dirección web",
+      "older": "¿iPhone más antiguo? Toca <share/> <b>Compartir</b> o ⋯ abajo y luego <b>Agregar a inicio</b>.",
+      "share": "Toca <share/> <b>Compartir</b>",
+      "more": "Toca <more/> <b>Ver más</b>",
+      "add": "Toca <add/> <b>Agregar a inicio</b>",
+      "confirm": "Deja activado <b>Abrir como app web</b> y toca <b>Agregar</b>",
+      "done": "Luego abre Ministry Mapper desde tu pantalla de inicio",
+      "back": "Atrás",
+      "next": "Siguiente"
+    }
   },
   "push": {
     "promptTitle": "Recibe un aviso cuando te asignen un mapa",

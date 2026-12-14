@@ -45,6 +45,27 @@ describe("InvalidPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("asks a signed-out holder of an account-only link to sign in", () => {
+    account.id = null;
+    render(<InvalidPage reason="accounts-only" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Sign in to open this map" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/"
+    );
+  });
+
+  it("tells another account the map is not theirs", () => {
+    render(<InvalidPage reason="accounts-only" />);
+
+    expect(
+      screen.getByRole("heading", { name: "This map is for another account" })
+    ).toBeInTheDocument();
+  });
+
   it("takes a signed-in account back to its maps", () => {
     render(<InvalidPage reason="expired" />);
 

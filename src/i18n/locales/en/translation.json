@@ -1239,7 +1239,13 @@
     "unknownTitle": "This map is no longer available",
     "unknownBody": "Its time ran out, or your conductor ended it.",
     "backToMyMaps": "Back to My Maps",
-    "askForLink": "Ask your conductor if you need a new link. You can close this tab."
+    "askForLink": "Ask your conductor if you need a new link. You can close this tab.",
+    "otherAccountTitle": "This map is for another account",
+    "otherAccountBody": "It was given to a different account from the one signed in here.",
+    "signInTitle": "Sign in to open this map",
+    "signInBody": "It was given to your account. Sign in, then open it from My Maps.",
+    "signIn": "Sign in",
+    "homeScreenHint": "Added Ministry Mapper to your Home Screen? Open it from there instead."
   },
   "install": {
     "title": "Keep your maps one tap away",
@@ -1247,9 +1253,19 @@
     "bodyPush": "Add it to your Home Screen to get notified when you're given a map.",
     "add": "Add to Home Screen",
     "notNow": "Not now",
-    "stepShare": "Tap <share/> <b>Share</b>",
-    "stepAdd": "Choose <add/> <b>Add to Home Screen</b>",
-    "stepShareHint": "Don't see Share? Tap ⋯ first."
+    "showMe": "Show me how",
+    "guide": {
+      "progress": "Step {{step}} of {{total}}",
+      "menu": "Tap <menu/> next to the web address",
+      "older": "Older iPhone? Tap <share/> <b>Share</b> or ⋯ at the bottom, then <b>Add to Home Screen</b>.",
+      "share": "Tap <share/> <b>Share</b>",
+      "more": "Tap <more/> <b>View More</b>",
+      "add": "Tap <add/> <b>Add to Home Screen</b>",
+      "confirm": "Keep <b>Open as Web App</b> on, then tap <b>Add</b>",
+      "done": "Then open Ministry Mapper from your Home Screen",
+      "back": "Back",
+      "next": "Next"
+    }
   },
   "push": {
     "promptTitle": "Get notified when you're given a map",

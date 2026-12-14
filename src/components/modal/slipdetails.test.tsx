@@ -219,6 +219,7 @@ describe("ConfirmSlipDetails", () => {
       "assignments",
       expect.objectContaining({
         assignees: ["user9", "user8"],
+        accounts_only: true,
         publisher: "Sam Publisher, Rita Reader"
       }),
       expect.anything()
@@ -375,6 +376,7 @@ describe("ConfirmSlipDetails", () => {
       "assignments",
       expect.objectContaining({
         assignees: ["user9"],
+        accounts_only: false,
         publisher: "Sam Publisher, Sis Ong"
       }),
       expect.anything()

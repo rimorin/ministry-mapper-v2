@@ -11,6 +11,13 @@ const push = vi.hoisted(() => ({
 
 vi.mock("../../hooks/usePushNotifications", () => ({ default: () => push }));
 
+const install = vi.hoisted(() => ({
+  way: null as string | null,
+  install: vi.fn()
+}));
+
+vi.mock("../../hooks/useInstall", () => ({ default: () => install }));
+
 describe("PushSetting", () => {
   beforeEach(() => {
     push.state = "off";
@@ -39,6 +46,16 @@ describe("PushSetting", () => {
 
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByText(/blocked for this app/)).toBeInTheDocument();
+  });
+
+  it("sends an iPhone to the install guide before notifications", async () => {
+    push.state = "install";
+    install.way = "steps";
+    render(<PushSetting />);
+
+    expect(screen.getByText(/Home Screen first/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show me how" }));
+    expect(install.install).toHaveBeenCalledOnce();
   });
 
   it("is left out where notifications are not available", () => {

@@ -1239,7 +1239,13 @@
     "unknownTitle": "Peta ini tidak lagi tersedia",
     "unknownBody": "Masanya telah tamat, atau konduktor anda telah menamatkannya.",
     "backToMyMaps": "Kembali ke Peta saya",
-    "askForLink": "Minta pautan baharu daripada konduktor anda jika perlu. Anda boleh menutup tab ini."
+    "askForLink": "Minta pautan baharu daripada konduktor anda jika perlu. Anda boleh menutup tab ini.",
+    "otherAccountTitle": "Peta ini untuk akaun lain",
+    "otherAccountBody": "Peta ini diberikan kepada akaun yang berbeza daripada akaun yang log masuk di sini.",
+    "signInTitle": "Log masuk untuk membuka peta ini",
+    "signInBody": "Peta ini diberikan kepada akaun anda. Log masuk, kemudian bukanya dari Peta saya.",
+    "signIn": "Log Masuk",
+    "homeScreenHint": "Sudah menambah Ministry Mapper ke Skrin Utama? Bukanya dari situ."
   },
   "install": {
     "title": "Buka peta anda dengan satu ketikan",
@@ -1247,9 +1253,19 @@
     "bodyPush": "Tambahkannya ke Skrin Utama untuk mendapat pemberitahuan apabila anda diberi peta.",
     "add": "Tambah ke Skrin Utama",
     "notNow": "Bukan sekarang",
-    "stepShare": "Ketik <share/> <b>Kongsi</b>",
-    "stepAdd": "Pilih <add/> <b>Tambah ke Skrin Utama</b>",
-    "stepShareHint": "Tidak nampak Kongsi? Ketik ⋯ dahulu."
+    "showMe": "Tunjukkan caranya",
+    "guide": {
+      "progress": "Langkah {{step}} daripada {{total}}",
+      "menu": "Ketik <menu/> di sebelah alamat web",
+      "older": "iPhone lama? Ketik <share/> <b>Kongsi</b> atau ⋯ di bawah, kemudian <b>Tambah ke Skrin Utama</b>.",
+      "share": "Ketik <share/> <b>Kongsi</b>",
+      "more": "Ketik <more/> <b>Lihat Lagi</b>",
+      "add": "Ketik <add/> <b>Tambah ke Skrin Utama</b>",
+      "confirm": "Biarkan <b>Buka sebagai App Web</b> dihidupkan, kemudian ketik <b>Tambah</b>",
+      "done": "Kemudian buka Ministry Mapper dari Skrin Utama",
+      "back": "Kembali",
+      "next": "Seterusnya"
+    }
   },
   "push": {
     "promptTitle": "Dapatkan pemberitahuan apabila anda diberi peta",

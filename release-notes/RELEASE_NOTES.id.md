@@ -1,5 +1,18 @@
 # Catatan Rilis (Bahasa Indonesia)
 
+## 2026-12-13
+
+[NEW:ADMIN] Tambahkan Ministry Mapper ke Layar Utama ponsel Anda.
+  Buka menu akun Anda lalu ketuk Tambah ke Layar Utama.
+  - iPhone (Safari): panduan bergambar menunjukkan setiap ketukan.
+  - Android (Chrome, Edge, atau Samsung Internet): browser Anda menawarkan untuk memasang aplikasi. Ketuk Instal.
+
+  Tidak ada di menu di Android? Di Chrome, ketuk ⋮, lalu Tambahkan ke layar utama.
+
+  Setelah ditambahkan, Ministry Mapper terbuka layar penuh dari Layar Utama, seperti aplikasi.
+
+---
+
 ## 2026-12-05
 
 [NEW:ADMIN] Pesan di satu tempat, dan instruksi yang langsung dilihat penyiar.

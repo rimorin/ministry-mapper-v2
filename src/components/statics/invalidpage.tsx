@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
-import { MapPinOff, TimerOff } from "lucide-react";
+import { LockKeyhole, MapPinOff, TimerOff } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import AuthLayout from "../navigation/authlayout";
 import type { LinkEnd } from "../../hooks/useMapLink";
 import { getUser } from "../../utils/pocketbase";
 import { backToMyMaps } from "../../utils/backToMyMaps";
+import { isAppleMobile, isInstalled } from "../../utils/install";
 
 interface InvalidPageProps {
   reason: LinkEnd;
@@ -16,9 +17,15 @@ interface InvalidPageProps {
 
 const InvalidPage = ({ reason }: InvalidPageProps) => {
   const { t } = useTranslation();
+  const signedIn = Boolean(getUser("id"));
 
-  const { title, body } = {
+  const {
+    title,
+    body,
+    icon: Icon
+  } = {
     expired: {
+      icon: TimerOff,
       title: t("mapEnded.expiredTitle", "Time's up for this map"),
       body: t(
         "mapEnded.expiredBody",
@@ -26,10 +33,32 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
       )
     },
     "taken-back": {
+      icon: MapPinOff,
       title: t("mapEnded.takenBackTitle", "This map was taken back"),
       body: t("mapEnded.takenBackBody", "Your conductor ended this assignment.")
     },
+    "accounts-only": signedIn
+      ? {
+          icon: LockKeyhole,
+          title: t(
+            "mapEnded.otherAccountTitle",
+            "This map is for another account"
+          ),
+          body: t(
+            "mapEnded.otherAccountBody",
+            "It was given to a different account from the one signed in here."
+          )
+        }
+      : {
+          icon: LockKeyhole,
+          title: t("mapEnded.signInTitle", "Sign in to open this map"),
+          body: t(
+            "mapEnded.signInBody",
+            "It was given to your account. Sign in, then open it from My Maps."
+          )
+        },
     unknown: {
+      icon: MapPinOff,
       title: t("mapEnded.unknownTitle", "This map is no longer available"),
       body: t(
         "mapEnded.unknownBody",
@@ -37,7 +66,6 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
       )
     }
   }[reason];
-  const Icon = reason === "expired" ? TimerOff : MapPinOff;
 
   return (
     <AuthLayout>
@@ -50,7 +78,7 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
             <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             <p className="text-sm text-muted-foreground">{body}</p>
           </div>
-          {getUser("id") ? (
+          {signedIn ? (
             <Link
               href="/"
               replace
@@ -59,6 +87,25 @@ const InvalidPage = ({ reason }: InvalidPageProps) => {
             >
               {t("mapEnded.backToMyMaps", "Back to My Maps")}
             </Link>
+          ) : reason === "accounts-only" ? (
+            <>
+              <Link
+                href="/"
+                replace
+                className={cn(buttonVariants({ size: "lg" }), "w-full")}
+              >
+                {t("mapEnded.signIn", "Sign in")}
+              </Link>
+              {/* Safari keeps its own sign-in, apart from the Home Screen app. */}
+              {isAppleMobile() && !isInstalled() && (
+                <p className="text-sm text-muted-foreground">
+                  {t(
+                    "mapEnded.homeScreenHint",
+                    "Added Ministry Mapper to your Home Screen? Open it from there instead."
+                  )}
+                </p>
+              )}
+            </>
           ) : (
             <p className="text-sm">
               {t(

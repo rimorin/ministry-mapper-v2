@@ -1239,7 +1239,13 @@
     "unknownTitle": "Peta ini tidak tersedia lagi",
     "unknownBody": "Waktunya sudah habis, atau pengurus Anda telah mengakhirinya.",
     "backToMyMaps": "Kembali ke Peta saya",
-    "askForLink": "Minta tautan baru kepada pengurus Anda jika perlu. Anda dapat menutup tab ini."
+    "askForLink": "Minta tautan baru kepada pengurus Anda jika perlu. Anda dapat menutup tab ini.",
+    "otherAccountTitle": "Peta ini untuk akun lain",
+    "otherAccountBody": "Peta ini diberikan ke akun yang berbeda dari akun yang masuk di sini.",
+    "signInTitle": "Masuk untuk membuka peta ini",
+    "signInBody": "Peta ini diberikan ke akun Anda. Masuk, lalu buka dari Peta saya.",
+    "signIn": "Masuk",
+    "homeScreenHint": "Sudah menambahkan Ministry Mapper ke Layar Utama? Buka dari sana."
   },
   "install": {
     "title": "Buka peta Anda dengan sekali ketuk",
@@ -1247,9 +1253,19 @@
     "bodyPush": "Tambahkan ke Layar Utama agar Anda mendapat notifikasi saat diberi peta.",
     "add": "Tambah ke Layar Utama",
     "notNow": "Nanti saja",
-    "stepShare": "Ketuk <share/> <b>Bagikan</b>",
-    "stepAdd": "Pilih <add/> <b>Tambah ke Layar Utama</b>",
-    "stepShareHint": "Tidak melihat Bagikan? Ketuk ⋯ terlebih dahulu."
+    "showMe": "Tunjukkan caranya",
+    "guide": {
+      "progress": "Langkah {{step}} dari {{total}}",
+      "menu": "Ketuk <menu/> di samping alamat web",
+      "older": "iPhone lama? Ketuk <share/> <b>Bagikan</b> atau ⋯ di bawah, lalu <b>Tambah ke Layar Utama</b>.",
+      "share": "Ketuk <share/> <b>Bagikan</b>",
+      "more": "Ketuk <more/> <b>Lihat Lainnya</b>",
+      "add": "Ketuk <add/> <b>Tambah ke Layar Utama</b>",
+      "confirm": "Biarkan <b>Buka sebagai App Web</b> menyala, lalu ketuk <b>Tambah</b>",
+      "done": "Lalu buka Ministry Mapper dari Layar Utama",
+      "back": "Kembali",
+      "next": "Berikutnya"
+    }
   },
   "push": {
     "promptTitle": "Dapatkan notifikasi saat Anda diberi peta",

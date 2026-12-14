@@ -20,12 +20,15 @@ import {
   RotateCcw,
   Settings,
   SquarePen,
+  SquarePlus,
   Trash2,
   User,
   UserPlus,
-  Users
+  Users,
+  type LucideIcon
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -71,6 +74,7 @@ import PendingBadge from "../../../components/navigation/pendingbadge";
 import { USER_ACCESS_LEVELS } from "../../../utils/constants";
 import { territoryDetails } from "../../../utils/interface";
 import { Policy } from "../../../utils/policies";
+import useInstall from "../../../hooks/useInstall";
 
 // How the assistant's shortcut reads on this keyboard.
 const ASSISTANT_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -218,6 +222,33 @@ interface AppSidebarProps {
   assistantOpen?: boolean;
 }
 
+const SubAction = ({
+  icon: Icon,
+  label,
+  onClick,
+  destructive = false
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  destructive?: boolean;
+}) => (
+  <SidebarMenuSubItem>
+    <SidebarMenuSubButton
+      className={cn(destructive && "text-destructive hover:text-destructive")}
+      render={<button type="button" onClick={onClick} />}
+    >
+      <Icon
+        className={cn(
+          "size-3.5 shrink-0",
+          !destructive && "text-muted-foreground"
+        )}
+      />
+      {label}
+    </SidebarMenuSubButton>
+  </SidebarMenuSubItem>
+);
+
 export function AppSidebar({
   congregationName,
   userName,
@@ -248,6 +279,7 @@ export function AppSidebar({
   assistantOpen = false
 }: AppSidebarProps) {
   const { t } = useTranslation();
+  const { way: installWay, install } = useInstall();
   const { isMobile, setOpenMobile } = useSidebar();
   const manage = useCollapsibleSection("x", {
     persistKey: "sidebar-manage-open",
@@ -273,7 +305,7 @@ export function AppSidebar({
     }
   };
 
-  const handleAction = (action: () => void | Promise<void>) => () => {
+  const handleAction = (action: () => unknown) => () => {
     closeSidebar();
     void action();
   };
@@ -483,113 +515,68 @@ export function AppSidebar({
                             <CollapsibleContent>
                               <div ref={manage.scope}>
                                 <SidebarMenuSub>
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onCreateNew
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <FilePlus className="size-3.5 shrink-0 text-muted-foreground" />
-                                      {t("territory.createNew", "Create New")}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onChangeDetails
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <SquarePen className="size-3.5 shrink-0 text-muted-foreground" />
-                                      {t(
-                                        "territory.changeDetails",
-                                        "Change Details"
-                                      )}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onChangeLocation
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <Pentagon className="size-3.5 shrink-0 text-muted-foreground" />
-                                      {t(
-                                        "territory.changeBoundary",
-                                        "Change Boundary"
-                                      )}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onChangeSequence
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
-                                      {t(
-                                        "territory.changeSequence",
-                                        "Change Sequence"
-                                      )}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
+                                  <SubAction
+                                    icon={FilePlus}
+                                    label={t(
+                                      "territory.createNew",
+                                      "Create New"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onCreateNew
+                                    )}
+                                  />
+                                  <SubAction
+                                    icon={SquarePen}
+                                    label={t(
+                                      "territory.changeDetails",
+                                      "Change Details"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onChangeDetails
+                                    )}
+                                  />
+                                  <SubAction
+                                    icon={Pentagon}
+                                    label={t(
+                                      "territory.changeBoundary",
+                                      "Change Boundary"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onChangeLocation
+                                    )}
+                                  />
+                                  <SubAction
+                                    icon={ArrowUpDown}
+                                    label={t(
+                                      "territory.changeSequence",
+                                      "Change Sequence"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onChangeSequence
+                                    )}
+                                  />
                                   <Separator className="my-1" />
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onReset
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <RotateCcw className="size-3.5 shrink-0 text-muted-foreground" />
-                                      {t(
-                                        "territory.resetStatus",
-                                        "Reset Status"
-                                      )}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
-                                  <SidebarMenuSubItem>
-                                    <SidebarMenuSubButton
-                                      className="text-destructive hover:text-destructive"
-                                      render={
-                                        <button
-                                          type="button"
-                                          onClick={handleAction(
-                                            onTerritoryActions.onDelete
-                                          )}
-                                        />
-                                      }
-                                    >
-                                      <Trash2 className="size-3.5 shrink-0" />
-                                      {t(
-                                        "territory.deleteCurrent",
-                                        "Delete Current"
-                                      )}
-                                    </SidebarMenuSubButton>
-                                  </SidebarMenuSubItem>
+                                  <SubAction
+                                    icon={RotateCcw}
+                                    label={t(
+                                      "territory.resetStatus",
+                                      "Reset Status"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onReset
+                                    )}
+                                  />
+                                  <SubAction
+                                    icon={Trash2}
+                                    label={t(
+                                      "territory.deleteCurrent",
+                                      "Delete Current"
+                                    )}
+                                    onClick={handleAction(
+                                      onTerritoryActions.onDelete
+                                    )}
+                                    destructive
+                                  />
                                 </SidebarMenuSub>
                               </div>
                             </CollapsibleContent>
@@ -639,91 +626,53 @@ export function AppSidebar({
                         <CollapsibleContent>
                           <div ref={congregationSection.scope}>
                             <SidebarMenuSub>
-                              <SidebarMenuSubItem>
-                                <SidebarMenuSubButton
-                                  render={
-                                    <button
-                                      type="button"
-                                      onClick={handleAction(
-                                        onCongregationActions.onShowSettings
-                                      )}
-                                    />
-                                  }
-                                >
-                                  <Settings className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {t("congregation.settings", "Settings")}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                              <SidebarMenuSubItem>
-                                <SidebarMenuSubButton
-                                  render={
-                                    <button
-                                      type="button"
-                                      onClick={handleAction(
-                                        onCongregationActions.onShowOptions
-                                      )}
-                                    />
-                                  }
-                                >
-                                  <Home className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {t(
-                                    "congregation.householdOptions",
-                                    "Household Options"
-                                  )}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                              <SidebarMenuSubItem>
-                                <SidebarMenuSubButton
-                                  render={
-                                    <button
-                                      type="button"
-                                      onClick={handleAction(
-                                        onCongregationActions.onManageUsers
-                                      )}
-                                    />
-                                  }
-                                >
-                                  <Users className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {peopleMenu
+                              <SubAction
+                                icon={Settings}
+                                label={t("congregation.settings", "Settings")}
+                                onClick={handleAction(
+                                  onCongregationActions.onShowSettings
+                                )}
+                              />
+                              <SubAction
+                                icon={Home}
+                                label={t(
+                                  "congregation.householdOptions",
+                                  "Household Options"
+                                )}
+                                onClick={handleAction(
+                                  onCongregationActions.onShowOptions
+                                )}
+                              />
+                              <SubAction
+                                icon={Users}
+                                label={
+                                  peopleMenu
                                     ? t("user.people", "People")
-                                    : t("user.manageUsers", "Manage Members")}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
+                                    : t("user.manageUsers", "Manage Members")
+                                }
+                                onClick={handleAction(
+                                  onCongregationActions.onManageUsers
+                                )}
+                              />
                               {!peopleMenu && (
-                                <SidebarMenuSubItem>
-                                  <SidebarMenuSubButton
-                                    render={
-                                      <button
-                                        type="button"
-                                        onClick={handleAction(
-                                          onCongregationActions.onInviteUser
-                                        )}
-                                      />
-                                    }
-                                  >
-                                    <UserPlus className="size-3.5 shrink-0 text-muted-foreground" />
-                                    {t("user.inviteUser", "Add member")}
-                                  </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                              )}
-                              <SidebarMenuSubItem>
-                                <SidebarMenuSubButton
-                                  render={
-                                    <button
-                                      type="button"
-                                      onClick={handleAction(
-                                        onCongregationActions.onGenerateReport
-                                      )}
-                                    />
-                                  }
-                                >
-                                  <BarChart3 className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {t(
-                                    "congregation.generateReport",
-                                    "Generate Report"
+                                <SubAction
+                                  icon={UserPlus}
+                                  label={t("user.inviteUser", "Add member")}
+                                  onClick={handleAction(
+                                    onCongregationActions.onInviteUser
                                   )}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
+                                />
+                              )}
+                              <SubAction
+                                icon={BarChart3}
+                                label={t(
+                                  "congregation.generateReport",
+                                  "Generate Report"
+                                )}
+                                onClick={handleAction(
+                                  onCongregationActions.onGenerateReport
+                                )}
+                              />
                             </SidebarMenuSub>
                           </div>
                         </CollapsibleContent>
@@ -777,74 +726,53 @@ export function AppSidebar({
                       <CollapsibleContent>
                         <div ref={account.scope}>
                           <SidebarMenuSub>
-                            <SidebarMenuSubItem>
-                              <SidebarMenuSubButton
-                                render={
-                                  <button
-                                    type="button"
-                                    onClick={handleAction(
-                                      onAccountActions.onShowProfile
-                                    )}
-                                  />
-                                }
-                              >
-                                <User className="size-3.5 shrink-0 text-muted-foreground" />
-                                {t("user.profile", "Profile")}
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
+                            <SubAction
+                              icon={User}
+                              label={t("user.profile", "Profile")}
+                              onClick={handleAction(
+                                onAccountActions.onShowProfile
+                              )}
+                            />
+                            {installWay && (
+                              <SubAction
+                                icon={SquarePlus}
+                                label={t("install.add", "Add to Home Screen")}
+                                onClick={handleAction(install)}
+                              />
+                            )}
                             <ComponentAuthorizer
                               requiredPermission={
                                 USER_ACCESS_LEVELS.CONDUCTOR.CODE
                               }
                               userPermission={userAccessLevel}
                             >
-                              <SidebarMenuSubItem>
-                                <SidebarMenuSubButton
-                                  render={
-                                    <button
-                                      type="button"
-                                      onClick={handleAction(
-                                        onAccountActions.onShowAssignments
-                                      )}
-                                    />
-                                  }
-                                >
-                                  <ClipboardList className="size-3.5 shrink-0 text-muted-foreground" />
-                                  {t("assignments.assignments", "Assignments")}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
+                              <SubAction
+                                icon={ClipboardList}
+                                label={t(
+                                  "assignments.assignments",
+                                  "Assignments"
+                                )}
+                                onClick={handleAction(
+                                  onAccountActions.onShowAssignments
+                                )}
+                              />
                             </ComponentAuthorizer>
-                            <SidebarMenuSubItem>
-                              <SidebarMenuSubButton
-                                render={
-                                  <button
-                                    type="button"
-                                    onClick={handleAction(
-                                      onAccountActions.onPasswordReset
-                                    )}
-                                  />
-                                }
-                              >
-                                <KeyRound className="size-3.5 shrink-0 text-muted-foreground" />
-                                {t("auth.changePassword", "Change Password")}
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                            <SidebarMenuSubItem>
-                              <SidebarMenuSubButton
-                                className="text-destructive hover:text-destructive"
-                                render={
-                                  <button
-                                    type="button"
-                                    onClick={handleAction(
-                                      onAccountActions.onLogout
-                                    )}
-                                  />
-                                }
-                              >
-                                <LogOut className="size-3.5 shrink-0" />
-                                {t("auth.logout", "Logout")}
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
+                            <SubAction
+                              icon={KeyRound}
+                              label={t(
+                                "auth.changePassword",
+                                "Change Password"
+                              )}
+                              onClick={handleAction(
+                                onAccountActions.onPasswordReset
+                              )}
+                            />
+                            <SubAction
+                              icon={LogOut}
+                              label={t("auth.logout", "Logout")}
+                              onClick={handleAction(onAccountActions.onLogout)}
+                              destructive
+                            />
                           </SidebarMenuSub>
                         </div>
                       </CollapsibleContent>
@@ -860,7 +788,7 @@ export function AppSidebar({
           <SidebarFooter className="p-0">
             <SidebarSeparator className="data-horizontal:w-auto" />
             <TooltipProvider>
-              <div className="flex gap-2 p-3">
+              <div className="flex gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <Tooltip>
                   <TooltipTrigger render={<span className="flex-1" />}>
                     <div className="flex flex-col items-center gap-0.5">
