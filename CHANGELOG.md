@@ -1,3 +1,18 @@
+## [2.23.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.22.1...v2.23.0) (2026-12-14)
+
+### Features
+
+* ask for sign-in on links kept to accounts ([04dad6e](https://github.com/rimorin/ministry-mapper-v2/commit/04dad6ecd0b4fd5467c43e6d8bf5dd387ed61aa7))
+* keep Add to Home Screen in the account menu ([6f14ab6](https://github.com/rimorin/ministry-mapper-v2/commit/6f14ab632e5c05a4de95a95c46b3954a71eae24c))
+* picture guide for adding the app to an iPhone Home Screen ([907ede0](https://github.com/rimorin/ministry-mapper-v2/commit/907ede08da4068baef491c9d30c142c2ccc9b13a))
+
+### Bug Fixes
+
+* drop the home-bar gap under sheet buttons while typing ([f23380c](https://github.com/rimorin/ministry-mapper-v2/commit/f23380c50b5d620667de6e21236ebd9607b38f44))
+* keep sheet buttons above the keyboard and the message box above the home bar ([efced8d](https://github.com/rimorin/ministry-mapper-v2/commit/efced8dd16d1804cd1c1fda008b60e1745253181))
+* keep sheet buttons and the sidebar footer above the home bar ([ad92cb0](https://github.com/rimorin/ministry-mapper-v2/commit/ad92cb09248fdbcff35bec56ae08dfa82fee52cf))
+* stop the personal link calendar at 240 days ([77aa07f](https://github.com/rimorin/ministry-mapper-v2/commit/77aa07f7f7ba86211c88ad3032e45c31cb0f58d0))
+
 ## [2.22.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.22.0...v2.22.1) (2026-12-12)
 
 ### Bug Fixes
