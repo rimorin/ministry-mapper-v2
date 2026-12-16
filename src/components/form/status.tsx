@@ -35,7 +35,7 @@ const HHStatusField = ({
             key={value}
             value={value}
             aria-label={label}
-            className={cn(STATUS_TILE_CLASS, pressedClass)}
+            className={cn(STATUS_TILE_CLASS, "pt-3.5", pressedClass)}
           >
             <m.span
               className="inline-flex"
