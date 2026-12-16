@@ -1,3 +1,9 @@
+## [2.24.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.23.0...v2.24.0) (2026-12-16)
+
+### Features
+
+* mark the assistant's changes for the audit log ([0c0f696](https://github.com/rimorin/ministry-mapper-v2/commit/0c0f6960b4725b739992fd9dd861603f89075174))
+
 ## [2.23.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.22.1...v2.23.0) (2026-12-14)
 
 ### Features
