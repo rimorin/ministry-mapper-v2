@@ -2,11 +2,7 @@ import "leaflet/dist/leaflet.css";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MapContainer, Marker } from "react-leaflet";
-import {
-  DEFAULT_COORDINATES,
-  LINK_TYPES,
-  USER_ACCESS_LEVELS
-} from "../../utils/constants";
+import { LINK_TYPES, USER_ACCESS_LEVELS } from "../../utils/constants";
 import { currentLocationIcon } from "../../utils/helpers/mapicons";
 import {
   addressDetails,
@@ -101,7 +97,6 @@ const MapView: React.FC<MapViewProps> = ({
 
   if (!sortedAddressList.length) return <div>No addresses found</div>;
 
-  const defaultCenter = sortedAddressList[0].coordinates || DEFAULT_COORDINATES;
   const points = sortedAddressList
     .map((address) => address.coordinates)
     .filter(isValidCoordinate);
@@ -109,7 +104,7 @@ const MapView: React.FC<MapViewProps> = ({
   return (
     <div className="relative z-0 min-h-0 w-full flex-1 overflow-hidden rounded-xl shadow-md">
       <MapContainer
-        {...initialView(points, defaultCenter, 18)}
+        {...initialView(points, points[0], 18)}
         style={{ height: "100%", width: "100%" }}
         zoomControl
         scrollWheelZoom
