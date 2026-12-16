@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import NiceModal from "@ebay/nice-modal-react";
 import { useTranslation } from "react-i18next";
 import { useBaseUiDialog } from "@/components/common/base-ui-dialog";
@@ -45,8 +46,12 @@ const ConfirmDialog = NiceModal.create(
   }: ConfirmDialogProps) => {
     const { t } = useTranslation();
     const { modal, dialogProps, contentProps } = useBaseUiDialog({
-      staticBackdrop: true
+      staticBackdrop: true,
+      // Escape cancels; a tap outside still does nothing.
+      onClose: () => handleCancel()
     });
+    const cancelRef = useRef<HTMLButtonElement>(null);
+    const confirmRef = useRef<HTMLButtonElement>(null);
 
     const handleConfirm = () => {
       modal.resolve(true);
@@ -62,9 +67,12 @@ const ConfirmDialog = NiceModal.create(
     const Icon = config.icon;
 
     return (
-      <Dialog {...dialogProps}>
+      <Dialog {...dialogProps} disablePointerDismissal>
         <DialogContent
           {...contentProps}
+          // Base UI's own initial focus, not autoFocus: it notes what had focus
+          // before the dialog opened, so closing returns focus there.
+          initialFocus={focusConfirm ? confirmRef : cancelRef}
           className={cn(
             contentProps.className,
             "max-w-sm gap-0 p-0 overflow-hidden"
@@ -101,16 +109,16 @@ const ConfirmDialog = NiceModal.create(
           <DialogFooter className="grid grid-cols-2 gap-2 border-t px-4 py-3">
             <Button
               variant="outline"
+              ref={cancelRef}
               onClick={handleCancel}
-              autoFocus={!focusConfirm}
               className="w-full"
             >
               {cancelText || t("common.cancel", "Cancel")}
             </Button>
             <Button
               variant={config.btnVariant}
+              ref={confirmRef}
               onClick={handleConfirm}
-              autoFocus={focusConfirm}
               className="w-full"
             >
               {confirmText || t("common.confirm", "Confirm")}

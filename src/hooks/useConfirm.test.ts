@@ -134,5 +134,28 @@ describe("useConfirm", () => {
 
       expect(confirmed).toBe(false);
     });
+
+    it("turns down a second confirm while one is open", async () => {
+      let answer: (value: boolean) => void = () => {};
+      mockShowModal.mockReturnValue(
+        new Promise<boolean>((resolve) => {
+          answer = resolve;
+        })
+      );
+      const { result } = renderHook(() => useConfirm());
+
+      const first = result.current.confirm({ title: "A", message: "A" });
+      const second = result.current.confirm({ title: "A", message: "A" });
+      answer(true);
+
+      expect(await first).toBe(true);
+      expect(await second).toBe(false);
+      expect(mockShowModal).toHaveBeenCalledTimes(1);
+
+      mockShowModal.mockResolvedValue(true);
+      expect(await result.current.confirm({ title: "B", message: "B" })).toBe(
+        true
+      );
+    });
   });
 });
