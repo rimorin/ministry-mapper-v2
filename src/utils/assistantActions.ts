@@ -8,21 +8,42 @@ import type {
 } from "../hooks/useAssistant";
 import type { CongregationMember } from "./helpers/getcongregationmembers";
 import { namesOf } from "./helpers/getcongregationmembers";
-import { ClientResponseError } from "pocketbase";
+import {
+  ClientResponseError,
+  type RecordOptions,
+  type SendOptions
+} from "pocketbase";
 import { ANALYTICS_EVENTS, trackEvent } from "./analytics";
 import { batchUpdateAddress, fetchAddressOptionMap } from "./addressUpdate";
 import addHours from "./helpers/addhours";
 import { isValidCoordinate } from "./helpers/maphelpers";
-import {
-  callFunction,
-  createData,
-  deleteDataById,
-  getFirstItemOfList,
-  getList,
-  getUser,
-  pb,
-  updateDataById
-} from "./pocketbase";
+import * as db from "./pocketbase";
+import { getFirstItemOfList, getList, getUser, pb } from "./pocketbase";
+
+// The backend's audit log marks what the assistant changed by this header.
+const SOURCE = { "X-Source": "assistant" };
+const fromAssistant = <T extends SendOptions>(options?: T) => ({
+  ...options,
+  headers: { ...options?.headers, ...SOURCE }
+});
+const callFunction = (path: string, options: SendOptions) =>
+  db.callFunction(path, fromAssistant(options));
+const createData = (
+  collection: string,
+  body: Record<string, unknown>,
+  options?: RecordOptions
+) => db.createData(collection, body, fromAssistant(options));
+const updateDataById = (
+  collection: string,
+  id: string,
+  body: Record<string, unknown>,
+  options?: RecordOptions
+) => db.updateDataById(collection, id, body, fromAssistant(options));
+const deleteDataById = (
+  collection: string,
+  id: string,
+  options?: RecordOptions
+) => db.deleteDataById(collection, id, fromAssistant(options));
 
 // Changes the assistant prepared, run with the admin's own session. Each
 // makes the same call its admin screen makes, so the backend's checks, guards
@@ -478,6 +499,7 @@ const writeHome = async (
     sameSet([...options.keys()], from.types);
   if (!unchanged) return false;
   await batchUpdateAddress({
+    headers: SOURCE,
     addressId: item.id,
     mapId: item.map,
     updateData: {

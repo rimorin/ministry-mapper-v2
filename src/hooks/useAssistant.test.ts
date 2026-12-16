@@ -1691,6 +1691,7 @@ describe("useAssistant record proposals", () => {
     await act(() => hook.result.current.confirmProposal(turnId, p));
     expect(callFunctionMock).toHaveBeenLastCalledWith("/report/generate", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: `report-generate-${congregation}`,
       body: { congregation }
     });
@@ -1834,6 +1835,7 @@ describe("useAssistant assisting actions", () => {
     await act(() => hook.result.current.confirmProposal(turnId, p));
     expect(callFunctionMock).toHaveBeenLastCalledWith("/territory/link", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: expect.any(String),
       body: {
         territory: "t1",
@@ -1868,6 +1870,7 @@ describe("useAssistant assisting actions", () => {
 
     expect(callFunctionMock).toHaveBeenLastCalledWith("/territory/link", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: expect.any(String),
       body: {
         territory: "t1",
@@ -1904,6 +1907,7 @@ describe("useAssistant assisting actions", () => {
     await act(() => hook.result.current.confirmProposal(turnId, first));
     expect(callFunctionMock).toHaveBeenLastCalledWith("/territory/link", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: expect.any(String),
       body: { territory: "t1", publisher: "Sis Ong" }
     });
@@ -1916,6 +1920,7 @@ describe("useAssistant assisting actions", () => {
     await act(() => hook.result.current.confirmProposal(turnId, second));
     expect(callFunctionMock).toHaveBeenLastCalledWith("/territory/link", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: expect.any(String),
       body: {
         territory: "t1",
@@ -1948,6 +1953,7 @@ describe("useAssistant assisting actions", () => {
 
     expect(callFunctionMock).toHaveBeenLastCalledWith("/territory/link", {
       method: "POST",
+      headers: { "X-Source": "assistant" },
       requestKey: expect.any(String),
       body: {
         territory: "t1",
