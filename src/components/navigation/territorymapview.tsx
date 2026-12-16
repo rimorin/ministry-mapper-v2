@@ -46,10 +46,14 @@ const getColorForTerritory = (index: number, total: number) => {
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 };
 
-const getProgressColor = (aggregate: number): string => {
-  if (aggregate > 90) return "var(--mm-urgency-high)";
-  if (aggregate > 70) return "var(--mm-urgency-medium)";
-  return "var(--mm-urgency-low)";
+const PILL_WHITE = "rgba(255, 255, 255, 0.95)";
+
+const getProgressColors = (aggregate: number) => {
+  if (aggregate > 90)
+    return { text: "#ffffff", fill: "var(--mm-progress-done)" };
+  if (aggregate > 70)
+    return { text: "var(--mm-progress-done)", fill: PILL_WHITE };
+  return { text: "var(--mm-progress-ink)", fill: PILL_WHITE };
 };
 
 const calculateFontSize = (
@@ -101,7 +105,7 @@ const createLabelIcon = (
   const percentSize = isSelected
     ? Math.min(percentFontSize * 1.1, 14)
     : percentFontSize;
-  const progressColor = getProgressColor(territory.aggregates || 0);
+  const progress = getProgressColors(territory.aggregates || 0);
 
   return L.divIcon({
     className: "territory-label-icon",
@@ -125,8 +129,8 @@ const createLabelIcon = (
         <div style="
           font-size: ${percentSize}px;
           font-weight: 700;
-          color: ${progressColor};
-          background-color: rgba(255, 255, 255, 0.95);
+          color: ${progress.text};
+          background-color: ${progress.fill};
           padding: 2px 8px;
           border-radius: 12px;
           display: inline-block;

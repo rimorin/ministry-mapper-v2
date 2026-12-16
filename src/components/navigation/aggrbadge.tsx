@@ -11,7 +11,7 @@ const AggregationBadge = ({
   size = "md"
 }: aggregateBadgeProp) => {
   const displayed = useAnimatedCounter(aggregate);
-  const urgency = aggregate > 90 ? "high" : aggregate > 70 ? "medium" : "low";
+  const progress = aggregate > 90 ? "high" : aggregate > 70 ? "medium" : "low";
   const defaultWidth =
     size === "sm" ? "2.5rem" : size === "lg" ? "3.5rem" : "3rem";
 
@@ -23,9 +23,10 @@ const AggregationBadge = ({
           size === "sm" && "h-4 text-[10px]",
           size === "md" && "h-5 text-xs",
           size === "lg" && "h-6 text-sm",
-          urgency === "high" && "bg-destructive text-white",
-          urgency === "medium" && "bg-warning text-warning-foreground",
-          urgency === "low" && "bg-success text-success-foreground"
+          progress === "high" && "bg-success text-success-foreground",
+          progress === "medium" &&
+            "border-success/30 bg-success/10 text-success",
+          progress === "low" && "border-border bg-background text-foreground"
         )}
         style={{ width: width ?? defaultWidth }}
       >
