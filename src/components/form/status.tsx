@@ -28,7 +28,7 @@ const HHStatusField = ({
             handleGroupChange?.(value);
           }
         }}
-        className="flex w-full"
+        className="flex w-full items-stretch"
       >
         {options.map(({ value, label, icon, pressedClass }) => (
           <ToggleGroupItem
@@ -44,7 +44,7 @@ const HHStatusField = ({
             >
               {icon}
             </m.span>
-            <span className="text-[10px] font-medium leading-none">
+            <span className="text-xs font-medium leading-tight whitespace-normal text-center">
               {label}
             </span>
           </ToggleGroupItem>

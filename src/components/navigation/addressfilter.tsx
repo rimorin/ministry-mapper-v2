@@ -106,7 +106,7 @@ const AddressFilterPopover = ({
             variant="outline"
             value={filter.statuses}
             onValueChange={(statuses) => onChange({ ...filter, statuses })}
-            className="flex w-full"
+            className="flex w-full items-stretch"
           >
             {statuses.map(({ value, label, icon, pressedClass }) => (
               <ToggleGroupItem
@@ -116,7 +116,7 @@ const AddressFilterPopover = ({
                 className={cn(STATUS_TILE_CLASS, pressedClass)}
               >
                 {icon}
-                <span className="text-[10px] font-medium leading-none">
+                <span className="text-xs font-medium leading-tight whitespace-normal text-center">
                   {label}
                 </span>
               </ToggleGroupItem>

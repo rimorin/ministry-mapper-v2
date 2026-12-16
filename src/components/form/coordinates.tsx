@@ -43,11 +43,11 @@ const AddressCoordinatesField = ({
   return (
     <div className="flex flex-col gap-2">
       <Label>{t("address.coordinates", "Coordinates")}</Label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           type="button"
-          className="flex-1"
+          className="h-11 flex-1"
           onClick={handleUseMyLocation}
           disabled={isLoadingLocation}
         >
@@ -63,7 +63,7 @@ const AddressCoordinatesField = ({
         <Button
           variant="outline"
           type="button"
-          className="flex-1"
+          className="h-11 flex-1"
           onClick={onSelectOnMap}
         >
           <MapPin className="size-4 shrink-0 text-muted-foreground" />

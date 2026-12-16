@@ -62,12 +62,12 @@ const DncDateField = ({ handleDateChange, changeDate }: FormProps) => {
         value={[chip]}
         onValueChange={handleChipChange}
       >
-        <ToggleGroupItem value="today" className="flex-1">
+        <ToggleGroupItem value="today" className="h-11 flex-1">
           {t("address.dncToday", "Today")}
         </ToggleGroupItem>
         <ToggleGroupItem
           value="custom"
-          className="flex-1"
+          className="h-11 flex-1"
           onClick={() => chip === "custom" && setCalendarOpen(true)}
         >
           <CalendarIcon className="mr-1.5 size-4" />
@@ -85,7 +85,7 @@ const DncDateField = ({ handleDateChange, changeDate }: FormProps) => {
             render={
               <Button
                 variant="outline"
-                className="w-full justify-start font-normal"
+                className="h-11 w-full justify-start font-normal"
               />
             }
           >
