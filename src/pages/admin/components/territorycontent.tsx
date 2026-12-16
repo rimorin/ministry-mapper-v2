@@ -1,6 +1,7 @@
 import { lazy } from "react";
+import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { fadeSlideUp } from "@/lib/motion";
+import { fadeIn, fadeSlideUp } from "@/lib/motion";
 import TerritoryHeader from "../../../components/navigation/territoryheader";
 import SuspenseComponent from "../../../components/utils/suspense";
 import Welcome from "../../../components/statics/welcome";
@@ -148,37 +149,50 @@ export default function TerritoryContent({
         onSortModeChange={onSortModeChange}
         isLoadingLocation={isLoadingLocation}
       />
-      {isMapView ? (
-        <MapView
-          key={`mapview-${selectedTerritory.id}`}
-          sortedAddressList={sortedAddressList}
-          policy={policy}
-          territoryName={selectedTerritory.name}
-          onOpenMap={onOpenMap}
-        />
-      ) : (
-        <MapListing
-          key={`maplist-${selectedTerritory.id}`}
-          sortedAddressList={sortedAddressList}
-          accordionKeys={accordionKeys}
-          setAccordionKeys={setAccordionKeys}
-          mapViews={mapViews}
-          setMapViews={setMapViews}
-          policy={policy}
-          values={values}
-          setValues={setValues}
-          userAccessLevel={userAccessLevel || USER_ACCESS_LEVELS.NO_ACCESS.CODE}
-          isReadonly={isReadonly}
-          deleteMap={deleteMap}
-          addFloorToMap={addFloorToMap}
-          resetMap={resetMap}
-          processingMap={processingMap}
-          toggleAddressTerritoryListing={toggleAddressTerritoryListing}
-          territoryId={selectedTerritory.id}
-          territoryName={selectedTerritory.name}
-          onMapInView={onMapInView}
-        />
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={isMapView ? "map" : "list"}
+          className="flex min-h-0 flex-1 flex-col"
+          variants={fadeIn}
+          initial="hidden"
+          animate="show"
+          exit="exit"
+        >
+          {isMapView ? (
+            <MapView
+              key={`mapview-${selectedTerritory.id}`}
+              sortedAddressList={sortedAddressList}
+              policy={policy}
+              territoryName={selectedTerritory.name}
+              onOpenMap={onOpenMap}
+            />
+          ) : (
+            <MapListing
+              key={`maplist-${selectedTerritory.id}`}
+              sortedAddressList={sortedAddressList}
+              accordionKeys={accordionKeys}
+              setAccordionKeys={setAccordionKeys}
+              mapViews={mapViews}
+              setMapViews={setMapViews}
+              policy={policy}
+              values={values}
+              setValues={setValues}
+              userAccessLevel={
+                userAccessLevel || USER_ACCESS_LEVELS.NO_ACCESS.CODE
+              }
+              isReadonly={isReadonly}
+              deleteMap={deleteMap}
+              addFloorToMap={addFloorToMap}
+              resetMap={resetMap}
+              processingMap={processingMap}
+              toggleAddressTerritoryListing={toggleAddressTerritoryListing}
+              territoryId={selectedTerritory.id}
+              territoryName={selectedTerritory.name}
+              onMapInView={onMapInView}
+            />
+          )}
+        </m.div>
+      </AnimatePresence>
     </m.div>
   );
 }

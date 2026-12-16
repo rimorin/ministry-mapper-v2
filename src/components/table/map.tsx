@@ -22,6 +22,9 @@ import {
   unitDetails,
   mapAddressResponse
 } from "../../utils/interface";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { fadeIn } from "@/lib/motion";
 import PrivateTerritoryTable from "./privatetable";
 import PublicTerritoryTable from "./publictable";
 import useNotification from "../../hooks/useNotification";
@@ -689,28 +692,39 @@ const MainTable = ({
   }
 
   return mapType == TERRITORY_TYPES.SINGLE_STORY ? (
-    mapView ? (
-      <Suspense fallback={<MapPlaceholder policy={policy} />}>
-        <TerritoryMapView
-          addressDetails={addressDetails}
-          houses={floorList[0] || []}
-          filter={filter}
-          policy={policy}
-          handleHouseUpdate={handleHouseUpdate}
-        />
-      </Suspense>
-    ) : (
-      <PrivateTerritoryTable
-        addressDetails={addressDetails}
-        houses={floorList[0] || []}
-        filter={filter}
-        handleHouseUpdate={handleHouseUpdate}
-        handleAddMoreClick={handleAddMoreClick}
-        policy={policy}
-        pendingAddressIds={displayPendingAddressIds}
-        savedCopy={savedCopy}
-      />
-    )
+    <AnimatePresence mode="wait" initial={false}>
+      <m.div
+        key={mapView ? "map" : "list"}
+        className="h-full"
+        variants={fadeIn}
+        initial="hidden"
+        animate="show"
+        exit="exit"
+      >
+        {mapView ? (
+          <Suspense fallback={<MapPlaceholder policy={policy} />}>
+            <TerritoryMapView
+              addressDetails={addressDetails}
+              houses={floorList[0] || []}
+              filter={filter}
+              policy={policy}
+              handleHouseUpdate={handleHouseUpdate}
+            />
+          </Suspense>
+        ) : (
+          <PrivateTerritoryTable
+            addressDetails={addressDetails}
+            houses={floorList[0] || []}
+            filter={filter}
+            handleHouseUpdate={handleHouseUpdate}
+            handleAddMoreClick={handleAddMoreClick}
+            policy={policy}
+            pendingAddressIds={displayPendingAddressIds}
+            savedCopy={savedCopy}
+          />
+        )}
+      </m.div>
+    </AnimatePresence>
   ) : (
     <PublicTerritoryTable
       floors={floorList}
