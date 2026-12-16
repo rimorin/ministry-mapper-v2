@@ -409,7 +409,8 @@ describe("assistant actions for groups, links and structure", () => {
     expect(pb.callFunction).toHaveBeenCalledWith(
       "/maps/sequence",
       expect.objectContaining({
-        body: { territory_id: "t1", map_ids: ["m2", "m1"] }
+        body: { territory_id: "t1", map_ids: ["m2", "m1"] },
+        headers: { "X-Source": "assistant" }
       })
     );
     pb.getList.mockResolvedValue([{ id: "m2" }, { id: "m1" }]);

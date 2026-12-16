@@ -23,16 +23,19 @@ export async function batchUpdateAddress({
   mapId,
   updateData,
   toDeleteAoIds,
-  toAddOptionIds
+  toAddOptionIds,
+  headers
 }: {
   addressId: string;
   mapId: string;
   updateData: QueuedOp["updateData"];
   toDeleteAoIds: string[];
   toAddOptionIds: string[];
+  headers?: Record<string, string>;
 }): Promise<void> {
   await callFunction("/address/update", {
     method: "POST",
+    headers,
     requestKey: `address-update-${addressId}`,
     body: {
       address_id: addressId,
