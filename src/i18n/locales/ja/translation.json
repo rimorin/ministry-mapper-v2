@@ -145,7 +145,6 @@
     "selectTerritory": "区域選択",
     "createTerritory": "区域作成",
     "createNew": "新規作成",
-    "deleteCurrent": "現在を削除",
     "resetStatus": "状態リセット",
     "codeAlreadyExists": "区域コードが既に存在します。",
     "createdSuccess": "区域「{{name}}」を作成しました。",

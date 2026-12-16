@@ -145,7 +145,6 @@
     "selectTerritory": "Pilih Wilayah",
     "createTerritory": "Buat Wilayah",
     "createNew": "Buat Baru",
-    "deleteCurrent": "Hapus yang Sekarang",
     "resetStatus": "Setel Ulang Status",
     "codeAlreadyExists": "Kode wilayah sudah ada.",
     "createdSuccess": "Wilayah {{name}} berhasil dibuat.",

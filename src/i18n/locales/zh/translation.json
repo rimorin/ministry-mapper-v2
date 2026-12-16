@@ -145,7 +145,6 @@
     "selectTerritory": "选择传道区域",
     "createTerritory": "创建传道区域",
     "createNew": "创建新区域",
-    "deleteCurrent": "删除当前区域",
     "resetStatus": "重置状态",
     "codeAlreadyExists": "区域代码已存在。",
     "createdSuccess": "已创建区域，{{name}}。",

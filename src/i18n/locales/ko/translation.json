@@ -145,7 +145,6 @@
     "selectTerritory": "구역 선택",
     "createTerritory": "구역 생성",
     "createNew": "새로 생성",
-    "deleteCurrent": "현재 삭제",
     "resetStatus": "상태 초기화",
     "codeAlreadyExists": "구역 코드가 이미 존재합니다.",
     "createdSuccess": "{{name}} 구역이 생성되었습니다.",

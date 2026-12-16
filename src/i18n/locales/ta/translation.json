@@ -145,7 +145,6 @@
     "selectTerritory": "பிரதேசத்தைத் தேர்ந்தெடு",
     "createTerritory": "பிரதேசத்தை உருவாக்கு",
     "createNew": "புதிதாக உருவாக்கு",
-    "deleteCurrent": "தற்போதையதை அழி",
     "resetStatus": "நிலையை மீட்டமை",
     "codeAlreadyExists": "பிரதேச குறியீடு ஏற்கனவே உள்ளது.",
     "createdSuccess": "பிரதேசம் உருவாக்கப்பட்டது, {{name}}.",

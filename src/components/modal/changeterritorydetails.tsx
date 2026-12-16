@@ -19,6 +19,7 @@ import {
   FormMessage
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 import SubmitButton from "../common/submit-button";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 import useNotification from "../../hooks/useNotification";
@@ -35,7 +36,8 @@ const ChangeTerritoryDetails = NiceModal.create(
     congregation,
     territoryCode,
     territoryId,
-    name
+    name,
+    onDelete
   }: ChangeTerritoryDetailsModalProps) => {
     const { t } = useTranslation();
     const { notifyWarning, runAction } = useNotification();
@@ -166,6 +168,25 @@ const ChangeTerritoryDetails = NiceModal.create(
               </DialogFooter>
             </form>
           </Form>
+          <ComponentAuthorizer
+            requiredPermission={USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE}
+            userPermission={footerSaveAcl}
+          >
+            <>
+              <Separator />
+              <Button
+                variant="destructive"
+                type="button"
+                className="w-full"
+                disabled={form.formState.isSubmitting}
+                onClick={async () => {
+                  if (await onDelete()) modal.hide();
+                }}
+              >
+                {t("common.delete", "Delete")}
+              </Button>
+            </>
+          </ComponentAuthorizer>
         </DialogContent>
       </Dialog>
     );

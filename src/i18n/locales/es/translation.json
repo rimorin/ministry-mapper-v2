@@ -145,7 +145,6 @@
     "selectTerritory": "Seleccionar territorio",
     "createTerritory": "Crear territorio",
     "createNew": "Crear nuevo",
-    "deleteCurrent": "Eliminar actual",
     "resetStatus": "Reiniciar estado",
     "codeAlreadyExists": "El código de territorio ya existe.",
     "createdSuccess": "Territorio creado, {{name}}.",

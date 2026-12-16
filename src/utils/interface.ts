@@ -436,6 +436,7 @@ export interface ChangeTerritoryDetailsModalProps
   territoryCode: string;
   territoryId: string;
   name: string | undefined;
+  onDelete: () => Promise<boolean>;
 }
 
 export interface UpdateCongregationOptionsModalProps {
