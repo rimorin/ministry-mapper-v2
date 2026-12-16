@@ -177,6 +177,7 @@
     "changeSuccess": "Wilayah {{code}} berjaya dikemas kini.",
     "clickToSetBoundary": "Klik untuk tetapkan sempadan",
     "codeExample": "Kod wilayah. Contohnya, M01, W12, dll.",
+    "delete": "Padam wilayah",
     "deleteWarning": "Wilayah \"{{code}}\" serta semua peta dan tugasannya akan dipadam secara kekal.\nAnda tidak boleh membatalkannya.",
     "drawBoundary": "Lukis Sempadan Wilayah",
     "locationHelp": "Lukis poligon untuk menentukan sempadan geografi wilayah ini",

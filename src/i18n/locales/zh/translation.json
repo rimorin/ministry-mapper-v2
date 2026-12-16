@@ -177,6 +177,7 @@
     "changeSuccess": "区域 {{code}} 更新成功。",
     "clickToSetBoundary": "点击设置边界",
     "codeExample": "区域代码，例如 M01、W12 等。",
+    "delete": "删除区域",
     "deleteWarning": "区域“{{code}}”及其所有地图和分配将被永久删除。\n此操作无法撤销。",
     "drawBoundary": "绘制区域边界",
     "locationHelp": "绘制一个多边形以定义此区域的地理边界",

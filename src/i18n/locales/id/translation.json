@@ -177,6 +177,7 @@
     "changeSuccess": "Wilayah {{code}} berhasil diperbarui.",
     "clickToSetBoundary": "Klik untuk menetapkan batas",
     "codeExample": "Kode wilayah. Misalnya, M01, W12, dll.",
+    "delete": "Hapus wilayah",
     "deleteWarning": "Wilayah \"{{code}}\" beserta semua peta dan penugasannya akan dihapus permanen.\nTindakan ini tidak dapat dibatalkan.",
     "drawBoundary": "Gambar Batas Wilayah",
     "locationHelp": "Gambar poligon untuk menentukan batas geografis wilayah ini",

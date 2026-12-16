@@ -1,3 +1,4 @@
+import { useState } from "react";
 import NiceModal from "@ebay/nice-modal-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
@@ -46,6 +47,7 @@ const ChangeTerritoryDetails = NiceModal.create(
       dialogProps: baseDialogProps,
       contentProps
     } = useBaseUiDialog();
+    const [isDeleting, setIsDeleting] = useState(false);
     const form = useForm<FormValues>({
       values: { name: name ?? "", code: territoryCode }
     });
@@ -177,13 +179,16 @@ const ChangeTerritoryDetails = NiceModal.create(
               <Button
                 variant="destructive"
                 type="button"
-                className="w-full"
-                disabled={form.formState.isSubmitting}
+                className="justify-self-start"
+                disabled={form.formState.isSubmitting || isDeleting}
                 onClick={async () => {
-                  if (await onDelete()) modal.hide();
+                  setIsDeleting(true);
+                  const deleted = await onDelete();
+                  setIsDeleting(false);
+                  if (deleted) modal.hide();
                 }}
               >
-                {t("common.delete", "Delete")}
+                {t("territory.delete", "Delete territory")}
               </Button>
             </>
           </ComponentAuthorizer>

@@ -177,6 +177,7 @@
     "changeSuccess": "区域 {{code}} を更新しました。",
     "clickToSetBoundary": "クリックして境界を設定",
     "codeExample": "区域コードです。例: M01、W12 など。",
+    "delete": "区域を削除",
     "deleteWarning": "区域「{{code}}」と、そのすべてのマップおよび割り当てが完全に削除されます。\n元に戻すことはできません。",
     "drawBoundary": "区域の境界を描く",
     "locationHelp": "この区域の地理的な境界を定義するために多角形を描いてください",

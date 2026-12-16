@@ -177,6 +177,7 @@
     "changeSuccess": "Territorio {{code}} actualizado correctamente.",
     "clickToSetBoundary": "Haz clic para establecer el límite",
     "codeExample": "Código del territorio. Por ej., M01, W12, etc.",
+    "delete": "Eliminar territorio",
     "deleteWarning": "El territorio \"{{code}}\" y todos sus mapas y asignaciones se eliminarán permanentemente.\nNo puedes deshacer esto.",
     "drawBoundary": "Dibujar límite del territorio",
     "locationHelp": "Dibuja un polígono para definir el límite geográfico de este territorio",
