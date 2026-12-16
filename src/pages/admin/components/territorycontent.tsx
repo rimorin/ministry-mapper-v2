@@ -149,14 +149,13 @@ export default function TerritoryContent({
         onSortModeChange={onSortModeChange}
         isLoadingLocation={isLoadingLocation}
       />
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         <m.div
           key={isMapView ? "map" : "list"}
           className="flex min-h-0 flex-1 flex-col"
           variants={fadeIn}
           initial="hidden"
           animate="show"
-          exit="exit"
         >
           {isMapView ? (
             <MapView

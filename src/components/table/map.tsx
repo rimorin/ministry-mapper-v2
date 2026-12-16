@@ -692,14 +692,13 @@ const MainTable = ({
   }
 
   return mapType == TERRITORY_TYPES.SINGLE_STORY ? (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence initial={false}>
       <m.div
         key={mapView ? "map" : "list"}
         className="h-full"
         variants={fadeIn}
         initial="hidden"
         animate="show"
-        exit="exit"
       >
         {mapView ? (
           <Suspense fallback={<MapPlaceholder policy={policy} />}>
