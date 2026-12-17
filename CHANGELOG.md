@@ -1,3 +1,22 @@
+## [2.24.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.0...v2.24.1) (2026-12-17)
+
+### Bug Fixes
+
+* confirm dialog closes on Escape, returns focus and ignores a double tap ([e3e2b5f](https://github.com/rimorin/ministry-mapper-v2/commit/e3e2b5f4717b0bf69b51b41ee19af72ba1001c06))
+* fade between list and map views ([0e1d568](https://github.com/rimorin/ministry-mapper-v2/commit/0e1d568364661384e6ff972ee419b414c65a7e95))
+* fade the new view in without waiting for the old one ([f6efaec](https://github.com/rimorin/ministry-mapper-v2/commit/f6efaec4339c08c52648741310ee86988975c1d5))
+* give the not home badge room in the status tiles ([13b7d04](https://github.com/rimorin/ministry-mapper-v2/commit/13b7d0450877a5cdff51f15b49d932f7499c0007))
+* hide a zero not home badge, theme its colours and translate the sync labels ([6dcdac7](https://github.com/rimorin/ministry-mapper-v2/commit/6dcdac7e50609069c77a4fe5048fcdbe158301ec))
+* keep the territory header buttons on screen on phones ([31de8ec](https://github.com/rimorin/ministry-mapper-v2/commit/31de8ec567223de4ad9c31ac9934b4dc47747efe))
+* label the territory delete button and keep it secondary ([144f9e0](https://github.com/rimorin/ministry-mapper-v2/commit/144f9e055e285f4af22d447e92b0af7163737dd2))
+* larger touch targets and status labels in the address sheet ([3934910](https://github.com/rimorin/ministry-mapper-v2/commit/3934910e28b20d75e2f72637c24b4e37bf157766))
+* move less-used map actions into a menu on phones ([2ac5ebd](https://github.com/rimorin/ministry-mapper-v2/commit/2ac5ebdb0413616a8fe15ddcbabac69be4a10ed9))
+* move territory delete from the sidebar into Change Details ([7d4f59a](https://github.com/rimorin/ministry-mapper-v2/commit/7d4f59a78ac5b1630071bd4cfce04f38e85c1769))
+* open maps without a saved location instead of crashing ([5b89486](https://github.com/rimorin/ministry-mapper-v2/commit/5b894864d9534ca02e688475429d5325ac25cd7f))
+* raise input border, focus and muted text contrast ([1e077cc](https://github.com/rimorin/ministry-mapper-v2/commit/1e077cccdbd49d1460d5f07dc2ad9310e442832d))
+* show territory progress green as it nears completion ([24f3468](https://github.com/rimorin/ministry-mapper-v2/commit/24f34687fe857d56b35bdd0225d3515474c0e486))
+* taller household picker, no gap in progress percent, status labels on one line ([8b9ebe3](https://github.com/rimorin/ministry-mapper-v2/commit/8b9ebe379db8dede4a0a671d7b01ed2670e3074c))
+
 ## [2.24.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.23.0...v2.24.0) (2026-12-16)
 
 ### Features
