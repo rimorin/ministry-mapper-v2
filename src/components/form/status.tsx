@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as m from "motion/react-m";
 import { springPop } from "@/lib/motion";
 import type { FormProps } from "../../utils/interface";
@@ -14,12 +15,13 @@ const HHStatusField = ({
   changeValue,
   nhcount
 }: HHStatusFieldProps) => {
+  const { t } = useTranslation();
   const options = useStatusOptions(nhcount);
 
   return (
     <div className="flex flex-col gap-1.5">
       <ToggleGroup
-        aria-label="Select status"
+        aria-label={t("address.status", "Status")}
         variant="outline"
         value={changeValue ? [changeValue] : []}
         onValueChange={(values) => {
@@ -35,7 +37,11 @@ const HHStatusField = ({
             key={value}
             value={value}
             aria-label={label}
-            className={cn(STATUS_TILE_CLASS, "pt-3.5", pressedClass)}
+            className={cn(
+              STATUS_TILE_CLASS,
+              "pt-3.5 group-data-[spacing=0]/toggle-group:px-1",
+              pressedClass
+            )}
           >
             <m.span
               className="inline-flex"

@@ -264,6 +264,7 @@
     "filterCount": "筛选 · {{count}}",
     "filterTitle": "筛选地址",
     "filterStatus": "状态",
+    "status": "状态",
     "filterSearch": "搜索家庭",
     "removeFloorsUnits": "删除楼层或单元"
   },

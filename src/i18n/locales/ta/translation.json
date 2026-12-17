@@ -237,6 +237,7 @@
     "filterCount": "வடிகட்டு · {{count}}",
     "filterTitle": "முகவரிகளை வடிகட்டு",
     "filterStatus": "நிலை",
+    "status": "நிலை",
     "filterSearch": "குடும்பத்தைத் தேடு",
     "removeFloorsUnits": "தளங்கள் அல்லது அலகுகளை அழி"
   },

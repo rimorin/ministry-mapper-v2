@@ -237,6 +237,7 @@
     "filterCount": "Filter · {{count}}",
     "filterTitle": "Filter alamat",
     "filterStatus": "Status",
+    "status": "Status",
     "filterSearch": "Cari rumah tangga",
     "removeFloorsUnits": "Hapus lantai atau unit"
   },
