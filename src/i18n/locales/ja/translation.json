@@ -145,7 +145,6 @@
     "selectTerritory": "区域選択",
     "createTerritory": "区域作成",
     "createNew": "新規作成",
-    "deleteCurrent": "現在を削除",
     "resetStatus": "状態リセット",
     "codeAlreadyExists": "区域コードが既に存在します。",
     "createdSuccess": "区域「{{name}}」を作成しました。",
@@ -178,6 +177,7 @@
     "changeSuccess": "区域 {{code}} を更新しました。",
     "clickToSetBoundary": "クリックして境界を設定",
     "codeExample": "区域コードです。例: M01、W12 など。",
+    "delete": "区域を削除",
     "deleteWarning": "区域「{{code}}」と、そのすべてのマップおよび割り当てが完全に削除されます。\n元に戻すことはできません。",
     "drawBoundary": "区域の境界を描く",
     "locationHelp": "この区域の地理的な境界を定義するために多角形を描いてください",
@@ -203,7 +203,8 @@
     "sequence": "順序",
     "invalidSequence": "無効な順序",
     "clickToSelectLocation": "クリックして位置選択",
-    "deleteSuccess": "住所が削除されました, {{name}}.",
+    "deleteSuccess": "マップが削除されました, {{name}}.",
+    "actions": "マップの操作",
     "locationUnavailable": "位置情報を取得できませんでした。位置情報の権限を確認してもう一度お試しください。",
     "updateMapSequence": "マップ順序の更新",
     "sequencePlaceholder": "入力してEnterキーを押して追加 (例: 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "カードをドラッグ＆ドロップして順序を並べ替えます"
   },
   "address": {
-    "address": "住所",
     "location": "位置",
     "coordinates": "座標",
     "name": "名前",
@@ -263,7 +263,7 @@
     "filter": "絞り込み",
     "filterCount": "絞り込み · {{count}}",
     "filterTitle": "住所を絞り込む",
-    "filterStatus": "ステータス",
+    "status": "ステータス",
     "filterSearch": "世帯を検索",
     "removeFloorsUnits": "階またはユニットを削除"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "セッションの有効期限が切れました。もう一度サインインしてください。オフラインでの編集はローカルに保存されています。",
     "discardedOps": "{{count}} 件の編集は保存できず、破棄されました。",
-    "idbBlocked": "アプリの更新待ちです。続行するには他の開いているタブを閉じてください。"
+    "idbBlocked": "アプリの更新待ちです。続行するには他の開いているタブを閉じてください。",
+    "pendingCount_one": "{{count}} 件の変更が同期待ちです",
+    "pendingCount_other": "{{count}} 件の変更が同期待ちです",
+    "pendingDot": "同期待ち"
   },
   "assistant": {
     "title": "Mapper アシスタント",

@@ -13,8 +13,8 @@ const NotHomeIcon = ({
   return (
     <span className="relative inline-flex items-center justify-center">
       <Mail className={cn(iconClassName, "text-status-nothome")} />
-      {nhcount && (
-        <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full text-[11px] font-bold bg-zinc-900 text-white border border-white shadow-sm">
+      {Number(nhcount) > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full text-[11px] font-bold bg-foreground text-background border border-background shadow-sm">
           {nhcount}
         </span>
       )}

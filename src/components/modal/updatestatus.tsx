@@ -226,7 +226,7 @@ const UpdateUnitStatus = NiceModal.create(
           {...contentProps}
           className={cn(
             contentProps.className,
-            "flex h-[min(85dvh,600px)] max-h-[85dvh] flex-col"
+            "flex h-[min(85dvh,640px)] max-h-[85dvh] flex-col"
           )}
           initialFocus={focusTrapRef}
         >
@@ -330,7 +330,7 @@ const UpdateUnitStatus = NiceModal.create(
                 <Button
                   variant="outline"
                   type="button"
-                  className="flex-1"
+                  className="h-11 flex-1"
                   onClick={() => modal.hide()}
                 >
                   {t("common.cancel")}
@@ -339,7 +339,7 @@ const UpdateUnitStatus = NiceModal.create(
                   requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
                   userPermission={policy.userRole}
                 >
-                  <SubmitButton className="flex-1" pending={isSaving}>
+                  <SubmitButton className="h-11 flex-1" pending={isSaving}>
                     {t("common.save")}
                   </SubmitButton>
                 </ComponentAuthorizer>
@@ -354,7 +354,7 @@ const UpdateUnitStatus = NiceModal.create(
                     <Button
                       variant="destructive"
                       type="button"
-                      className="w-full"
+                      className="h-11 w-full"
                       onClick={handleConfirmDelete}
                     >
                       {t("common.delete", "Delete")}

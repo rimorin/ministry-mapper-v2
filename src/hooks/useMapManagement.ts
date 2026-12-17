@@ -60,7 +60,7 @@ export default function useMapManagement() {
       if (deleted) trackEvent(ANALYTICS_EVENTS.MAP_DELETED);
       if (showNotification) {
         notifySuccess(
-          t("map.deleteSuccess", "Deleted address, {{name}}.", { name })
+          t("map.deleteSuccess", "Deleted map, {{name}}.", { name })
         );
       }
     } catch (error) {

@@ -145,7 +145,6 @@
     "selectTerritory": "구역 선택",
     "createTerritory": "구역 생성",
     "createNew": "새로 생성",
-    "deleteCurrent": "현재 삭제",
     "resetStatus": "상태 초기화",
     "codeAlreadyExists": "구역 코드가 이미 존재합니다.",
     "createdSuccess": "{{name}} 구역이 생성되었습니다.",
@@ -178,6 +177,7 @@
     "changeSuccess": "구역 {{code}}이(가) 성공적으로 업데이트되었습니다.",
     "clickToSetBoundary": "경계를 설정하려면 클릭하세요",
     "codeExample": "구역 코드입니다. 예: M01, W12 등.",
+    "delete": "구역 삭제",
     "deleteWarning": "구역 \"{{code}}\"와 그 안의 모든 지도 및 배정이 영구적으로 삭제됩니다.\n이 작업은 되돌릴 수 없습니다.",
     "drawBoundary": "구역 경계 그리기",
     "locationHelp": "이 구역의 지리적 경계를 정의하려면 다각형을 그리세요",
@@ -203,7 +203,8 @@
     "sequence": "순서",
     "invalidSequence": "잘못된 순서",
     "clickToSelectLocation": "위치 선택하려면 클릭",
-    "deleteSuccess": "주소가 삭제되었습니다, {{name}}.",
+    "deleteSuccess": "맵이 삭제되었습니다, {{name}}.",
+    "actions": "맵 작업",
     "locationUnavailable": "위치 정보를 가져올 수 없습니다. 위치 권한을 확인한 후 다시 시도해주세요.",
     "updateMapSequence": "맵 순서 업데이트",
     "sequencePlaceholder": "입력 후 Enter를 눌러 추가 (예: 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "카드를 드래그 앤 드롭하여 순서를 변경하세요"
   },
   "address": {
-    "address": "주소",
     "location": "위치",
     "coordinates": "좌표",
     "name": "이름",
@@ -263,7 +263,7 @@
     "filter": "필터",
     "filterCount": "필터 · {{count}}",
     "filterTitle": "주소 필터",
-    "filterStatus": "상태",
+    "status": "상태",
     "filterSearch": "가구 검색",
     "removeFloorsUnits": "층 또는 세대 삭제"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "세션이 만료되었습니다. 다시 로그인해 주세요 — 오프라인 편집 내용은 로컬에 저장되어 있습니다.",
     "discardedOps": "{{count}}개의 편집이 저장되지 못하고 삭제되었습니다.",
-    "idbBlocked": "앱 업데이트가 대기 중입니다. 계속하려면 다른 열린 탭을 닫아 주세요."
+    "idbBlocked": "앱 업데이트가 대기 중입니다. 계속하려면 다른 열린 탭을 닫아 주세요.",
+    "pendingCount_one": "{{count}}개 변경 사항이 동기화 대기 중입니다",
+    "pendingCount_other": "{{count}}개 변경 사항이 동기화 대기 중입니다",
+    "pendingDot": "동기화 대기 중"
   },
   "assistant": {
     "title": "Mapper 어시스턴트",

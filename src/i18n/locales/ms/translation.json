@@ -145,7 +145,6 @@
     "selectTerritory": "Pilih Wilayah",
     "createTerritory": "Cipta Wilayah",
     "createNew": "Cipta Baru",
-    "deleteCurrent": "Padam Semasa",
     "resetStatus": "Set Semula Status",
     "codeAlreadyExists": "Kod wilayah sudah wujud.",
     "createdSuccess": "Wilayah {{name}} dicipta.",
@@ -178,6 +177,7 @@
     "changeSuccess": "Wilayah {{code}} berjaya dikemas kini.",
     "clickToSetBoundary": "Klik untuk tetapkan sempadan",
     "codeExample": "Kod wilayah. Contohnya, M01, W12, dll.",
+    "delete": "Padam wilayah",
     "deleteWarning": "Wilayah \"{{code}}\" serta semua peta dan tugasannya akan dipadam secara kekal.\nAnda tidak boleh membatalkannya.",
     "drawBoundary": "Lukis Sempadan Wilayah",
     "locationHelp": "Lukis poligon untuk menentukan sempadan geografi wilayah ini",
@@ -205,7 +205,8 @@
     "invalidSequence": "Urutan tidak sah",
     "clickToSelectLocation": "Klik untuk pilih lokasi",
     "selectLocation": "Sila pilih lokasi",
-    "deleteSuccess": "Alamat dipadam, {{name}}.",
+    "deleteSuccess": "Peta dipadam, {{name}}.",
+    "actions": "Tindakan peta",
     "locationUnavailable": "Tidak dapat memperoleh lokasi anda. Semak kebenaran lokasi dan cuba lagi.",
     "updateMapSequence": "Kemas Kini Urutan Peta",
     "sequencePlaceholder": "Taip dan tekan Enter untuk menambah (cth., 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "Seret dan lepaskan kad untuk menyusun semula urutan"
   },
   "address": {
-    "address": "Alamat",
     "location": "Lokasi",
     "coordinates": "Koordinat",
     "name": "Nama",
@@ -263,7 +263,7 @@
     "filter": "Tapis",
     "filterCount": "Tapis · {{count}}",
     "filterTitle": "Tapis alamat",
-    "filterStatus": "Status",
+    "status": "Status",
     "filterSearch": "Cari isi rumah",
     "removeFloorsUnits": "Padam tingkat atau unit"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Sesi anda telah tamat tempoh. Sila log masuk semula — suntingan luar talian anda disimpan secara setempat.",
     "discardedOps": "{{count}} suntingan tidak dapat disimpan dan telah dibuang.",
-    "idbBlocked": "Kemas kini aplikasi sedang menunggu. Sila tutup tab lain yang masih terbuka untuk meneruskan."
+    "idbBlocked": "Kemas kini aplikasi sedang menunggu. Sila tutup tab lain yang masih terbuka untuk meneruskan.",
+    "pendingCount_one": "{{count}} perubahan menunggu untuk disegerakkan",
+    "pendingCount_other": "{{count}} perubahan menunggu untuk disegerakkan",
+    "pendingDot": "Menunggu untuk disegerakkan"
   },
   "assistant": {
     "title": "Pembantu Mapper",

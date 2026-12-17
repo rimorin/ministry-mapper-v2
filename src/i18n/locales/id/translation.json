@@ -145,7 +145,6 @@
     "selectTerritory": "Pilih Wilayah",
     "createTerritory": "Buat Wilayah",
     "createNew": "Buat Baru",
-    "deleteCurrent": "Hapus yang Sekarang",
     "resetStatus": "Setel Ulang Status",
     "codeAlreadyExists": "Kode wilayah sudah ada.",
     "createdSuccess": "Wilayah {{name}} berhasil dibuat.",
@@ -178,6 +177,7 @@
     "changeSuccess": "Wilayah {{code}} berhasil diperbarui.",
     "clickToSetBoundary": "Klik untuk menetapkan batas",
     "codeExample": "Kode wilayah. Misalnya, M01, W12, dll.",
+    "delete": "Hapus wilayah",
     "deleteWarning": "Wilayah \"{{code}}\" beserta semua peta dan penugasannya akan dihapus permanen.\nTindakan ini tidak dapat dibatalkan.",
     "drawBoundary": "Gambar Batas Wilayah",
     "locationHelp": "Gambar poligon untuk menentukan batas geografis wilayah ini",
@@ -190,7 +190,6 @@
     "changeDetails": "Ubah Detail"
   },
   "address": {
-    "address": "Alamat",
     "location": "Lokasi",
     "coordinates": "Koordinat",
     "name": "Nama",
@@ -237,7 +236,7 @@
     "filter": "Filter",
     "filterCount": "Filter · {{count}}",
     "filterTitle": "Filter alamat",
-    "filterStatus": "Status",
+    "status": "Status",
     "filterSearch": "Cari rumah tangga",
     "removeFloorsUnits": "Hapus lantai atau unit"
   },
@@ -454,7 +453,8 @@
     "sequence": "Urutan",
     "invalidSequence": "Urutan tidak valid",
     "clickToSelectLocation": "Klik untuk memilih lokasi",
-    "deleteSuccess": "Alamat dihapus, {{name}}.",
+    "deleteSuccess": "Peta dihapus, {{name}}.",
+    "actions": "Tindakan peta",
     "locationUnavailable": "Tidak dapat memperoleh lokasi Anda. Periksa izin lokasi dan coba lagi.",
     "updateMapSequence": "Perbarui Urutan Peta",
     "sequencePlaceholder": "Ketik dan tekan Enter untuk menambahkan (mis., 1A, 1B, 301, 302)",
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Sesi Anda telah berakhir. Silakan masuk lagi — edit offline Anda tersimpan secara lokal.",
     "discardedOps": "{{count}} edit tidak dapat disimpan dan telah dibuang.",
-    "idbBlocked": "Pembaruan aplikasi tertunda. Silakan tutup tab lain yang masih terbuka untuk melanjutkan."
+    "idbBlocked": "Pembaruan aplikasi tertunda. Silakan tutup tab lain yang masih terbuka untuk melanjutkan.",
+    "pendingCount_one": "{{count}} perubahan menunggu disinkronkan",
+    "pendingCount_other": "{{count}} perubahan menunggu disinkronkan",
+    "pendingDot": "Menunggu disinkronkan"
   },
   "assistant": {
     "title": "Asisten Mapper",

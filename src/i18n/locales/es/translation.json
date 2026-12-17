@@ -145,7 +145,6 @@
     "selectTerritory": "Seleccionar territorio",
     "createTerritory": "Crear territorio",
     "createNew": "Crear nuevo",
-    "deleteCurrent": "Eliminar actual",
     "resetStatus": "Reiniciar estado",
     "codeAlreadyExists": "El código de territorio ya existe.",
     "createdSuccess": "Territorio creado, {{name}}.",
@@ -178,6 +177,7 @@
     "changeSuccess": "Territorio {{code}} actualizado correctamente.",
     "clickToSetBoundary": "Haz clic para establecer el límite",
     "codeExample": "Código del territorio. Por ej., M01, W12, etc.",
+    "delete": "Eliminar territorio",
     "deleteWarning": "El territorio \"{{code}}\" y todos sus mapas y asignaciones se eliminarán permanentemente.\nNo puedes deshacer esto.",
     "drawBoundary": "Dibujar límite del territorio",
     "locationHelp": "Dibuja un polígono para definir el límite geográfico de este territorio",
@@ -209,14 +209,14 @@
     "invalidSequence": "Secuencia inválida",
     "clickToSelectLocation": "Haz clic para seleccionar la ubicación",
     "selectLocation": "Por favor, selecciona una ubicación",
-    "deleteSuccess": "Dirección eliminada, {{name}}.",
+    "deleteSuccess": "Mapa eliminado, {{name}}.",
+    "actions": "Acciones del mapa",
     "locationUnavailable": "No se pudo obtener tu ubicación. Verifica los permisos de ubicación e inténtalo de nuevo.",
     "updateMapSequence": "Actualizar secuencia del mapa",
     "createMapDescription": "Configura y agrega un nuevo mapa a este territorio.",
     "dragToReorder": "Arrastra y suelta las tarjetas para reordenar la secuencia"
   },
   "address": {
-    "address": "Dirección",
     "location": "Ubicación",
     "coordinates": "Coordenadas",
     "name": "Nombre",
@@ -263,7 +263,7 @@
     "filter": "Filtrar",
     "filterCount": "Filtrar · {{count}}",
     "filterTitle": "Filtrar direcciones",
-    "filterStatus": "Estado",
+    "status": "Estado",
     "filterSearch": "Buscar hogar",
     "removeFloorsUnits": "Quitar pisos o unidades"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Tu sesión expiró. Vuelve a iniciar sesión; tus ediciones sin conexión se guardaron localmente.",
     "discardedOps": "No se pudieron guardar {{count}} edición(es) y se descartaron.",
-    "idbBlocked": "Hay una actualización pendiente de la aplicación. Cierra las otras pestañas abiertas para continuar."
+    "idbBlocked": "Hay una actualización pendiente de la aplicación. Cierra las otras pestañas abiertas para continuar.",
+    "pendingCount_one": "{{count}} cambio pendiente de sincronizar",
+    "pendingCount_other": "{{count}} cambios pendientes de sincronizar",
+    "pendingDot": "Pendiente de sincronizar"
   },
   "assistant": {
     "title": "Asistente de Mapper",

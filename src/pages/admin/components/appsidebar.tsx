@@ -21,7 +21,6 @@ import {
   Settings,
   SquarePen,
   SquarePlus,
-  Trash2,
   User,
   UserPlus,
   Users,
@@ -188,7 +187,6 @@ interface AppSidebarProps {
     onChangeDetails: () => Promise<void>;
     onChangeLocation: () => void;
     onChangeSequence: () => void;
-    onDelete: () => void;
     onReset: () => void;
   };
   onCongregationActions: {
@@ -565,17 +563,6 @@ export function AppSidebar({
                                     onClick={handleAction(
                                       onTerritoryActions.onReset
                                     )}
-                                  />
-                                  <SubAction
-                                    icon={Trash2}
-                                    label={t(
-                                      "territory.deleteCurrent",
-                                      "Delete Current"
-                                    )}
-                                    onClick={handleAction(
-                                      onTerritoryActions.onDelete
-                                    )}
-                                    destructive
                                   />
                                 </SidebarMenuSub>
                               </div>

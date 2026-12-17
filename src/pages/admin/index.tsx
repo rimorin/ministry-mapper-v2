@@ -622,7 +622,8 @@ function Admin({ user }: adminProps) {
       congregation: congregationCode,
       territoryCode: selectedTerritory.code,
       territoryId: selectedTerritory.id,
-      name: selectedTerritory.name
+      name: selectedTerritory.name,
+      onDelete: handleDeleteTerritory
     });
     if (result) {
       const { code, name } = result as { code: string; name: string };
@@ -680,6 +681,7 @@ function Admin({ user }: adminProps) {
     if (confirmDelete) {
       deleteTerritory();
     }
+    return confirmDelete;
   };
 
   const handleResetTerritory = async () => {
@@ -965,7 +967,6 @@ function Admin({ user }: adminProps) {
           onChangeDetails: handleChangeDetails,
           onChangeLocation: handleChangeLocation,
           onChangeSequence: handleChangeSequence,
-          onDelete: handleDeleteTerritory,
           onReset: handleResetTerritory
         }}
         peopleMenu={isPublisherRoleEnabled}

@@ -18,6 +18,7 @@ const GenericDropdownButton = ({
   align = "end",
   variant = "outline",
   size = "sm",
+  "aria-label": ariaLabel,
   onClick,
   children
 }: GenericDropdownButtonProps) => {
@@ -37,6 +38,7 @@ const GenericDropdownButton = ({
             variant={variant as ButtonVariant}
             size={size === "sm" ? "sm" : size === "lg" ? "lg" : "default"}
             className={cn(className)}
+            aria-label={ariaLabel}
             onClick={onClick}
           />
         }

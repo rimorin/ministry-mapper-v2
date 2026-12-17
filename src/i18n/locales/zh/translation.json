@@ -145,7 +145,6 @@
     "selectTerritory": "选择传道区域",
     "createTerritory": "创建传道区域",
     "createNew": "创建新区域",
-    "deleteCurrent": "删除当前区域",
     "resetStatus": "重置状态",
     "codeAlreadyExists": "区域代码已存在。",
     "createdSuccess": "已创建区域，{{name}}。",
@@ -178,6 +177,7 @@
     "changeSuccess": "区域 {{code}} 更新成功。",
     "clickToSetBoundary": "点击设置边界",
     "codeExample": "区域代码，例如 M01、W12 等。",
+    "delete": "删除区域",
     "deleteWarning": "区域“{{code}}”及其所有地图和分配将被永久删除。\n此操作无法撤销。",
     "drawBoundary": "绘制区域边界",
     "locationHelp": "绘制一个多边形以定义此区域的地理边界",
@@ -203,7 +203,8 @@
     "sequence": "序列",
     "invalidSequence": "无效的序列",
     "clickToSelectLocation": "点击选择位置",
-    "deleteSuccess": "地址已删除, {{name}}.",
+    "deleteSuccess": "地图已删除, {{name}}.",
+    "actions": "地图操作",
     "locationUnavailable": "无法获取您的位置。请检查位置权限后重试。",
     "updateMapSequence": "更新地图顺序",
     "sequencePlaceholder": "输入并按Enter添加 (例如：1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "拖放卡片以重新排序"
   },
   "address": {
-    "address": "地址",
     "location": "位置",
     "coordinates": "坐标",
     "name": "名称",
@@ -263,7 +263,7 @@
     "filter": "筛选",
     "filterCount": "筛选 · {{count}}",
     "filterTitle": "筛选地址",
-    "filterStatus": "状态",
+    "status": "状态",
     "filterSearch": "搜索家庭",
     "removeFloorsUnits": "删除楼层或单元"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "您的会话已过期。请重新登录——您的离线编辑已保存在本地。",
     "discardedOps": "有 {{count}} 项编辑无法保存，已被丢弃。",
-    "idbBlocked": "应用更新待完成。请关闭其他打开的标签页后继续。"
+    "idbBlocked": "应用更新待完成。请关闭其他打开的标签页后继续。",
+    "pendingCount_one": "{{count}} 项更改等待同步",
+    "pendingCount_other": "{{count}} 项更改等待同步",
+    "pendingDot": "等待同步"
   },
   "assistant": {
     "title": "Mapper 助手",

@@ -1,9 +1,14 @@
+import { useTranslation } from "react-i18next";
 import * as m from "motion/react-m";
 import { springPop } from "@/lib/motion";
 import type { FormProps } from "../../utils/interface";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { STATUS_TILE_CLASS, useStatusOptions } from "./statusoptions";
+import {
+  STATUS_TILE_CLASS,
+  STATUS_TILE_LABEL_CLASS,
+  useStatusOptions
+} from "./statusoptions";
 
 interface HHStatusFieldProps extends FormProps {
   nhcount?: string;
@@ -14,12 +19,13 @@ const HHStatusField = ({
   changeValue,
   nhcount
 }: HHStatusFieldProps) => {
+  const { t } = useTranslation();
   const options = useStatusOptions(nhcount);
 
   return (
     <div className="flex flex-col gap-1.5">
       <ToggleGroup
-        aria-label="Select status"
+        aria-label={t("address.status", "Status")}
         variant="outline"
         value={changeValue ? [changeValue] : []}
         onValueChange={(values) => {
@@ -28,14 +34,14 @@ const HHStatusField = ({
             handleGroupChange?.(value);
           }
         }}
-        className="flex w-full"
+        className="flex w-full items-stretch"
       >
         {options.map(({ value, label, icon, pressedClass }) => (
           <ToggleGroupItem
             key={value}
             value={value}
             aria-label={label}
-            className={cn(STATUS_TILE_CLASS, pressedClass)}
+            className={cn(STATUS_TILE_CLASS, "pt-3.5", pressedClass)}
           >
             <m.span
               className="inline-flex"
@@ -44,9 +50,7 @@ const HHStatusField = ({
             >
               {icon}
             </m.span>
-            <span className="text-[10px] font-medium leading-none">
-              {label}
-            </span>
+            <span className={STATUS_TILE_LABEL_CLASS}>{label}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

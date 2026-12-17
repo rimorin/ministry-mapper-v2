@@ -16,6 +16,12 @@ describe("NotHomeIcon", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
+  it("renders without badge when nhcount is 0", () => {
+    render(<NotHomeIcon nhcount="0" />);
+
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+  });
+
   it("applies default parent class", () => {
     const { container } = render(<NotHomeIcon />);
 

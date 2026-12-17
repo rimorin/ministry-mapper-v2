@@ -145,7 +145,6 @@
     "selectTerritory": "Select Territory",
     "createTerritory": "Create Territory",
     "createNew": "Create New",
-    "deleteCurrent": "Delete Current",
     "resetStatus": "Reset Status",
     "codeAlreadyExists": "Territory code already exists.",
     "createdSuccess": "Created territory, {{name}}.",
@@ -178,6 +177,7 @@
     "changeSuccess": "Territory {{code}} updated successfully.",
     "clickToSetBoundary": "Click to set boundary",
     "codeExample": "Territory code. For eg, M01, W12, etc.",
+    "delete": "Delete territory",
     "deleteWarning": "Territory \"{{code}}\" and all its maps and assignments will be permanently deleted.\nYou cannot undo this.",
     "drawBoundary": "Draw Territory Boundary",
     "locationHelp": "Draw a polygon to define the geographic boundary of this territory",
@@ -209,14 +209,14 @@
     "invalidSequence": "Invalid sequence",
     "clickToSelectLocation": "Click to select location",
     "selectLocation": "Please select a location",
-    "deleteSuccess": "Deleted address, {{name}}.",
+    "deleteSuccess": "Deleted map, {{name}}.",
+    "actions": "Map actions",
     "locationUnavailable": "Could not get your location. Check location permissions and try again.",
     "updateMapSequence": "Update Map Sequence",
     "createMapDescription": "Configure and add a new map to this territory.",
     "dragToReorder": "Drag and drop the cards to reorder the sequence"
   },
   "address": {
-    "address": "Address",
     "location": "Location",
     "coordinates": "Coordinates",
     "name": "Name",
@@ -263,7 +263,7 @@
     "filter": "Filter",
     "filterCount": "Filter · {{count}}",
     "filterTitle": "Filter addresses",
-    "filterStatus": "Status",
+    "status": "Status",
     "filterSearch": "Search household",
     "removeFloorsUnits": "Remove Floors or Units"
   },
@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Your session expired. Please sign in again — your offline edits are saved locally.",
     "discardedOps": "{{count}} edit(s) could not be saved and were discarded.",
-    "idbBlocked": "App update pending. Please close other open tabs to continue."
+    "idbBlocked": "App update pending. Please close other open tabs to continue.",
+    "pendingCount_one": "{{count}} change waiting to sync",
+    "pendingCount_other": "{{count}} changes waiting to sync",
+    "pendingDot": "Waiting to sync"
   },
   "assistant": {
     "title": "Mapper Assistant",

@@ -74,7 +74,7 @@ const TerritoryHeader = ({
 
   return (
     <m.div
-      className="sticky top-0 z-30 flex min-h-[44px] items-center justify-between gap-2 border-b border-border bg-background px-4 py-2 text-base text-foreground"
+      className="sticky top-0 z-30 flex min-h-[44px] flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2 text-base text-foreground"
       variants={fadeSlideDown}
       initial="hidden"
       animate="show"
@@ -135,7 +135,7 @@ const TerritoryHeader = ({
           </GenericDropdownButton>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {onGenerateLink && (
           <ComponentAuthorizer
             requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
@@ -169,7 +169,9 @@ const TerritoryHeader = ({
               aria-label={t("map.newMap", "New Map")}
             >
               <Plus className="size-4" />
-              {t("map.newMap", "New Map")}
+              <span className="hidden sm:inline">
+                {t("map.newMap", "New Map")}
+              </span>
             </Button>
           </ComponentAuthorizer>
         )}

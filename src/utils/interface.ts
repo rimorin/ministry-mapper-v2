@@ -436,6 +436,7 @@ export interface ChangeTerritoryDetailsModalProps
   territoryCode: string;
   territoryId: string;
   name: string | undefined;
+  onDelete: () => Promise<boolean>;
 }
 
 export interface UpdateCongregationOptionsModalProps {
@@ -664,6 +665,7 @@ export interface GenericDropdownButtonProps {
   variant?: string;
   size?: "sm" | "lg";
   drop?: DropDirection;
+  "aria-label"?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   children: React.ReactNode;
 }

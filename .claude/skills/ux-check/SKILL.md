@@ -5,7 +5,7 @@ description: Review a UI change in a real browser - screenshot each affected scr
 
 # UX check
 
-Setup is verify's browser step (`.claude/skills/verify/SKILL.md` §2, items 1–3): local backend up, `npm start` in the background, signed in. Stop the dev server at the end.
+Setup is verify's browser step (`.claude/skills/verify/SKILL.md` §2, items 1–4): local backend up, `npm start` in the background, signed in as a Riverside account, files saved under `.playwright-mcp/`.
 
 ## 1. Pick the screens
 

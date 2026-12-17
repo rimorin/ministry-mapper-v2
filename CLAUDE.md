@@ -5,11 +5,11 @@ React front end for Ministry Mapper (door-to-door ministry territory management)
 ## Working principles
 Summarised from Andrej Karpathy's guidelines (github.com/multica-ai/andrej-karpathy-skills). They bias toward caution over speed; for trivial tasks, use judgment.
 
-- **Think before coding.** State your assumptions. If several readings are possible, present them rather than picking one silently. If a simpler approach exists, say so.
+- **Think before coding.** State your assumptions. If several readings are possible, present them rather than picking one silently. If a simpler approach exists, say so. When the choice depends on how a library or platform behaves (PocketBase, Base UI, Motion, Tailwind, iOS or Android PWAs), check its docs or discussions before recommending, and name the source in one line.
 - **Simplicity first.** The minimum code that solves the problem — no speculative abstraction, no configurability nobody asked for, no handling for impossible cases. If 200 lines could be 50, rewrite it.
 - **Surgical changes.** Touch only what the request implies and match the surrounding style. Remove orphans your own change created; leave pre-existing dead code alone and mention it instead.
 - **Goal-driven.** Turn the task into a check you can run ("add validation" → "write tests for invalid inputs, then make them pass") and loop until it passes. For multi-step work, state the plan and how each step verifies.
-- **Finish what was asked.** When the user asks to build, fix or apply something, or approves a plan, carry it through: implement, run `verify` and `code-review`, then commit and push to the branch in use (a feature branch, or `staging` when working there) without asking again. Ask first only for force-pushes, anything on `master`, Coolify or production changes, deleting branches or data, and choices the request leaves open.
+- **Finish what was asked.** When the user asks to build, fix or apply something, or approves a plan, carry it through: implement, run `verify` and `code-review`, then commit and push to the branch in use (a feature branch, or `staging` when working there) without asking again. Pushing to `staging` is part of finishing, so never end with "Shall I push?". A screenshot or report of something broken is a request to fix it. Ask first only for force-pushes, anything on `master`, Coolify or production changes, deleting branches or data, and choices the request leaves open.
 - **No AI slop.** Write it lean the first time: no comments that restate the code or narrate the change, no defensive code for impossible states, no one-caller helpers, options or wrappers nobody asked for. `/tidy` is the clean-up pass for finished work.
 
 ## Stack and layout

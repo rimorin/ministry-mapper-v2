@@ -11,70 +11,48 @@ const getBadge = (text: string) => screen.getByText(badgeText(text));
 
 describe("AggregationBadge", () => {
   describe("color variants based on percentage", () => {
-    it("should show success (green) for 0-70%", () => {
+    it("should show neutral for 0-70%", () => {
       render(<AggregationBadge aggregate={50} />);
 
       const badge = getBadge("50%");
       expect(badge).toHaveAttribute("data-slot", "badge");
-      expect(badge).toHaveClass("bg-success", "text-success-foreground");
+      expect(badge).toHaveClass("bg-background", "text-foreground");
     });
 
-    it("should show success for exactly 70%", () => {
+    it("should show neutral for exactly 70%", () => {
       render(<AggregationBadge aggregate={70} />);
 
-      expect(getBadge("70%")).toHaveClass(
+      expect(getBadge("70%")).toHaveClass("bg-background", "text-foreground");
+    });
+
+    it("should show a green tint for 71-90%", () => {
+      render(<AggregationBadge aggregate={80} />);
+
+      expect(getBadge("80%")).toHaveClass("bg-success/10", "text-success");
+    });
+
+    it("should show a green tint for exactly 90%", () => {
+      render(<AggregationBadge aggregate={90} />);
+
+      expect(getBadge("90%")).toHaveClass("bg-success/10", "text-success");
+    });
+
+    it("should show solid green for 91-100%", () => {
+      render(<AggregationBadge aggregate={95} />);
+
+      expect(getBadge("95%")).toHaveClass(
         "bg-success",
         "text-success-foreground"
       );
     });
 
-    it("should show warning (yellow) for 71-90%", () => {
-      render(<AggregationBadge aggregate={80} />);
-
-      const badge = getBadge("80%");
-      expect(badge).toHaveClass("bg-warning", "text-warning-foreground");
-    });
-
-    it("should show warning for exactly 90%", () => {
-      render(<AggregationBadge aggregate={90} />);
-
-      expect(getBadge("90%")).toHaveClass(
-        "bg-warning",
-        "text-warning-foreground"
-      );
-    });
-
-    it("should show danger (red) for 91-100%", () => {
-      render(<AggregationBadge aggregate={95} />);
-
-      const badge = getBadge("95%");
-      expect(badge).toHaveClass("bg-destructive", "text-white");
-    });
-
-    it("should show danger for 100%", () => {
+    it("should show solid green for 100%", () => {
       render(<AggregationBadge aggregate={100} />);
 
-      expect(getBadge("100%")).toHaveClass("bg-destructive", "text-white");
-    });
-  });
-
-  describe("text styling", () => {
-    it("should pair warning badges with the warning foreground", () => {
-      render(<AggregationBadge aggregate={85} />);
-
-      expect(getBadge("85%")).toHaveClass("text-warning-foreground");
-    });
-
-    it("should not use the warning foreground for success badges", () => {
-      render(<AggregationBadge aggregate={50} />);
-
-      expect(getBadge("50%")).not.toHaveClass("text-warning-foreground");
-    });
-
-    it("should not use the warning foreground for danger badges", () => {
-      render(<AggregationBadge aggregate={95} />);
-
-      expect(getBadge("95%")).not.toHaveClass("text-warning-foreground");
+      expect(getBadge("100%")).toHaveClass(
+        "bg-success",
+        "text-success-foreground"
+      );
     });
   });
 
@@ -108,7 +86,7 @@ describe("AggregationBadge", () => {
     it("should display 0% when no aggregate provided", () => {
       render(<AggregationBadge />);
 
-      expect(getBadge("0%")).toHaveClass("bg-success");
+      expect(getBadge("0%")).toHaveClass("bg-background");
     });
   });
 
@@ -116,13 +94,13 @@ describe("AggregationBadge", () => {
     it("should handle edge case at 71%", () => {
       render(<AggregationBadge aggregate={71} />);
 
-      expect(getBadge("71%")).toHaveClass("bg-warning");
+      expect(getBadge("71%")).toHaveClass("bg-success/10");
     });
 
     it("should handle edge case at 91%", () => {
       render(<AggregationBadge aggregate={91} />);
 
-      expect(getBadge("91%")).toHaveClass("bg-destructive");
+      expect(getBadge("91%")).toHaveClass("bg-success");
     });
 
     it("shows the new percentage when the aggregate changes", async () => {
@@ -130,7 +108,7 @@ describe("AggregationBadge", () => {
       rerender(<AggregationBadge aggregate={95} />);
 
       expect(await screen.findByText(badgeText("95%"))).toHaveClass(
-        "bg-destructive"
+        "bg-success"
       );
     });
   });
