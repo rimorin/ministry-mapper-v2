@@ -209,14 +209,14 @@
     "invalidSequence": "Invalid sequence",
     "clickToSelectLocation": "Click to select location",
     "selectLocation": "Please select a location",
-    "deleteSuccess": "Deleted address, {{name}}.",
+    "deleteSuccess": "Deleted map, {{name}}.",
+    "actions": "Map actions",
     "locationUnavailable": "Could not get your location. Check location permissions and try again.",
     "updateMapSequence": "Update Map Sequence",
     "createMapDescription": "Configure and add a new map to this territory.",
     "dragToReorder": "Drag and drop the cards to reorder the sequence"
   },
   "address": {
-    "address": "Address",
     "location": "Location",
     "coordinates": "Coordinates",
     "name": "Name",

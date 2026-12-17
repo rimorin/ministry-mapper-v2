@@ -209,14 +209,14 @@
     "invalidSequence": "Secuencia inválida",
     "clickToSelectLocation": "Haz clic para seleccionar la ubicación",
     "selectLocation": "Por favor, selecciona una ubicación",
-    "deleteSuccess": "Dirección eliminada, {{name}}.",
+    "deleteSuccess": "Mapa eliminado, {{name}}.",
+    "actions": "Acciones del mapa",
     "locationUnavailable": "No se pudo obtener tu ubicación. Verifica los permisos de ubicación e inténtalo de nuevo.",
     "updateMapSequence": "Actualizar secuencia del mapa",
     "createMapDescription": "Configura y agrega un nuevo mapa a este territorio.",
     "dragToReorder": "Arrastra y suelta las tarjetas para reordenar la secuencia"
   },
   "address": {
-    "address": "Dirección",
     "location": "Ubicación",
     "coordinates": "Coordenadas",
     "name": "Nombre",

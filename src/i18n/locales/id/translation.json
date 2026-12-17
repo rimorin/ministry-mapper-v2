@@ -190,7 +190,6 @@
     "changeDetails": "Ubah Detail"
   },
   "address": {
-    "address": "Alamat",
     "location": "Lokasi",
     "coordinates": "Koordinat",
     "name": "Nama",
@@ -454,7 +453,8 @@
     "sequence": "Urutan",
     "invalidSequence": "Urutan tidak valid",
     "clickToSelectLocation": "Klik untuk memilih lokasi",
-    "deleteSuccess": "Alamat dihapus, {{name}}.",
+    "deleteSuccess": "Peta dihapus, {{name}}.",
+    "actions": "Tindakan peta",
     "locationUnavailable": "Tidak dapat memperoleh lokasi Anda. Periksa izin lokasi dan coba lagi.",
     "updateMapSequence": "Perbarui Urutan Peta",
     "sequencePlaceholder": "Ketik dan tekan Enter untuk menambahkan (mis., 1A, 1B, 301, 302)",

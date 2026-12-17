@@ -205,7 +205,8 @@
     "invalidSequence": "Urutan tidak sah",
     "clickToSelectLocation": "Klik untuk pilih lokasi",
     "selectLocation": "Sila pilih lokasi",
-    "deleteSuccess": "Alamat dipadam, {{name}}.",
+    "deleteSuccess": "Peta dipadam, {{name}}.",
+    "actions": "Tindakan peta",
     "locationUnavailable": "Tidak dapat memperoleh lokasi anda. Semak kebenaran lokasi dan cuba lagi.",
     "updateMapSequence": "Kemas Kini Urutan Peta",
     "sequencePlaceholder": "Taip dan tekan Enter untuk menambah (cth., 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "Seret dan lepaskan kad untuk menyusun semula urutan"
   },
   "address": {
-    "address": "Alamat",
     "location": "Lokasi",
     "coordinates": "Koordinat",
     "name": "Nama",

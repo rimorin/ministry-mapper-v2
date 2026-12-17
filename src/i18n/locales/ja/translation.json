@@ -203,7 +203,8 @@
     "sequence": "順序",
     "invalidSequence": "無効な順序",
     "clickToSelectLocation": "クリックして位置選択",
-    "deleteSuccess": "住所が削除されました, {{name}}.",
+    "deleteSuccess": "マップが削除されました, {{name}}.",
+    "actions": "マップの操作",
     "locationUnavailable": "位置情報を取得できませんでした。位置情報の権限を確認してもう一度お試しください。",
     "updateMapSequence": "マップ順序の更新",
     "sequencePlaceholder": "入力してEnterキーを押して追加 (例: 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "カードをドラッグ＆ドロップして順序を並べ替えます"
   },
   "address": {
-    "address": "住所",
     "location": "位置",
     "coordinates": "座標",
     "name": "名前",

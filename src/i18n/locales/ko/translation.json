@@ -203,7 +203,8 @@
     "sequence": "순서",
     "invalidSequence": "잘못된 순서",
     "clickToSelectLocation": "위치 선택하려면 클릭",
-    "deleteSuccess": "주소가 삭제되었습니다, {{name}}.",
+    "deleteSuccess": "맵이 삭제되었습니다, {{name}}.",
+    "actions": "맵 작업",
     "locationUnavailable": "위치 정보를 가져올 수 없습니다. 위치 권한을 확인한 후 다시 시도해주세요.",
     "updateMapSequence": "맵 순서 업데이트",
     "sequencePlaceholder": "입력 후 Enter를 눌러 추가 (예: 1A, 1B, 301, 302)",
@@ -216,7 +217,6 @@
     "dragToReorder": "카드를 드래그 앤 드롭하여 순서를 변경하세요"
   },
   "address": {
-    "address": "주소",
     "location": "위치",
     "coordinates": "좌표",
     "name": "이름",

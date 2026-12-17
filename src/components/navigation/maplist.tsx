@@ -7,7 +7,6 @@ import {
 } from "../../utils/constants";
 import AssignmentButtonGroup from "./assignmentbtn";
 import MessageButtonGroup from "./messagebtn";
-import ComponentAuthorizer from "./authorizer";
 import MainTable from "../table/map";
 import { NextAddressSlotContext } from "../table/nextavailable";
 import AddressFilterPopover from "./addressfilter";
@@ -38,6 +37,11 @@ import {
   GenericDropdownSeparator
 } from "./dropdownbutton";
 import {
+  DropdownMenuGroup,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem
+} from "@/components/ui/dropdown-menu";
+import {
   Navigation2,
   MapPin,
   FolderInput,
@@ -51,6 +55,7 @@ import {
   ListFilter,
   LocateFixed,
   Check,
+  Ellipsis,
   LayoutGrid,
   Map as MapIcon
 } from "lucide-react";
@@ -107,6 +112,9 @@ function MapRow({
   const activeFilterCount = countAddressFilters(addressFilter);
   const [nextSlot, setNextSlot] = useState<HTMLElement | null>(null);
   const [isRemovingLayout, setIsRemovingLayout] = useState(false);
+  const canEditMap =
+    userAccessLevel === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
+  const currentView = mapViews.get(mapId) ? "map" : "list";
   const toolbarRef = useRef<HTMLDivElement>(null);
   const canScrollToolbar = useCanScrollRight(toolbarRef);
   // Done is narrower than the menu it replaces, so the toolbar is pinned to
@@ -182,6 +190,7 @@ function MapRow({
                 <GenericButton
                   size="sm"
                   variant="outline"
+                  className="hidden sm:inline-flex"
                   onClick={() => handleToggleMapView(mapId)}
                   label={
                     <span className="flex items-center gap-1.5">
@@ -190,11 +199,9 @@ function MapRow({
                       ) : (
                         <MapIcon className="size-3.5" />
                       )}
-                      <span className="sr-only sm:not-sr-only">
-                        {mapViews.get(mapId)
-                          ? t("navigation.listView", "List View")
-                          : t("navigation.mapView", "Map View")}
-                      </span>
+                      {mapViews.get(mapId)
+                        ? t("navigation.listView", "List View")
+                        : t("navigation.mapView", "Map View")}
                     </span>
                   }
                 />
@@ -210,13 +217,12 @@ function MapRow({
               <GenericButton
                 size="sm"
                 variant="outline"
+                className="hidden sm:inline-flex"
                 onClick={() => handleShowGetLocation(addressElement)}
                 label={
                   <span className="flex items-center gap-1.5">
                     <Navigation2 className="size-3.5" />
-                    <span className="sr-only sm:not-sr-only">
-                      {t("navigation.direction", "Direction")}
-                    </span>
+                    {t("navigation.direction", "Direction")}
                   </span>
                 }
               />
@@ -244,125 +250,151 @@ function MapRow({
                   </Button>
                 }
               />
-              <ComponentAuthorizer
-                requiredPermission={USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE}
-                userPermission={userAccessLevel}
-              >
-                {/* Done takes the menu's place, so it appears where the menu
-                    was opened instead of off-screen at the toolbar's start. */}
-                {isRemovingLayout ? (
-                  <Button
-                    size="sm"
-                    autoFocus
-                    onClick={() => setIsRemovingLayout(false)}
-                  >
-                    <Check className="size-3.5" />
-                    {t("common.done", "Done")}
-                  </Button>
-                ) : (
-                  <GenericDropdownButton
-                    align="end"
-                    variant="outline"
-                    size="sm"
-                    label={
-                      <>
-                        {processingMap.isProcessing &&
-                          processingMap.mapId === mapId && (
-                            <>
-                              <Spinner
-                                data-icon="inline-start"
-                                aria-hidden="true"
-                              />{" "}
-                            </>
-                          )}{" "}
-                        {t("address.address", "Address")}
-                      </>
-                    }
-                    drop={dropDirections[mapId]}
-                    onClick={(e) => handleDropdownDirection(e, mapId)}
-                  >
-                    <GenericDropdownItem
-                      icon={<MapPin className="size-4" />}
-                      onClick={() =>
-                        handleShowChangeLocation(
-                          mapId,
-                          mapName,
-                          addressElement.coordinates
-                        )
-                      }
+              {/* Done takes the menu's place, so it appears where the menu
+                  was opened instead of off-screen at the toolbar's start. */}
+              {isRemovingLayout ? (
+                <Button
+                  size="sm"
+                  autoFocus
+                  onClick={() => setIsRemovingLayout(false)}
+                >
+                  <Check className="size-3.5" />
+                  {t("common.done", "Done")}
+                </Button>
+              ) : (
+                // On a phone the view switch and Direction live here instead
+                // of in the toolbar, so the menu is offered to every role.
+                <GenericDropdownButton
+                  align="end"
+                  variant="outline"
+                  size="sm"
+                  className={cn("m-1", !canEditMap && "sm:hidden")}
+                  aria-label={t("map.actions", "Map actions")}
+                  label={
+                    processingMap.isProcessing &&
+                    processingMap.mapId === mapId ? (
+                      <Spinner aria-hidden="true" />
+                    ) : (
+                      <Ellipsis />
+                    )
+                  }
+                  drop={dropDirections[mapId]}
+                  onClick={(e) => handleDropdownDirection(e, mapId)}
+                >
+                  {mapType === TERRITORY_TYPES.SINGLE_STORY && (
+                    <DropdownMenuRadioGroup
+                      className="sm:hidden"
+                      value={currentView}
+                      // Base UI reports a tap on the ticked view as well.
+                      onValueChange={(view) => {
+                        if (view !== currentView) handleToggleMapView(mapId);
+                      }}
                     >
-                      {t("address.changeLocation", "Change Location")}
+                      <DropdownMenuRadioItem value="list" closeOnClick>
+                        <LayoutGrid className="text-muted-foreground" />
+                        {t("navigation.listView", "List View")}
+                      </DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="map" closeOnClick>
+                        <MapIcon className="text-muted-foreground" />
+                        {t("navigation.mapView", "Map View")}
+                      </DropdownMenuRadioItem>
+                      <GenericDropdownSeparator />
+                    </DropdownMenuRadioGroup>
+                  )}
+                  <DropdownMenuGroup className="sm:hidden">
+                    <GenericDropdownItem
+                      icon={<Navigation2 className="size-4" />}
+                      onClick={() => handleShowGetLocation(addressElement)}
+                    >
+                      {t("navigation.direction", "Direction")}
                     </GenericDropdownItem>
+                    {canEditMap && <GenericDropdownSeparator />}
+                  </DropdownMenuGroup>
+                  {canEditMap && (
+                    <>
+                      <GenericDropdownItem
+                        icon={<MapPin className="size-4" />}
+                        onClick={() =>
+                          handleShowChangeLocation(
+                            mapId,
+                            mapName,
+                            addressElement.coordinates
+                          )
+                        }
+                      >
+                        {t("address.changeLocation", "Change Location")}
+                      </GenericDropdownItem>
 
-                    <GenericDropdownItem
-                      icon={<FolderInput className="size-4" />}
-                      onClick={() => handleChangeTerritory(mapId, mapName)}
-                    >
-                      {t("address.changeTerritory", "Change Territory")}
-                    </GenericDropdownItem>
-                    <GenericDropdownItem
-                      icon={<ArrowUpDown className="size-4" />}
-                      onClick={() => handleSequenceUpdate(mapId)}
-                    >
-                      {t("address.changeSequence", "Change Sequence")}
-                    </GenericDropdownItem>
-                    <GenericDropdownItem
-                      icon={<Pencil className="size-4" />}
-                      onClick={() => handleShowChangeName(mapId, mapName)}
-                    >
-                      {t("address.changeName", "Rename")}
-                    </GenericDropdownItem>
-                    <GenericDropdownItem
-                      icon={<Plus className="size-4" />}
-                      onClick={() => handleShowAddUnit(mapId, addressElement)}
-                    >
-                      {mapType === TERRITORY_TYPES.SINGLE_STORY
-                        ? t("address.addProperty", "Add Property Nos.")
-                        : t("address.addUnit", "Add Unit Nos.")}
-                    </GenericDropdownItem>
-                    {(!mapType ||
-                      mapType === TERRITORY_TYPES.MULTIPLE_STORIES) && (
-                      <>
-                        <GenericDropdownItem
-                          icon={<ChevronUp className="size-4" />}
-                          onClick={() => handleAddHigherFloor(mapId)}
-                        >
-                          {t("address.addHigherFloor", "Add Higher Floor")}
-                        </GenericDropdownItem>
-                        <GenericDropdownItem
-                          icon={<ChevronDown className="size-4" />}
-                          onClick={() => handleAddLowerFloor(mapId)}
-                        >
-                          {t("address.addLowerFloor", "Add Lower Floor")}
-                        </GenericDropdownItem>
-                        <GenericDropdownItem
-                          icon={<Trash2 className="size-4" />}
-                          onClick={() => setIsRemovingLayout(true)}
-                        >
-                          {t(
-                            "address.removeFloorsUnits",
-                            "Remove Floors or Units"
-                          )}
-                        </GenericDropdownItem>
-                      </>
-                    )}
-                    <GenericDropdownSeparator />
-                    <GenericDropdownItem
-                      icon={<RotateCcw className="size-4" />}
-                      onClick={() => handleResetMap(mapId, mapName)}
-                    >
-                      {t("address.resetStatus", "Reset Status")}
-                    </GenericDropdownItem>
-                    <GenericDropdownItem
-                      icon={<Trash2 className="size-4" />}
-                      variant="destructive"
-                      onClick={() => handleDeleteMap(mapId, mapName)}
-                    >
-                      {t("address.delete", "Delete")}
-                    </GenericDropdownItem>
-                  </GenericDropdownButton>
-                )}
-              </ComponentAuthorizer>
+                      <GenericDropdownItem
+                        icon={<FolderInput className="size-4" />}
+                        onClick={() => handleChangeTerritory(mapId, mapName)}
+                      >
+                        {t("address.changeTerritory", "Change Territory")}
+                      </GenericDropdownItem>
+                      <GenericDropdownItem
+                        icon={<ArrowUpDown className="size-4" />}
+                        onClick={() => handleSequenceUpdate(mapId)}
+                      >
+                        {t("address.changeSequence", "Change Sequence")}
+                      </GenericDropdownItem>
+                      <GenericDropdownItem
+                        icon={<Pencil className="size-4" />}
+                        onClick={() => handleShowChangeName(mapId, mapName)}
+                      >
+                        {t("address.changeName", "Rename")}
+                      </GenericDropdownItem>
+                      <GenericDropdownItem
+                        icon={<Plus className="size-4" />}
+                        onClick={() => handleShowAddUnit(mapId, addressElement)}
+                      >
+                        {mapType === TERRITORY_TYPES.SINGLE_STORY
+                          ? t("address.addProperty", "Add Property Nos.")
+                          : t("address.addUnit", "Add Unit Nos.")}
+                      </GenericDropdownItem>
+                      {(!mapType ||
+                        mapType === TERRITORY_TYPES.MULTIPLE_STORIES) && (
+                        <>
+                          <GenericDropdownItem
+                            icon={<ChevronUp className="size-4" />}
+                            onClick={() => handleAddHigherFloor(mapId)}
+                          >
+                            {t("address.addHigherFloor", "Add Higher Floor")}
+                          </GenericDropdownItem>
+                          <GenericDropdownItem
+                            icon={<ChevronDown className="size-4" />}
+                            onClick={() => handleAddLowerFloor(mapId)}
+                          >
+                            {t("address.addLowerFloor", "Add Lower Floor")}
+                          </GenericDropdownItem>
+                          <GenericDropdownItem
+                            icon={<Trash2 className="size-4" />}
+                            onClick={() => setIsRemovingLayout(true)}
+                          >
+                            {t(
+                              "address.removeFloorsUnits",
+                              "Remove Floors or Units"
+                            )}
+                          </GenericDropdownItem>
+                        </>
+                      )}
+                      <GenericDropdownSeparator />
+                      <GenericDropdownItem
+                        icon={<RotateCcw className="size-4" />}
+                        onClick={() => handleResetMap(mapId, mapName)}
+                      >
+                        {t("address.resetStatus", "Reset Status")}
+                      </GenericDropdownItem>
+                      <GenericDropdownItem
+                        icon={<Trash2 className="size-4" />}
+                        variant="destructive"
+                        onClick={() => handleDeleteMap(mapId, mapName)}
+                      >
+                        {t("address.delete", "Delete")}
+                      </GenericDropdownItem>
+                    </>
+                  )}
+                </GenericDropdownButton>
+              )}
               <span ref={setNextSlot} className="contents" />
             </div>
             <div
