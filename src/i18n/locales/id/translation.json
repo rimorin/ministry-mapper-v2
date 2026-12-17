@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Sesi Anda telah berakhir. Silakan masuk lagi — edit offline Anda tersimpan secara lokal.",
     "discardedOps": "{{count}} edit tidak dapat disimpan dan telah dibuang.",
-    "idbBlocked": "Pembaruan aplikasi tertunda. Silakan tutup tab lain yang masih terbuka untuk melanjutkan."
+    "idbBlocked": "Pembaruan aplikasi tertunda. Silakan tutup tab lain yang masih terbuka untuk melanjutkan.",
+    "pendingCount_one": "{{count}} perubahan menunggu disinkronkan",
+    "pendingCount_other": "{{count}} perubahan menunggu disinkronkan",
+    "pendingDot": "Menunggu disinkronkan"
   },
   "assistant": {
     "title": "Asisten Mapper",

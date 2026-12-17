@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Sesi anda telah tamat tempoh. Sila log masuk semula — suntingan luar talian anda disimpan secara setempat.",
     "discardedOps": "{{count}} suntingan tidak dapat disimpan dan telah dibuang.",
-    "idbBlocked": "Kemas kini aplikasi sedang menunggu. Sila tutup tab lain yang masih terbuka untuk meneruskan."
+    "idbBlocked": "Kemas kini aplikasi sedang menunggu. Sila tutup tab lain yang masih terbuka untuk meneruskan.",
+    "pendingCount_one": "{{count}} perubahan menunggu untuk disegerakkan",
+    "pendingCount_other": "{{count}} perubahan menunggu untuk disegerakkan",
+    "pendingDot": "Menunggu untuk disegerakkan"
   },
   "assistant": {
     "title": "Pembantu Mapper",

@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "セッションの有効期限が切れました。もう一度サインインしてください。オフラインでの編集はローカルに保存されています。",
     "discardedOps": "{{count}} 件の編集は保存できず、破棄されました。",
-    "idbBlocked": "アプリの更新待ちです。続行するには他の開いているタブを閉じてください。"
+    "idbBlocked": "アプリの更新待ちです。続行するには他の開いているタブを閉じてください。",
+    "pendingCount_one": "{{count}} 件の変更が同期待ちです",
+    "pendingCount_other": "{{count}} 件の変更が同期待ちです",
+    "pendingDot": "同期待ち"
   },
   "assistant": {
     "title": "Mapper アシスタント",

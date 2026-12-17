@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Your session expired. Please sign in again — your offline edits are saved locally.",
     "discardedOps": "{{count}} edit(s) could not be saved and were discarded.",
-    "idbBlocked": "App update pending. Please close other open tabs to continue."
+    "idbBlocked": "App update pending. Please close other open tabs to continue.",
+    "pendingCount_one": "{{count}} change waiting to sync",
+    "pendingCount_other": "{{count}} changes waiting to sync",
+    "pendingDot": "Waiting to sync"
   },
   "assistant": {
     "title": "Mapper Assistant",

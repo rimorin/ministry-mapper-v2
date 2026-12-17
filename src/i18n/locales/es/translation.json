@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "Tu sesión expiró. Vuelve a iniciar sesión; tus ediciones sin conexión se guardaron localmente.",
     "discardedOps": "No se pudieron guardar {{count}} edición(es) y se descartaron.",
-    "idbBlocked": "Hay una actualización pendiente de la aplicación. Cierra las otras pestañas abiertas para continuar."
+    "idbBlocked": "Hay una actualización pendiente de la aplicación. Cierra las otras pestañas abiertas para continuar.",
+    "pendingCount_one": "{{count}} cambio pendiente de sincronizar",
+    "pendingCount_other": "{{count}} cambios pendientes de sincronizar",
+    "pendingDot": "Pendiente de sincronizar"
   },
   "assistant": {
     "title": "Asistente de Mapper",

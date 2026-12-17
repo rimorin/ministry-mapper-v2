@@ -676,7 +676,10 @@
   "smartSync": {
     "authExpired": "您的会话已过期。请重新登录——您的离线编辑已保存在本地。",
     "discardedOps": "有 {{count}} 项编辑无法保存，已被丢弃。",
-    "idbBlocked": "应用更新待完成。请关闭其他打开的标签页后继续。"
+    "idbBlocked": "应用更新待完成。请关闭其他打开的标签页后继续。",
+    "pendingCount_one": "{{count}} 项更改等待同步",
+    "pendingCount_other": "{{count}} 项更改等待同步",
+    "pendingDot": "等待同步"
   },
   "assistant": {
     "title": "Mapper 助手",

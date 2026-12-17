@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Ban, X, StickyNote } from "lucide-react";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
@@ -99,12 +100,16 @@ const AddressStatus = (props: unitProps) => {
 export default AddressStatus;
 
 // Info blue, not orange: orange already means "not home" on the same cell.
-export const PendingSyncDot = () => (
-  <span
-    aria-label="pending smart sync"
-    className="pointer-events-none absolute top-[3px] right-[3px] size-[7px] rounded-full bg-info"
-  />
-);
+export const PendingSyncDot = () => {
+  const { t } = useTranslation();
+  return (
+    <span
+      role="img"
+      aria-label={t("smartSync.pendingDot", "Waiting to sync")}
+      className="pointer-events-none absolute top-[3px] right-[3px] size-[7px] rounded-full bg-info"
+    />
+  );
+};
 
 const TINT: Record<string, string> = {
   [STATUS_CODES.DEFAULT]: "bg-status-notdone/20",

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { useTranslation } from "react-i18next";
 
 interface PendingBadgeProps {
   count: number;
@@ -7,6 +8,14 @@ interface PendingBadgeProps {
 }
 
 export default function PendingBadge({ count, className }: PendingBadgeProps) {
+  const { t } = useTranslation();
+  const label = t(
+    "smartSync.pendingCount",
+    "{{count}} changes waiting to sync",
+    {
+      count
+    }
+  );
   return (
     <Badge
       variant="outline"
@@ -14,10 +23,11 @@ export default function PendingBadge({ count, className }: PendingBadgeProps) {
         "gap-[5px] text-sm tabular-nums text-warning border-transparent [animation:status-pulse_2s_ease-in-out_infinite] motion-reduce:[animation:none]",
         className
       )}
-      title={`${count} pending sync${count > 1 ? "s" : ""}`}
+      title={label}
     >
       <span aria-hidden="true">📤</span>
-      {count}
+      <span aria-hidden="true">{count}</span>
+      <span className="sr-only">{label}</span>
     </Badge>
   );
 }
