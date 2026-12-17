@@ -12,7 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { STATUS_TILE_CLASS, useStatusOptions } from "../form/statusoptions";
+import {
+  STATUS_TILE_CLASS,
+  STATUS_TILE_LABEL_CLASS,
+  useStatusOptions
+} from "../form/statusoptions";
 import type { AddressFilter, HHOptionProps } from "../../utils/interface";
 import {
   countAddressFilters,
@@ -99,7 +103,7 @@ const AddressFilterPopover = ({
         </div>
         <div className="flex flex-col gap-1.5">
           <span className={groupLabelClass}>
-            {t("address.filterStatus", "Status")}
+            {t("address.status", "Status")}
           </span>
           <ToggleGroup
             multiple
@@ -116,9 +120,7 @@ const AddressFilterPopover = ({
                 className={cn(STATUS_TILE_CLASS, pressedClass)}
               >
                 {icon}
-                <span className="text-xs font-medium leading-tight whitespace-normal text-center">
-                  {label}
-                </span>
+                <span className={STATUS_TILE_LABEL_CLASS}>{label}</span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

@@ -263,7 +263,6 @@
     "filter": "Filter",
     "filterCount": "Filter · {{count}}",
     "filterTitle": "Filter addresses",
-    "filterStatus": "Status",
     "status": "Status",
     "filterSearch": "Search household",
     "removeFloorsUnits": "Remove Floors or Units"

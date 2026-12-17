@@ -4,6 +4,9 @@ import { cn } from "@/lib/utils";
 import { aggregateBadgeProp } from "../../utils/interface";
 import useAnimatedCounter from "../../hooks/useAnimatedCounter";
 
+export const progressLevel = (aggregate: number) =>
+  aggregate > 90 ? "high" : aggregate > 70 ? "medium" : "low";
+
 const AggregationBadge = ({
   aggregate = 0,
   width,
@@ -11,7 +14,7 @@ const AggregationBadge = ({
   size = "md"
 }: aggregateBadgeProp) => {
   const displayed = useAnimatedCounter(aggregate);
-  const progress = aggregate > 90 ? "high" : aggregate > 70 ? "medium" : "low";
+  const progress = progressLevel(aggregate);
   const defaultWidth =
     size === "sm" ? "2.5rem" : size === "lg" ? "3.5rem" : "3rem";
 

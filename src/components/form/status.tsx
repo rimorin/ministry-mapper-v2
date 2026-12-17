@@ -4,7 +4,11 @@ import { springPop } from "@/lib/motion";
 import type { FormProps } from "../../utils/interface";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { STATUS_TILE_CLASS, useStatusOptions } from "./statusoptions";
+import {
+  STATUS_TILE_CLASS,
+  STATUS_TILE_LABEL_CLASS,
+  useStatusOptions
+} from "./statusoptions";
 
 interface HHStatusFieldProps extends FormProps {
   nhcount?: string;
@@ -37,11 +41,7 @@ const HHStatusField = ({
             key={value}
             value={value}
             aria-label={label}
-            className={cn(
-              STATUS_TILE_CLASS,
-              "pt-3.5 group-data-[spacing=0]/toggle-group:px-1",
-              pressedClass
-            )}
+            className={cn(STATUS_TILE_CLASS, "pt-3.5", pressedClass)}
           >
             <m.span
               className="inline-flex"
@@ -50,9 +50,7 @@ const HHStatusField = ({
             >
               {icon}
             </m.span>
-            <span className="text-xs font-medium leading-tight whitespace-normal text-center">
-              {label}
-            </span>
+            <span className={STATUS_TILE_LABEL_CLASS}>{label}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

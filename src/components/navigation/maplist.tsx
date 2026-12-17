@@ -114,7 +114,7 @@ function MapRow({
   const [isRemovingLayout, setIsRemovingLayout] = useState(false);
   const canEditMap =
     userAccessLevel === USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE;
-  const currentView = mapViews.get(mapId) ? "map" : "list";
+  const isMapView = !!mapViews.get(mapId);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const canScrollToolbar = useCanScrollRight(toolbarRef);
   // Done is narrower than the menu it replaces, so the toolbar is pinned to
@@ -194,12 +194,12 @@ function MapRow({
                   onClick={() => handleToggleMapView(mapId)}
                   label={
                     <span className="flex items-center gap-1.5">
-                      {mapViews.get(mapId) ? (
+                      {isMapView ? (
                         <LayoutGrid className="size-3.5" />
                       ) : (
                         <MapIcon className="size-3.5" />
                       )}
-                      {mapViews.get(mapId)
+                      {isMapView
                         ? t("navigation.listView", "List View")
                         : t("navigation.mapView", "Map View")}
                     </span>
@@ -284,10 +284,11 @@ function MapRow({
                   {mapType === TERRITORY_TYPES.SINGLE_STORY && (
                     <DropdownMenuRadioGroup
                       className="sm:hidden"
-                      value={currentView}
+                      value={isMapView ? "map" : "list"}
                       // Base UI reports a tap on the ticked view as well.
                       onValueChange={(view) => {
-                        if (view !== currentView) handleToggleMapView(mapId);
+                        if ((view === "map") !== isMapView)
+                          handleToggleMapView(mapId);
                       }}
                     >
                       <DropdownMenuRadioItem value="list" closeOnClick>
@@ -426,7 +427,7 @@ function MapRow({
             }}
           >
             <MainTable
-              mapView={mapViews.get(mapId)}
+              mapView={isMapView}
               showLayoutControls={isRemovingLayout}
               filter={addressFilter}
               key={`table-${mapId}`}

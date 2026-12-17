@@ -263,7 +263,6 @@
     "filter": "Filtrar",
     "filterCount": "Filtrar · {{count}}",
     "filterTitle": "Filtrar direcciones",
-    "filterStatus": "Estado",
     "status": "Estado",
     "filterSearch": "Buscar hogar",
     "removeFloorsUnits": "Quitar pisos o unidades"

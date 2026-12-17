@@ -263,7 +263,6 @@
     "filter": "필터",
     "filterCount": "필터 · {{count}}",
     "filterTitle": "주소 필터",
-    "filterStatus": "상태",
     "status": "상태",
     "filterSearch": "가구 검색",
     "removeFloorsUnits": "층 또는 세대 삭제"

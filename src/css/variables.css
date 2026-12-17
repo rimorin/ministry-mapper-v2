@@ -17,9 +17,8 @@
   --mm-marker-selected-gap: var(--mm-marker-surface);
   --mm-marker-label-bg: rgba(0, 0, 0, 0.5);
 
-  /* Territory progress on the map: the progress badge's foreground and success
-     at their light values, pinned because the pill stays white. */
-  --mm-progress-ink: oklch(0.145 0 0);
+  /* Territory progress on the map: success at its light value, pinned because
+     the pill stays white. */
   --mm-progress-done: oklch(44.8% 0.119 151.328); /* green-800 */
 
   /* Brand semantic colours (no matching shadcn token) */

@@ -21,6 +21,7 @@ import useGeolocation from "../../hooks/useGeolocation";
 import { useTranslation } from "react-i18next";
 import { ThemedTileLayer } from "../map/themedtilelayer";
 import UnboundedTerritories from "./unboundedterritories";
+import { progressLevel } from "./aggrbadge";
 import "leaflet/dist/leaflet.css";
 import escapeHtml from "../../utils/helpers/escapehtml";
 
@@ -48,12 +49,10 @@ const getColorForTerritory = (index: number, total: number) => {
 
 const PILL_WHITE = "rgba(255, 255, 255, 0.95)";
 
-const getProgressColors = (aggregate: number) => {
-  if (aggregate > 90)
-    return { text: "#ffffff", fill: "var(--mm-progress-done)" };
-  if (aggregate > 70)
-    return { text: "var(--mm-progress-done)", fill: PILL_WHITE };
-  return { text: "var(--mm-progress-ink)", fill: PILL_WHITE };
+const PROGRESS_COLORS = {
+  high: { text: "var(--mm-marker-surface)", fill: "var(--mm-progress-done)" },
+  medium: { text: "var(--mm-progress-done)", fill: PILL_WHITE },
+  low: { text: "var(--mm-marker-ink)", fill: PILL_WHITE }
 };
 
 const calculateFontSize = (
@@ -105,7 +104,7 @@ const createLabelIcon = (
   const percentSize = isSelected
     ? Math.min(percentFontSize * 1.1, 14)
     : percentFontSize;
-  const progress = getProgressColors(territory.aggregates || 0);
+  const progress = PROGRESS_COLORS[progressLevel(territory.aggregates || 0)];
 
   return L.divIcon({
     className: "territory-label-icon",

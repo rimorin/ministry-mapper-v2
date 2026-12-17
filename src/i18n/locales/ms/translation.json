@@ -263,7 +263,6 @@
     "filter": "Tapis",
     "filterCount": "Tapis · {{count}}",
     "filterTitle": "Tapis alamat",
-    "filterStatus": "Status",
     "status": "Status",
     "filterSearch": "Cari isi rumah",
     "removeFloorsUnits": "Padam tingkat atau unit"

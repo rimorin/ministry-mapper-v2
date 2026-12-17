@@ -263,7 +263,6 @@
     "filter": "絞り込み",
     "filterCount": "絞り込み · {{count}}",
     "filterTitle": "住所を絞り込む",
-    "filterStatus": "ステータス",
     "status": "ステータス",
     "filterSearch": "世帯を検索",
     "removeFloorsUnits": "階またはユニットを削除"
