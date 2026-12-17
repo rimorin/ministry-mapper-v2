@@ -217,7 +217,7 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
       {!isWithinProximity && distanceToDestination !== null && (
         <CustomControl position="bottomright">
           {routeInfo ? (
-            <div className="bg-white dark:bg-zinc-900 rounded-full border shadow-md px-4 py-2 flex items-center gap-2">
+            <div className="bg-card text-card-foreground rounded-full border shadow-md px-4 py-2 flex items-center gap-2">
               {travelMode === "DRIVING" ? (
                 <Car className="size-4 text-muted-foreground shrink-0" />
               ) : (
@@ -232,7 +232,7 @@ const DirectionsMap = ({ coordinates }: DirectionsMapProps) => {
               </span>
             </div>
           ) : (
-            <div className="bg-white dark:bg-zinc-900 rounded-full border shadow-md px-4 py-2 flex items-center gap-2">
+            <div className="bg-card text-card-foreground rounded-full border shadow-md px-4 py-2 flex items-center gap-2">
               <Spinner
                 aria-label={t(
                   "navigation.updatingLocation",
