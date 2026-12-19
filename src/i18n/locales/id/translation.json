@@ -497,7 +497,6 @@
     "name": "Ministry Mapper"
   },
   "table": {
-    "levelUnit": "lantai/unit",
     "deleteFloor": "Hapus lantai",
     "deleteUnit": "Hapus unit"
   },

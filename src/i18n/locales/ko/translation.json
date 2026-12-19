@@ -497,7 +497,6 @@
     "name": "Ministry Mapper"
   },
   "table": {
-    "levelUnit": "층/단위",
     "deleteFloor": "층 삭제",
     "deleteUnit": "세대 삭제"
   },

@@ -497,7 +497,6 @@
     "name": "Ministry Mapper"
   },
   "table": {
-    "levelUnit": "மாடி/அலகு",
     "deleteFloor": "தளத்தை அழி",
     "deleteUnit": "அலகை அழி"
   },

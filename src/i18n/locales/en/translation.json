@@ -497,7 +497,6 @@
     "name": "Ministry Mapper"
   },
   "table": {
-    "levelUnit": "lvl/unit",
     "deleteFloor": "Delete floor",
     "deleteUnit": "Delete unit"
   },
