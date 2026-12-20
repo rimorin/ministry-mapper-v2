@@ -232,22 +232,22 @@ const UpdateUnitStatus = NiceModal.create(
         >
           {/* Hidden focus trap: FloatingFocusManager focuses this instead of the first toggle */}
           <span ref={focusTrapRef} tabIndex={-1} inert className="sr-only" />
-          <ModalUnitTitle
-            unit={unitNumber}
-            floor={unitDetails?.floor || MIN_START_FLOOR}
-            type={addressType}
-            name={addressName}
-          />
-          <HHStatusField
-            handleGroupChange={handleStatusChange}
-            changeValue={unitStatus}
-            nhcount={isNotHome ? hhNhcount : undefined}
-          />
           <form
             onSubmit={handleSubmitClick}
             className="flex min-h-0 flex-1 flex-col gap-3"
           >
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-1">
+              <ModalUnitTitle
+                unit={unitNumber}
+                floor={unitDetails?.floor || MIN_START_FLOOR}
+                type={addressType}
+                name={addressName}
+              />
+              <HHStatusField
+                handleGroupChange={handleStatusChange}
+                changeValue={unitStatus}
+                nhcount={isNotHome ? hhNhcount : undefined}
+              />
               {isDnc && (
                 <DncDateField
                   changeDate={hhDnctime}
@@ -295,12 +295,10 @@ const UpdateUnitStatus = NiceModal.create(
                   "Property notes only. No personal information."
                 )}
               />
-            </div>
-            <div className="flex flex-col gap-2 pt-1">
               {unitDetails?.updated && unitDetails?.updatedBy && (
                 <button
                   type="button"
-                  className="self-center text-xs text-muted-foreground"
+                  className="mt-auto self-center text-xs text-muted-foreground"
                   aria-pressed={showFullDate}
                   onClick={() => setShowFullDate(!showFullDate)}
                 >
@@ -326,24 +324,6 @@ const UpdateUnitStatus = NiceModal.create(
                       )}
                 </button>
               )}
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="h-11 flex-1"
-                  onClick={() => modal.hide()}
-                >
-                  {t("common.cancel")}
-                </Button>
-                <ComponentAuthorizer
-                  requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
-                  userPermission={policy.userRole}
-                >
-                  <SubmitButton className="h-11 flex-1" pending={isSaving}>
-                    {t("common.save")}
-                  </SubmitButton>
-                </ComponentAuthorizer>
-              </div>
               {isSingleStory && (
                 <ComponentAuthorizer
                   requiredPermission={USER_ACCESS_LEVELS.TERRITORY_SERVANT.CODE}
@@ -362,6 +342,24 @@ const UpdateUnitStatus = NiceModal.create(
                   </>
                 </ComponentAuthorizer>
               )}
+            </div>
+            <div className="flex gap-2 pt-1">
+              <Button
+                variant="outline"
+                type="button"
+                className="h-11 flex-1"
+                onClick={() => modal.hide()}
+              >
+                {t("common.cancel")}
+              </Button>
+              <ComponentAuthorizer
+                requiredPermission={USER_ACCESS_LEVELS.CONDUCTOR.CODE}
+                userPermission={policy.userRole}
+              >
+                <SubmitButton className="h-11 flex-1" pending={isSaving}>
+                  {t("common.save")}
+                </SubmitButton>
+              </ComponentAuthorizer>
             </div>
           </form>
         </ResponsiveDialogContent>
