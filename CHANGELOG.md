@@ -1,3 +1,9 @@
+## [2.24.4](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.3...v2.24.4) (2026-12-20)
+
+### Bug Fixes
+
+* keep the notes box in view above a small phone's keyboard ([2962594](https://github.com/rimorin/ministry-mapper-v2/commit/29625946300062c3fe3ced215b40a8dc4995d89a))
+
 ## [2.24.3](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.2...v2.24.3) (2026-12-20)
 
 ### Bug Fixes
