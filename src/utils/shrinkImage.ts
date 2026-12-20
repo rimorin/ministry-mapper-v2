@@ -4,7 +4,7 @@
 // where it was taken.
 
 // Mirror MaxImageLength and MaxImages in the backend's assistant package.
-export const MAX_IMAGE_LENGTH = 2_000_000;
+const MAX_IMAGE_LENGTH = 2_000_000;
 export const MAX_PHOTOS = 10;
 
 // Longest side and JPEG quality, tried in order until the result fits.

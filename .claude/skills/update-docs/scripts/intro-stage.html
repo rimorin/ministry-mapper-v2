@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 540px;
+        height: 960px;
+        overflow: hidden;
+        background: #fafafa;
+        color: #18181b;
+        font-family: system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #cap {
+        position: absolute;
+        top: 52px;
+        width: 100%;
+        text-align: center;
+        transition: opacity 0.3s;
+      }
+      #cap h2 {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      #cap p {
+        margin-top: 8px;
+        font-size: 17px;
+        color: #71717a;
+      }
+      .phone {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 390px;
+        height: 844px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #e4e4e7;
+        border-radius: 40px;
+        box-shadow: 0 12px 32px rgb(0 0 0 / 8%);
+        transform-origin: top left;
+        opacity: 0;
+        transition:
+          transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity 0.5s;
+      }
+      .phone iframe {
+        display: block;
+        width: 390px;
+        height: 844px;
+        border: 0;
+      }
+      #card {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fafafa;
+        text-align: center;
+        pointer-events: none;
+        transition: opacity 0.5s;
+      }
+      #card img {
+        width: 88px;
+      }
+      #card h1 {
+        margin-top: 20px;
+        font-size: 38px;
+        letter-spacing: -0.02em;
+      }
+      #card ul {
+        margin-top: 36px;
+        padding: 0;
+        list-style: none;
+        font-size: 21px;
+        line-height: 2;
+        color: #3f3f46;
+      }
+      #card li,
+      #card p {
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.5s,
+          transform 0.5s;
+      }
+      #card p {
+        margin-top: 14px;
+        font-size: 19px;
+        color: #71717a;
+      }
+      #card .on {
+        opacity: 1;
+        transform: none;
+      }
+      #tap {
+        position: absolute;
+        z-index: 3;
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+        border: 2px solid rgb(229 72 77 / 80%);
+        border-radius: 50%;
+        background: rgb(229 72 77 / 30%);
+        pointer-events: none;
+        opacity: 0;
+      }
+      #tap.on {
+        animation: tap 0.6s ease-out;
+      }
+      @keyframes tap {
+        from {
+          opacity: 1;
+          transform: scale(0.5);
+        }
+        to {
+          opacity: 0;
+          transform: scale(1.5);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cap">
+      <h2></h2>
+      <p></p>
+    </div>
+    <div class="phone" id="pa"><iframe></iframe></div>
+    <div class="phone" id="pb"><iframe allow="geolocation"></iframe></div>
+    <div class="phone" id="pc"><iframe></iframe></div>
+    <div class="phone" id="pj"><iframe></iframe></div>
+    <div id="card"></div>
+    <div id="tap"></div>
+    <script>
+      const SPOTS = {
+        single: [94, 176, 0.9],
+        left: [18, 250, 0.62],
+        right: [280, 250, 0.62]
+      };
+
+      function load(urls) {
+        for (const [id, url] of Object.entries(urls))
+          document.querySelector(`#${id} iframe`).src = url;
+      }
+
+      function show(spots) {
+        for (const el of document.querySelectorAll(".phone")) {
+          const spot = spots[el.id];
+          el.style.opacity = spot ? 1 : 0;
+          el.style.zIndex = spot ? 1 : 0;
+          if (spot) {
+            const [x, y, s] = SPOTS[spot];
+            el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+          }
+        }
+      }
+
+      async function cap(title, line) {
+        const el = document.getElementById("cap");
+        el.style.opacity = 0;
+        await new Promise((r) => setTimeout(r, 300));
+        el.querySelector("h2").textContent = title;
+        el.querySelector("p").textContent = line;
+        el.style.opacity = 1;
+      }
+
+      function card(lines) {
+        const el = document.getElementById("card");
+        el.innerHTML = `<img src="/__intro/logo.svg" alt=""><h1>Ministry Mapper</h1>${lines}`;
+        el.style.opacity = 1;
+      }
+
+      function reveal(n) {
+        document.querySelectorAll("#card li, #card p")[n].classList.add("on");
+      }
+
+      function hideCard() {
+        document.getElementById("card").style.opacity = 0;
+      }
+
+      function ripple(x, y) {
+        const el = document.getElementById("tap");
+        el.classList.remove("on");
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        void el.offsetWidth;
+        el.classList.add("on");
+      }
+    </script>
+  </body>
+</html>

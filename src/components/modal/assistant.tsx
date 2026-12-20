@@ -859,7 +859,7 @@ export const AssistantChat = ({
                 <AttachmentDescription className="whitespace-normal">
                   {t(
                     "assistant.file.failed",
-                    "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 300 KB."
+                    "That file could not be used. Attach a CSV, TSV, TXT or JSON file of up to 2 MB."
                   )}
                 </AttachmentDescription>
               </AttachmentContent>

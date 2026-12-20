@@ -27,7 +27,7 @@ export const springPop: Transition = {
 
 const fade = { duration: duration.base, ease: "linear" } as const;
 
-export const exitFast = { duration: duration.fast, ease: "easeOut" } as const;
+const exitFast = { duration: duration.fast, ease: "easeOut" } as const;
 
 // Transforms → the calm spring, since these move whole cards and pages, where
 // an overshoot reads as a wobble; opacity → linear fade. MotionConfig makes

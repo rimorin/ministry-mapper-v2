@@ -233,11 +233,6 @@ export interface aggregateBadgeProp {
   size?: "sm" | "md" | "lg";
 }
 
-export interface tableHeaderProp {
-  floors: Array<floorDetails>;
-  maxUnitNumber: number;
-}
-
 export interface territoryHeaderProp {
   name: string | undefined;
   isMapView?: boolean;
