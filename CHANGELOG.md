@@ -1,3 +1,9 @@
+## [2.24.2](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.1...v2.24.2) (2026-12-20)
+
+### Bug Fixes
+
+* theme colours on route labels, 2 MB in the file error fallback ([0d2cff6](https://github.com/rimorin/ministry-mapper-v2/commit/0d2cff6365deaef6bf5291a392636d5667b09e11))
+
 ## [2.24.1](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.0...v2.24.1) (2026-12-17)
 
 ### Bug Fixes
