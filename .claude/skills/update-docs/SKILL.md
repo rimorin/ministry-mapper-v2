@@ -42,6 +42,22 @@ Playwright MCP, mostly through `browser_run_code_unsafe`:
 - `assistant_answer.png` and `assistant_card.png` are real replies from the local assistant (it needs the backend's OpenAI key): on T01 open the panel from the sidebar, ask "Which maps in T01 have the most homes not done?" and "Pin on 101 Garden Avenue: use the side gate", wait until the text stops changing, and crop the panel from the question down. Never confirm the card.
 - Retake a shot only when its screen changed. The **Next** button shows past 90% or with a filter on; Map View pins need address coordinates.
 
+## 3a. Intro video
+
+The home page plays `docs/assets/intro.mp4` (poster `intro-poster.jpg`): a one-minute phone tour of Riverside, from the sidebar's **Congregation** menu through territories, Map View, Directions, an address update seen on two phones, and sharing by link and to Joshua's My Maps. Record it again when any of those screens changed; the scenes and captions are in `scripts/intro-record.js`.
+
+1. With the production checkout on 3001, run `node .claude/skills/update-docs/scripts/intro-prep.mjs`. It resets Riverside's links and house 18 on Garden Avenue 2-40, signs in Daniel and Joshua, and writes `.playwright-mcp/intro/run.js`.
+2. Run `browser_run_code_unsafe` with `filename: ".playwright-mcp/intro/run.js"` (about 90 s). It writes `.playwright-mcp/intro/raw.webm`.
+3. Encode and copy:
+   ```bash
+   cd .playwright-mcp/intro
+   ffmpeg -y -i raw.webm -vf "scale=720:1280:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -an intro.mp4
+   ffmpeg -y -ss 5.6 -i raw.webm -frames:v 1 -vf scale=720:-1:flags=lanczos -q:v 3 intro.jpg
+   cp intro.mp4 ../../../ministry-mapper-doc/docs/assets/intro.mp4
+   cp intro.jpg ../../../ministry-mapper-doc/docs/assets/intro-poster.jpg
+   ```
+4. Review a contact sheet of frames every 2 s: every tap lands, each caption matches its screen, and the poster shows the three opening lines.
+
 ## 4. Pages
 
 Check the Mapper Assistant page against the backend's `internal/assistant/guide.go` and `policy.go` on `origin/master` (the docs CLAUDE.md says how). Diagrams come from `tools/diagrams.py` in the docs repo; change a diagram there and run it. The requirements live in `../ministry-mapper-doc/CLAUDE.md`. Read it first; it holds the quality bar, the look and the safety rules. Agents run from this repo and do not load that file, so give every agent its **Requirements** section word for word.
