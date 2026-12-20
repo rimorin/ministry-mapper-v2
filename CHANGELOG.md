@@ -1,3 +1,9 @@
+## [2.24.3](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.2...v2.24.3) (2026-12-20)
+
+### Bug Fixes
+
+* keep the notes box visible and typing in order on Android ([987a495](https://github.com/rimorin/ministry-mapper-v2/commit/987a495d2f66a429076c0d7496cd712fac024fbc))
+
 ## [2.24.2](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.1...v2.24.2) (2026-12-20)
 
 ### Bug Fixes
