@@ -23,7 +23,8 @@ Run from the repo root. Stop at the first failure, fix the cause (never weaken a
    - The MCP runs `--isolated`: every session starts signed out. Sign in as a made-up "Riverside" account, never a real congregation: `node .claude/skills/update-docs/scripts/seed.mjs` creates it if missing and prints two share links for publisher map pages; `node .claude/skills/update-docs/scripts/auth.mjs daniel.lim@example.com` prints the `pocketbase_auth` value to set in `localStorage` before a reload. Other roles: `sarah.wong` (conductor), `joshua.tan` (publisher with My Maps), `ruth.ng` (read only).
    - Save screenshots and `browser_run_code_unsafe` scripts under `.playwright-mcp/` (gitignored), the MCP's only writable folder; the scratchpad is refused.
    - Changes to layout, styles, dialogs or copy: run the `ux-check` skill for the phone, desktop, dark-mode and long-language screenshots and the UI review.
-5. Stop the dev server and any backend you started once the session's work is done, not after each check.
+5. Device check, on top of Playwright: when the change touches the software keyboard, text input, sheets and dialogs with fields, viewport height, safe areas, touch or the PWA, or fixes a bug reported on a phone, run the `device-check` skill (Android emulator and iOS simulator). Size the device like the reporter's phone, reproduce the bug on the old code first, then confirm the fix.
+6. Stop the dev server and any backend you started once the session's work is done, not after each check.
 
 ## 3. Report
 
