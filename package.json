@@ -46,7 +46,6 @@
     "postbuild": "node scripts/check-sw.js",
     "test": "vitest run",
     "test:watch": "vitest watch",
-    "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:hooks": "vitest run src/hooks",
     "test:components": "vitest run src/components",
