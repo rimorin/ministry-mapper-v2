@@ -1,3 +1,9 @@
+## [2.24.5](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.4...v2.24.5) (2026-12-24)
+
+### Bug Fixes
+
+* **deps:** update React Hook Form, Sentry, i18next, TypeScript 7.1, Vite and other packages ([486de9c](https://github.com/rimorin/ministry-mapper-v2/commit/486de9cbb6463702a2610f0369cef92d7a8988f3))
+
 ## [2.24.4](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.3...v2.24.4) (2026-12-20)
 
 ### Bug Fixes
