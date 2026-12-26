@@ -276,6 +276,10 @@ export function saveAssignmentCache(linkId: string, data: unknown): void {
 // A link's messages are saved beside it, so its instructions show offline.
 export const linkMessagesKey = (linkId: string) => `${linkId}-messages`;
 
+const MESSAGES_SEEN_SUFFIX = "-messagesSeen";
+export const messagesSeenKey = (linkId: string) =>
+  linkId + MESSAGES_SEEN_SUFFIX;
+
 async function deleteAddressCache(assignmentId: string): Promise<void> {
   try {
     const db = await openSmartSyncDB();
@@ -290,6 +294,7 @@ export function deleteAssignmentCache(linkId: string): void {
   try {
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkId);
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
+    localStorage.removeItem(messagesSeenKey(linkId));
   } catch {
     // localStorage may be unavailable (private browsing)
   }
@@ -319,6 +324,10 @@ const savedLinkIds = () =>
 // anywhere else.
 export async function clearSavedMaps(): Promise<void> {
   savedLinkIds().forEach(deleteAssignmentCache);
+  // These outlive the link's other copies, and the id in the key opens its map.
+  Object.keys(localStorage)
+    .filter((key) => key.endsWith(MESSAGES_SEEN_SUFFIX))
+    .forEach((key) => localStorage.removeItem(key));
   const db = await openSmartSyncDB();
   await db.clear(STORE_CACHE);
 }
@@ -332,6 +341,7 @@ export async function dropOutdatedSavedMaps(): Promise<void> {
     if (saved?.expiry_date && Date.parse(saved.expiry_date) <= Date.now()) {
       void deleteAddressCache(linkId);
       localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
+      localStorage.removeItem(messagesSeenKey(linkId));
     }
   }
   const db = await openSmartSyncDB();

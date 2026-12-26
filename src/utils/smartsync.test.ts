@@ -348,6 +348,7 @@ describe("smartsync utils", () => {
 
     it("deletes an ended link's addresses with its details", async () => {
       mod.saveAssignmentCache("link-1", link(HOUR));
+      localStorage.setItem("link-1-messagesSeen", '"2026-01-01"');
       await mod.saveAddressCache("link-1", units);
       await mod.saveAddressCache("link-2", units);
 
@@ -356,7 +357,7 @@ describe("smartsync utils", () => {
       await vi.waitFor(async () =>
         expect(await mod.loadAddressCache("link-1")).toBeNull()
       );
-      expect(mod.loadAssignmentCache("link-1")).toBeNull();
+      expect(localStorage).toHaveLength(0);
       expect(await mod.loadAddressCache("link-2")).not.toBeNull();
     });
 
@@ -367,6 +368,8 @@ describe("smartsync utils", () => {
       await mod.saveAddressCache("map-1", units);
       await mod.enqueueOp(makeOp());
       localStorage.setItem("theme", "dark");
+      localStorage.setItem("link-1-messagesSeen", '"2026-01-01"');
+      localStorage.setItem("older-link-messagesSeen", '"2026-01-01"');
 
       await mod.clearSavedMaps();
 
@@ -379,6 +382,7 @@ describe("smartsync utils", () => {
     it("drops an expired link's addresses and messages but not its details", async () => {
       mod.saveAssignmentCache("ended", link(-HOUR));
       mod.saveAssignmentCache(mod.linkMessagesKey("ended"), []);
+      localStorage.setItem("ended-messagesSeen", '"2026-01-01"');
       mod.saveAssignmentCache("live", link(HOUR));
       await mod.saveAddressCache("ended", units);
       await mod.saveAddressCache("live", units);
