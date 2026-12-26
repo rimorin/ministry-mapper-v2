@@ -289,12 +289,16 @@ async function deleteAddressCache(assignmentId: string): Promise<void> {
   }
 }
 
-export function deleteAssignmentCache(linkId: string): void {
+function deleteLinkContents(linkId: string): void {
   void deleteAddressCache(linkId);
+  localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
+  localStorage.removeItem(messagesSeenKey(linkId));
+}
+
+export function deleteAssignmentCache(linkId: string): void {
   try {
+    deleteLinkContents(linkId);
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkId);
-    localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
-    localStorage.removeItem(messagesSeenKey(linkId));
   } catch {
     // localStorage may be unavailable (private browsing)
   }
@@ -315,18 +319,15 @@ export function loadAssignmentCache<T>(linkId: string): T | null {
   }
 }
 
-const savedLinkIds = () =>
-  Object.keys(localStorage)
-    .filter((key) => key.startsWith(ASSIGNMENT_KEY_PREFIX))
-    .map((key) => key.slice(ASSIGNMENT_KEY_PREFIX.length));
-
 // Edits still waiting to sync stay queued: they are work not yet saved
 // anywhere else.
 export async function clearSavedMaps(): Promise<void> {
-  savedLinkIds().forEach(deleteAssignmentCache);
-  // These outlive the link's other copies, and the id in the key opens its map.
   Object.keys(localStorage)
-    .filter((key) => key.endsWith(MESSAGES_SEEN_SUFFIX))
+    .filter(
+      (key) =>
+        key.startsWith(ASSIGNMENT_KEY_PREFIX) ||
+        key.endsWith(MESSAGES_SEEN_SUFFIX)
+    )
     .forEach((key) => localStorage.removeItem(key));
   const db = await openSmartSyncDB();
   await db.clear(STORE_CACHE);
@@ -336,12 +337,12 @@ export async function clearSavedMaps(): Promise<void> {
 // would otherwise keep its addresses on the phone. An expired link's details
 // stay for their week, so opening it without signal still says it expired.
 export async function dropOutdatedSavedMaps(): Promise<void> {
-  for (const linkId of savedLinkIds()) {
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(ASSIGNMENT_KEY_PREFIX)) continue;
+    const linkId = key.slice(ASSIGNMENT_KEY_PREFIX.length);
     const saved = loadAssignmentCache<{ expiry_date?: string }>(linkId);
     if (saved?.expiry_date && Date.parse(saved.expiry_date) <= Date.now()) {
-      void deleteAddressCache(linkId);
-      localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
-      localStorage.removeItem(messagesSeenKey(linkId));
+      deleteLinkContents(linkId);
     }
   }
   const db = await openSmartSyncDB();
