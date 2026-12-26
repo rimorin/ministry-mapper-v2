@@ -1,3 +1,10 @@
+## [2.24.7](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.6...v2.24.7) (2026-12-26)
+
+### Bug Fixes
+
+* delete saved maps when the server refuses an account ([57e4b42](https://github.com/rimorin/ministry-mapper-v2/commit/57e4b42c61122ba8ab9b85f26db7199e63b9a73d))
+* keep share link ids out of storage error logs ([de82231](https://github.com/rimorin/ministry-mapper-v2/commit/de8223148d5350d01a923cd07809f0a972ae2d87))
+
 ## [2.24.6](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.5...v2.24.6) (2026-12-26)
 
 ### Bug Fixes
