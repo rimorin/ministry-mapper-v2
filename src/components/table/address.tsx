@@ -71,10 +71,12 @@ const AddressStatus = (props: unitProps) => {
           {hasSecondary && (
             <div className="flex items-center justify-center gap-0.5 flex-wrap max-w-full px-0.5">
               {note && (
-                <StickyNote
-                  className="size-4 text-warning shrink-0"
-                  aria-label={note}
-                />
+                <span className="relative">
+                  <StickyNote className="size-4 text-warning shrink-0" />
+                  {/* Text, not aria-label: Sentry records the labels of what is
+                      tapped, and notes are private. */}
+                  <span className="sr-only">{note}</span>
+                </span>
               )}
               {visible.map((t) => (
                 <span

@@ -47,6 +47,18 @@ describe("AddressStatus", () => {
     expect(container.querySelector(".text-warning")).toBeInTheDocument();
   });
 
+  it("reads the note out without putting it in an attribute", () => {
+    const { container } = render(
+      <AddressStatus status={STATUS_CODES.DONE} note="Test note" type={[]} />
+    );
+
+    expect(screen.getByText("Test note")).toHaveClass("sr-only");
+    const attributes = [...container.querySelectorAll("*")].flatMap((el) =>
+      [...el.attributes].map((attribute) => attribute.value)
+    );
+    expect(attributes.join()).not.toContain("Test note");
+  });
+
   it("renders household type badges", () => {
     const types = [
       { id: "1", code: "CH" },

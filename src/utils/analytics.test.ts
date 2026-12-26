@@ -177,6 +177,28 @@ describe("initAnalytics", () => {
     expect(script?.dataset.performance).toBe("true");
   });
 
+  it("keeps a share link's id out of everything the tracker sends", async () => {
+    const { initAnalytics } = await loadModule();
+    const map = "https://app.example.test/map/AbCdEfGhIjKlMnOpQrStUvWxY";
+
+    initAnalytics();
+
+    expect(injectedScript()?.dataset.beforeSend).toBe("umamiBeforeSend");
+    expect(
+      window.umamiBeforeSend?.("performance", {
+        website: SITE_ID,
+        url: map,
+        referrer: "/map/AbCdEfGhIjKlMnOpQrStUvWxY",
+        lcp: 900
+      })
+    ).toEqual({
+      website: SITE_ID,
+      url: "https://app.example.test/map/:id",
+      referrer: "/map/:id",
+      lcp: 900
+    });
+  });
+
   it("tags the script with the release version", async () => {
     vi.stubEnv("VITE_APP_VERSION", "2.7.2");
     const { initAnalytics } = await loadModule();

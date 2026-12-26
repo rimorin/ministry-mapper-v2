@@ -1,5 +1,8 @@
+import { scrubUrl } from "./helpers/scrubsentry";
+
 interface UmamiPayload {
   url?: string;
+  referrer?: string;
   title?: string;
   [key: string]: unknown;
 }
@@ -20,6 +23,7 @@ interface Umami {
 declare global {
   interface Window {
     umami?: Umami;
+    umamiBeforeSend?: (type: string, payload: UmamiPayload) => UmamiPayload;
   }
 }
 
@@ -197,6 +201,14 @@ function trackRoute(path: string, body: unknown): void {
   trackEvent(route.event, data);
 }
 
+// A share link's address opens its map, so its id stays out of everything the
+// tracker sends: events and speed reports carry the page address too.
+const scrubPayload = (_type: string, payload: UmamiPayload): UmamiPayload => ({
+  ...payload,
+  url: payload.url && scrubUrl(payload.url),
+  referrer: payload.referrer && scrubUrl(payload.referrer)
+});
+
 function initAnalytics(): void {
   const siteId = import.meta.env.VITE_UMAMI_WEBSITE_ID;
   const srcUrl = import.meta.env.VITE_UMAMI_SRC_URL;
@@ -215,6 +227,9 @@ function initAnalytics(): void {
   // Several screens share the "/" URL, so pageviews are reported by the app
   // instead — see trackPageview callers in router.tsx and frontpage.tsx.
   script.dataset.autoPageview = "false";
+
+  window.umamiBeforeSend = scrubPayload;
+  script.dataset.beforeSend = "umamiBeforeSend";
 
   const domains = import.meta.env.VITE_UMAMI_DOMAINS;
   if (domains) script.dataset.domains = domains;
