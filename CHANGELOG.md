@@ -1,3 +1,11 @@
+## [2.24.6](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.5...v2.24.6) (2026-12-26)
+
+### Bug Fixes
+
+* delete a link's read-messages marker on sign-out and when the link ends ([2714c4b](https://github.com/rimorin/ministry-mapper-v2/commit/2714c4b53a288bbad5dd7be73d31081a50b2df02))
+* delete saved maps from the phone on sign-out and when a link ends ([2302d6d](https://github.com/rimorin/ministry-mapper-v2/commit/2302d6d86a8efc469ddffdd48adb393d2243209b))
+* keep share link ids out of analytics and notes out of error reports ([7af512f](https://github.com/rimorin/ministry-mapper-v2/commit/7af512f638fcbef53eddadcb5a9a855e9f5fc180))
+
 ## [2.24.5](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.4...v2.24.5) (2026-12-24)
 
 ### Bug Fixes
