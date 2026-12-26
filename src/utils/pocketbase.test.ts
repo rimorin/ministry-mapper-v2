@@ -4,7 +4,7 @@ const storedToken = vi.hoisted(() => ({ isValid: false }));
 
 // Mock the pocketbase npm package so the module-level `new PocketBase(...)` call
 // doesn't error out in the test environment (no real URL available).
-vi.mock("pocketbase", () => {
+vi.mock("pocketbase", async (importOriginal) => {
   const PocketBaseMock = function () {
     return {
       authStore: {
@@ -23,7 +23,10 @@ vi.mock("pocketbase", () => {
       subscribe: vi.fn()
     };
   };
-  return { default: PocketBaseMock };
+  return {
+    ...(await importOriginal<typeof import("pocketbase")>()),
+    default: PocketBaseMock
+  };
 });
 
 import {
@@ -35,6 +38,11 @@ import {
   setupRealtimeListener
 } from "./pocketbase";
 import { OAUTH2_PENDING_KEY } from "./constants";
+import { clearSavedMaps } from "./smartsync";
+
+vi.mock("./smartsync", () => ({
+  clearSavedMaps: vi.fn().mockResolvedValue(undefined)
+}));
 
 describe("withRetry", () => {
   beforeEach(() => {
@@ -265,6 +273,28 @@ describe("afterSend interceptor", () => {
     pb.afterSend!(fakeResponse(401), {}, adminOptions);
 
     expect(pb.authStore.clear).toHaveBeenCalledOnce();
+  });
+
+  const refused = { status: 401, message: "", data: {} };
+
+  it.each([
+    ["deletes", "PocketBase refuses a token in date", 86_400, refused, 1],
+    ["keeps", "the token ran out", -60, refused, 0],
+    ["keeps", "a slow clock hides that it ran out", 300, refused, 0],
+    ["keeps", "one map is refused", 86_400, { error: "Unauthorized" }, 0]
+  ])("%s saved maps when %s", (_verb, _when, secondsLeft, body, calls) => {
+    vi.mocked(clearSavedMaps).mockClear();
+    const exp = Math.floor(Date.now() / 1000) + secondsLeft;
+    Object.assign(pb.authStore, {
+      record: { id: "admin123" },
+      token: `h.${btoa(JSON.stringify({ exp }))}.s`
+    });
+
+    pb.afterSend!(fakeResponse(401), body, publisherOptions);
+    expect(clearSavedMaps).not.toHaveBeenCalled();
+
+    pb.afterSend!(fakeResponse(401), body, adminOptions);
+    expect(clearSavedMaps).toHaveBeenCalledTimes(calls);
   });
 
   it("does not clear authStore on 401 when no admin is logged in", () => {

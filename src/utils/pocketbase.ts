@@ -6,7 +6,8 @@ import PocketBase, {
   RecordOptions,
   RecordSubscribeOptions,
   RecordSubscription,
-  SendOptions
+  SendOptions,
+  isTokenExpired
 } from "pocketbase";
 import {
   OAUTH2_PENDING_KEY,
@@ -14,6 +15,7 @@ import {
   PB_SECURITY_HEADER_KEY
 } from "./constants";
 import { trackRoute } from "./analytics";
+import { clearSavedMaps } from "./smartsync";
 
 const { VITE_POCKETBASE_URL } = import.meta.env;
 
@@ -29,6 +31,9 @@ pb.autoClearAuthStore(false);
 // included, so one left behind by an old sign-in would close every map.
 if (!pb.authStore.isValid) pb.authStore.clear();
 
+// A phone whose clock runs slow still counts a token that has run out as good.
+const SLOW_CLOCK_SECONDS = 60 * 60;
+
 // Checks the outgoing request headers directly: if PB_SECURITY_HEADER_KEY is present,
 // this is a publisher map request — a 401 there means the link expired, not the admin
 // session, so we leave the admin auth store untouched.
@@ -37,6 +42,16 @@ pb.afterSend = (response, data, options?: SendOptions) => {
     PB_SECURITY_HEADER_KEY
   ];
   if (response.status === 401 && pb.authStore.record && !isPublisherRequest) {
+    // PocketBase refusing a token still in date means the account was disabled
+    // or its sessions were cancelled, so its maps go too. They stay after a
+    // normal expiry, for working offline, and after a route's own 401 (no
+    // status in the body), which is about one map.
+    if (
+      data?.status === 401 &&
+      !isTokenExpired(pb.authStore.token, SLOW_CLOCK_SECONDS)
+    ) {
+      void clearSavedMaps().catch(() => {});
+    }
     pb.authStore.clear();
   }
   return data;

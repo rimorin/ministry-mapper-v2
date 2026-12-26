@@ -33,7 +33,7 @@ describe("useLocalStorage", () => {
         useLocalStorage("testKey", "default")
       );
       expect(result.current[0]).toBe("default");
-      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
     });
 
@@ -244,7 +244,8 @@ describe("useLocalStorage", () => {
         result.current[1]("large-value");
       });
 
-      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(result.current[0]).toBe("default");
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
       setItemSpy.mockRestore();
       consoleErrorSpy.mockRestore();
     });

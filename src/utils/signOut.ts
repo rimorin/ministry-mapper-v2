@@ -1,7 +1,5 @@
-import { MY_LINKS_KEY, PUBLISHER_ACCOUNT_KEY } from "./constants";
 import { cleanupSession } from "./pocketbase";
 import { turnOffPush } from "./push";
-import { safeStorage } from "./safeStorage";
 import { clearSavedMaps } from "./smartsync";
 
 // The device's notifications go first, so the next person on a shared phone
@@ -11,8 +9,6 @@ const signOut = async () => {
     turnOffPush().catch(() => {}),
     new Promise((resolve) => setTimeout(resolve, 3000))
   ]);
-  safeStorage.remove(MY_LINKS_KEY);
-  safeStorage.remove(PUBLISHER_ACCOUNT_KEY);
   cleanupSession();
   void clearSavedMaps().catch(() => {});
 };

@@ -5,8 +5,9 @@ function useLocalStorage<T = string | boolean>(key: string, initialValue: T) {
     try {
       const item = window.localStorage.getItem(key);
       return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.error(`Error reading localStorage key "${key}":`, error);
+    } catch {
+      // Not logged: Sentry records the console, and both the key and the
+      // browser's own message can hold a share link's id.
       return initialValue;
     }
   });
@@ -22,8 +23,7 @@ function useLocalStorage<T = string | boolean>(key: string, initialValue: T) {
           }
           window.localStorage.setItem(key, JSON.stringify(valueToStore));
           return valueToStore;
-        } catch (error) {
-          console.error(`Error setting localStorage key "${key}":`, error);
+        } catch {
           return prev;
         }
       });
