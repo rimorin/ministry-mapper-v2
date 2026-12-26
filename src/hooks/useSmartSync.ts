@@ -16,6 +16,7 @@ import {
   getAllPendingOps,
   markInFlight,
   clearInFlight,
+  dropOutdatedSavedMaps,
   resetAllInFlight,
   removeFromQueue,
   incrementFailCount,
@@ -523,6 +524,7 @@ export function useSmartSync(target?: SmartSyncScope): UseSmartSyncResult {
     // Reset any ops that were in-flight when the app last crashed so they retry
     // cleanly instead of being treated as in-progress duplicates.
     void resetAllInFlight().catch(() => {});
+    void dropOutdatedSavedMaps().catch(() => {});
     return () => {
       unmountedRef.current = true;
       if (flushTimerRef.current) clearTimeout(flushTimerRef.current);

@@ -339,6 +339,83 @@ describe("smartsync utils", () => {
     });
   });
 
+  describe("removing saved maps", () => {
+    const HOUR = 60 * 60 * 1000;
+    const units = { "addr-1": makeUnit() };
+    const link = (expiresIn: number) => ({
+      expiry_date: new Date(Date.now() + expiresIn).toISOString()
+    });
+
+    it("deletes an ended link's addresses with its details", async () => {
+      mod.saveAssignmentCache("link-1", link(HOUR));
+      localStorage.setItem("link-1-messagesSeen", '"2026-01-01"');
+      await mod.saveAddressCache("link-1", units);
+      await mod.saveAddressCache("link-2", units);
+
+      mod.deleteAssignmentCache("link-1");
+
+      await vi.waitFor(async () =>
+        expect(await mod.loadAddressCache("link-1")).toBeNull()
+      );
+      expect(localStorage).toHaveLength(0);
+      expect(await mod.loadAddressCache("link-2")).not.toBeNull();
+    });
+
+    it("clears every saved map but keeps edits waiting to sync", async () => {
+      mod.saveAssignmentCache("link-1", link(HOUR));
+      mod.saveAssignmentCache(mod.linkMessagesKey("link-1"), []);
+      await mod.saveAddressCache("link-1", units);
+      await mod.saveAddressCache("map-1", units);
+      await mod.enqueueOp(makeOp());
+      localStorage.setItem("theme", "dark");
+      localStorage.setItem("link-1-messagesSeen", '"2026-01-01"');
+      localStorage.setItem("older-link-messagesSeen", '"2026-01-01"');
+
+      await mod.clearSavedMaps();
+
+      expect(Object.keys(localStorage)).toEqual(["theme"]);
+      expect(await mod.loadAddressCache("link-1")).toBeNull();
+      expect(await mod.loadAddressCache("map-1")).toBeNull();
+      expect(await mod.getQueue("map-1")).toHaveLength(1);
+    });
+
+    it("drops an expired link's addresses and messages but not its details", async () => {
+      mod.saveAssignmentCache("ended", link(-HOUR));
+      mod.saveAssignmentCache(mod.linkMessagesKey("ended"), []);
+      localStorage.setItem("ended-messagesSeen", '"2026-01-01"');
+      mod.saveAssignmentCache("live", link(HOUR));
+      await mod.saveAddressCache("ended", units);
+      await mod.saveAddressCache("live", units);
+
+      await mod.dropOutdatedSavedMaps();
+
+      expect(Object.keys(localStorage).sort()).toEqual([
+        "mm-assignment-ended",
+        "mm-assignment-live"
+      ]);
+      await vi.waitFor(async () =>
+        expect(await mod.loadAddressCache("ended")).toBeNull()
+      );
+      expect(await mod.loadAddressCache("live")).not.toBeNull();
+    });
+
+    it("drops addresses not opened for a week", async () => {
+      const now = vi.spyOn(Date, "now");
+      now.mockReturnValue(1_000);
+      await mod.saveAddressCache("map-old", units);
+      now.mockReturnValue(1_000 + 8 * 24 * HOUR);
+      await mod.saveAddressCache("map-new", units);
+
+      await mod.dropOutdatedSavedMaps();
+
+      // Back in time, so only a deleted entry is missing, not an outdated one.
+      now.mockReturnValue(1_000);
+      expect(await mod.loadAddressCache("map-old")).toBeNull();
+      expect(await mod.loadAddressCache("map-new")).not.toBeNull();
+      now.mockRestore();
+    });
+  });
+
   // ── IDB unavailable (Safari Private Browsing) ────────────────────────────────
 
   describe("when indexedDB is unavailable", () => {

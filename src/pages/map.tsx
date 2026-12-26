@@ -51,6 +51,7 @@ import useMapLink from "../hooks/useMapLink";
 import useMapMessages, { isInstruction } from "../hooks/useMapMessages";
 import useMyLinks from "../hooks/useMyLinks";
 import { ANALYTICS_EVENTS, trackEvent } from "../utils/analytics";
+import { messagesSeenKey } from "../utils/smartsync";
 import { useSmartSync, SmartSyncProvider } from "../hooks/useSmartSync";
 import { Progress } from "@/components/ui/progress";
 import AddressFilterPopover from "../components/navigation/addressfilter";
@@ -70,7 +71,7 @@ const Map = () => {
     use(LanguageContext);
   const [mapView, setMapView] = useState(false);
   const [messagesSeen, setMessagesSeen] = useLocalStorage(
-    `${id}-messagesSeen`,
+    messagesSeenKey(id ?? ""),
     ""
   );
   const [messagesOpen, setMessagesOpen] = useState(false);

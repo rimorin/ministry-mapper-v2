@@ -13,6 +13,7 @@ vi.mock("./pocketbase", () => ({
 }));
 
 const { default: signOut } = await import("./signOut");
+const { loadAddressCache, saveAddressCache } = await import("./smartsync");
 
 describe("signOut", () => {
   afterEach(() => {
@@ -32,9 +33,15 @@ describe("signOut", () => {
     turnOffPush.mockResolvedValue(undefined);
     localStorage.setItem("mm-my-links", "{}");
     localStorage.setItem("mm-publisher-account", "user-1");
+    localStorage.setItem("mm-assignment-link-1", "{}");
+    await saveAddressCache("map-1", {});
     await signOut();
     expect(localStorage.getItem("mm-my-links")).toBeNull();
     expect(localStorage.getItem("mm-publisher-account")).toBeNull();
+    expect(localStorage.getItem("mm-assignment-link-1")).toBeNull();
+    await vi.waitFor(async () =>
+      expect(await loadAddressCache("map-1")).toBeNull()
+    );
   });
 
   it("does not wait long on a backend that cannot be reached", async () => {
