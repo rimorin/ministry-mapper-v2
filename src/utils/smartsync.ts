@@ -276,7 +276,17 @@ export function saveAssignmentCache(linkId: string, data: unknown): void {
 // A link's messages are saved beside it, so its instructions show offline.
 export const linkMessagesKey = (linkId: string) => `${linkId}-messages`;
 
+async function deleteAddressCache(assignmentId: string): Promise<void> {
+  try {
+    const db = await openSmartSyncDB();
+    await db.delete(STORE_CACHE, assignmentId);
+  } catch {
+    // IDB unavailable
+  }
+}
+
 export function deleteAssignmentCache(linkId: string): void {
+  void deleteAddressCache(linkId);
   try {
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkId);
     localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
@@ -298,6 +308,40 @@ export function loadAssignmentCache<T>(linkId: string): T | null {
   } catch {
     return null;
   }
+}
+
+const savedLinkIds = () =>
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith(ASSIGNMENT_KEY_PREFIX))
+    .map((key) => key.slice(ASSIGNMENT_KEY_PREFIX.length));
+
+// Edits still waiting to sync stay queued: they are work not yet saved
+// anywhere else.
+export async function clearSavedMaps(): Promise<void> {
+  savedLinkIds().forEach(deleteAssignmentCache);
+  const db = await openSmartSyncDB();
+  await db.clear(STORE_CACHE);
+}
+
+// A link that ran out while the app was closed, or a map not opened again,
+// would otherwise keep its addresses on the phone. An expired link's details
+// stay for their week, so opening it without signal still says it expired.
+export async function dropOutdatedSavedMaps(): Promise<void> {
+  for (const linkId of savedLinkIds()) {
+    const saved = loadAssignmentCache<{ expiry_date?: string }>(linkId);
+    if (saved?.expiry_date && Date.parse(saved.expiry_date) <= Date.now()) {
+      void deleteAddressCache(linkId);
+      localStorage.removeItem(ASSIGNMENT_KEY_PREFIX + linkMessagesKey(linkId));
+    }
+  }
+  const db = await openSmartSyncDB();
+  const tx = db.transaction(STORE_CACHE, "readwrite");
+  for (const entry of await tx.store.getAll()) {
+    if (Date.now() - (entry.cachedAt ?? 0) > CACHE_TTL_MS) {
+      await tx.store.delete(entry.assignmentId);
+    }
+  }
+  await tx.done;
 }
 
 /**

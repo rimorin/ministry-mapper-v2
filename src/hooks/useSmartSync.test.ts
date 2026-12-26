@@ -23,7 +23,8 @@ vi.mock("../utils/smartsync", () => ({
   generateAddressId: vi.fn().mockReturnValue("client-id-1"),
   markInFlight: vi.fn(),
   clearInFlight: vi.fn(),
-  resetAllInFlight: vi.fn()
+  resetAllInFlight: vi.fn(),
+  dropOutdatedSavedMaps: vi.fn()
 }));
 
 vi.mock("../utils/addressUpdate", () => ({
@@ -50,7 +51,8 @@ import {
   incrementFailCount,
   markInFlight,
   clearInFlight,
-  resetAllInFlight
+  resetAllInFlight,
+  dropOutdatedSavedMaps
 } from "../utils/smartsync";
 import {
   batchUpdateAddress,
@@ -114,6 +116,7 @@ describe("useSmartSync", () => {
     vi.mocked(markInFlight).mockResolvedValue(1000);
     vi.mocked(clearInFlight).mockResolvedValue(undefined);
     vi.mocked(resetAllInFlight).mockResolvedValue(undefined);
+    vi.mocked(dropOutdatedSavedMaps).mockResolvedValue(undefined);
     vi.mocked(batchUpdateAddress).mockResolvedValue(undefined);
     vi.mocked(batchCreateAddress).mockResolvedValue(undefined);
     vi.mocked(fetchAddressOptionMap).mockResolvedValue(new Map());
