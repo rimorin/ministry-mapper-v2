@@ -399,6 +399,23 @@ describe("smartsync utils", () => {
       expect(await mod.loadAddressCache("live")).not.toBeNull();
     });
 
+    it("drops what is left of a link whose details passed their week", async () => {
+      const now = vi.spyOn(Date, "now");
+      now.mockReturnValue(1_000);
+      mod.saveAssignmentCache("old", link(HOUR));
+      localStorage.setItem("old-messagesSeen", '"2026-01-01"');
+      now.mockReturnValue(1_000 + 8 * 24 * HOUR);
+      await mod.saveAddressCache("old", units);
+
+      await mod.dropOutdatedSavedMaps();
+
+      expect(localStorage).toHaveLength(0);
+      await vi.waitFor(async () =>
+        expect(await mod.loadAddressCache("old")).toBeNull()
+      );
+      now.mockRestore();
+    });
+
     it("drops addresses not opened for a week", async () => {
       const now = vi.spyOn(Date, "now");
       now.mockReturnValue(1_000);

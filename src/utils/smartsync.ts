@@ -1,5 +1,7 @@
 import { openDB, type IDBPDatabase } from "idb";
+import { MY_LINKS_KEY, PUBLISHER_ACCOUNT_KEY } from "./constants";
 import type { QueuedOp, typeInterface, unitDetails } from "./interface";
+import { safeStorage } from "./safeStorage";
 
 const DB_NAME = "ministry-mapper-smartsync";
 const STORE_OPS = "pending-ops";
@@ -322,6 +324,8 @@ export function loadAssignmentCache<T>(linkId: string): T | null {
 // Edits still waiting to sync stay queued: they are work not yet saved
 // anywhere else.
 export async function clearSavedMaps(): Promise<void> {
+  safeStorage.remove(MY_LINKS_KEY);
+  safeStorage.remove(PUBLISHER_ACCOUNT_KEY);
   Object.keys(localStorage)
     .filter(
       (key) =>
@@ -341,7 +345,11 @@ export async function dropOutdatedSavedMaps(): Promise<void> {
     if (!key.startsWith(ASSIGNMENT_KEY_PREFIX)) continue;
     const linkId = key.slice(ASSIGNMENT_KEY_PREFIX.length);
     const saved = loadAssignmentCache<{ expiry_date?: string }>(linkId);
-    if (saved?.expiry_date && Date.parse(saved.expiry_date) <= Date.now()) {
+    // Nothing saved means the details just passed their week.
+    if (
+      !saved ||
+      (saved.expiry_date && Date.parse(saved.expiry_date) <= Date.now())
+    ) {
       deleteLinkContents(linkId);
     }
   }
