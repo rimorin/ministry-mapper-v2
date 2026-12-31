@@ -60,6 +60,14 @@ const ROLE_FILTERS = [
   { code: USER_ACCESS_LEVELS.PUBLISHER.CODE, key: "publisher" }
 ];
 
+const INVITE_DAYS = 14;
+const inviteDaysLeft = (invited: string) =>
+  Math.max(
+    0,
+    INVITE_DAYS -
+      Math.floor((Date.now() - new Date(invited).getTime()) / 86_400_000)
+  );
+
 const roleRank = (role: string) => {
   const rank = ROLE_FILTERS.findIndex((filter) => filter.code === role);
   return rank === -1 ? ROLE_FILTERS.length : rank;
@@ -279,6 +287,20 @@ const UserList = ({
                     </ItemDescription>
                     {/* Their own line, so a long email never hides them. */}
                     <span className="mt-1.5 flex flex-wrap gap-1 empty:hidden">
+                      {element.pending && (
+                        <Badge
+                          variant="outline"
+                          className="border-warning/30 bg-warning/10 font-normal"
+                        >
+                          {element.invited
+                            ? t(
+                                "user.notSignedInDays",
+                                "Not signed in yet · {{count}} days left",
+                                { count: inviteDaysLeft(element.invited) }
+                              )
+                            : t("user.notSignedIn", "Not signed in yet")}
+                        </Badge>
+                      )}
                       {groupsOf(element.userId).map((group) => (
                         <Badge
                           key={group.id}

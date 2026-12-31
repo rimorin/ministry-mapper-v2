@@ -38,7 +38,8 @@ const person = (name: string, role: string): userDetails => ({
   role,
   roleId: `role-${name}`,
   userId: `user-${name}`,
-  verified: true
+  verified: true,
+  pending: false
 });
 
 const users = [
@@ -81,6 +82,24 @@ describe("UserListing", () => {
   beforeEach(() => {
     groups.mockReset();
     groups.mockResolvedValue([]);
+  });
+
+  it("marks someone invited who has not signed in, with the days left", () => {
+    const invited = new Date(Date.now() - 4.5 * 86_400_000).toISOString();
+    open([
+      {
+        ...person("Ivy Invited", "publisher"),
+        verified: false,
+        pending: true,
+        invited
+      },
+      person("Pat Publisher", "publisher")
+    ]);
+
+    expect(
+      screen.getByText("Not signed in yet · 10 days left")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Not signed in yet/)).toHaveLength(1);
   });
 
   it("is a list of users, with no tabs, where the publisher role is off", () => {

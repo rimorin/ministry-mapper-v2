@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import useAuthentication from "./useAuthentication";
 import * as pocketbase from "../utils/pocketbase";
 import type { RecordModel, RecordAuthResponse } from "pocketbase";
@@ -39,6 +39,8 @@ vi.mock("./useNotification", () => ({
 describe("useAuthentication", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    window.location.hash = "";
   });
 
   describe("initialization", () => {
@@ -101,6 +103,26 @@ describe("useAuthentication", () => {
       );
     });
 
+    it("points a wrong password to the emailed code", async () => {
+      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue({
+        status: 400,
+        response: {}
+      });
+      const { result } = renderHook(() => useAuthentication());
+
+      await act(async () => {
+        await result.current.loginInWithEmailAndPassword(
+          "test@example.com",
+          "wrong"
+        );
+      });
+
+      expect(mockNotifyError).toHaveBeenCalledWith(
+        expect.stringContaining("Email me a code instead")
+      );
+      expect(result.current.otpSessionId).toBe("");
+    });
+
     it("should handle MFA requirement and request OTP", async () => {
       const mfaError = {
         response: { mfaId: "mfa-123" }
@@ -145,6 +167,58 @@ describe("useAuthentication", () => {
     });
   });
 
+  describe("loginWithEmailCode", () => {
+    it("asks for a code, which then signs in with no second step", async () => {
+      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
+      vi.spyOn(pocketbase, "authenticateOTP").mockResolvedValue({
+        record: { id: "user123" } as RecordModel,
+        token: "mock-token"
+      });
+      const { result } = renderHook(() => useAuthentication());
+
+      await act(async () => {
+        await result.current.loginWithEmailCode(" John@Example.com ");
+      });
+
+      expect(pocketbase.requestOTP).toHaveBeenCalledWith("john@example.com");
+      expect(result.current.otpSessionId).toBe("otp-session-9");
+      expect(result.current.isLogin).toBe(false);
+
+      await act(async () => {
+        await result.current.handleOtpSubmit("otp-session-9", "123456");
+      });
+
+      expect(pocketbase.authenticateOTP).toHaveBeenCalledWith(
+        "otp-session-9",
+        "123456",
+        ""
+      );
+    });
+  });
+
+  describe("a code alone on a backend that still wants a password", () => {
+    it("says to use the password and returns to the sign-in form", async () => {
+      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
+      vi.spyOn(pocketbase, "authenticateOTP").mockRejectedValue({
+        status: 401,
+        response: { mfaId: "mfa-1" }
+      });
+      const { result } = renderHook(() => useAuthentication());
+
+      await act(async () => {
+        await result.current.loginWithEmailCode("john@example.com");
+      });
+      await act(async () => {
+        await result.current.handleOtpSubmit("otp-session-9", "1234");
+      });
+
+      expect(mockNotifyError).toHaveBeenCalledWith(
+        expect.stringContaining("password")
+      );
+      expect(result.current.otpSessionId).toBe("");
+    });
+  });
+
   describe("handleOtpSubmit", () => {
     it("should successfully submit OTP", async () => {
       const mockAuthResponse: RecordAuthResponse<RecordModel> = {
@@ -185,6 +259,21 @@ describe("useAuthentication", () => {
       expect(result.current.isLogin).toBe(false);
     });
 
+    it.each([
+      ["empties the boxes when the code is refused", 400, ""],
+      ["keeps the code when the server cannot be reached", 0, "123456"]
+    ])("%s", async (_name, status, left) => {
+      vi.spyOn(pocketbase, "authenticateOTP").mockRejectedValue({ status });
+      const { result } = renderHook(() => useAuthentication());
+      act(() => result.current.setOtpCode("123456"));
+
+      await act(async () => {
+        await result.current.handleOtpSubmit("otp-session-123", "123456");
+      });
+
+      expect(result.current.otpCode).toBe(left);
+    });
+
     it("shows a friendly message for an expired OTP instead of reporting the error", async () => {
       const error = Object.assign(new Error("ClientResponseError"), {
         status: 400,
@@ -202,31 +291,128 @@ describe("useAuthentication", () => {
     });
   });
 
+  describe("a page dropped while the person fetches the code", () => {
+    const askForCode = async () => {
+      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue({
+        response: { mfaId: "mfa-1" }
+      });
+      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
+      const { result, unmount } = renderHook(() => useAuthentication());
+      await act(async () => {
+        await result.current.loginInWithEmailAndPassword(
+          "john@example.com",
+          "password123"
+        );
+      });
+      unmount();
+    };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("opens again on the same request, password step included", async () => {
+      await askForCode();
+      const { result } = renderHook(() => useAuthentication());
+
+      expect(result.current.otpSessionId).toBe("otp-session-9");
+      expect(result.current.otpEmail).toBe("john@example.com");
+      expect(result.current.mfaId).toBe("mfa-1");
+    });
+
+    it.each([
+      ["john@example.com", "otp-session-9"],
+      ["mary@example.com", ""]
+    ])("opened from the invitation of %s", async (email, session) => {
+      await askForCode();
+      window.location.hash = `email=${encodeURIComponent(email)}`;
+      const { result } = renderHook(() => useAuthentication());
+      expect(result.current.otpSessionId).toBe(session);
+
+      // The sign-in page takes the address out of the URL.
+      window.location.hash = "";
+      const reloaded = renderHook(() => useAuthentication());
+      expect(reloaded.result.current.otpSessionId).toBe(session);
+    });
+
+    it("starts over once the code has run out", async () => {
+      await askForCode();
+      vi.useFakeTimers({ now: Date.now() + 11 * 60_000 });
+      const { result } = renderHook(() => useAuthentication());
+
+      expect(result.current.otpSessionId).toBe("");
+    });
+
+    it("forgets the request once signed in", async () => {
+      await askForCode();
+      vi.spyOn(pocketbase, "authenticateOTP").mockResolvedValue({
+        record: { id: "user123" } as RecordModel,
+        token: "mock-token"
+      });
+      const { result } = renderHook(() => useAuthentication());
+      await act(async () => {
+        await result.current.handleOtpSubmit("otp-session-9", "123456");
+      });
+
+      expect(
+        renderHook(() => useAuthentication()).result.current.otpSessionId
+      ).toBe("");
+    });
+  });
+
   describe("handleResendOtp", () => {
-    it("should resend OTP to email", async () => {
-      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("new-otp-session");
+    it("sends another code to the same address", async () => {
+      vi.spyOn(pocketbase, "requestOTP")
+        .mockResolvedValueOnce("otp-session-1")
+        .mockResolvedValueOnce("new-otp-session");
 
       const { result } = renderHook(() => useAuthentication());
 
       await act(async () => {
-        await result.current.handleResendOtp(" Test@Example.COM ");
+        await result.current.loginWithEmailCode(" Test@Example.COM ");
+      });
+      await act(async () => {
+        await result.current.handleResendOtp();
       });
 
-      expect(pocketbase.requestOTP).toHaveBeenCalledWith("test@example.com");
+      expect(pocketbase.requestOTP).toHaveBeenLastCalledWith(
+        "test@example.com"
+      );
       await waitFor(() => {
         expect(result.current.otpSessionId).toBe("new-otp-session");
       });
       expect(mockNotifyInfo).toHaveBeenCalledWith("A new code is on its way.");
     });
 
+    it("holds the screen until the new code is asked for", async () => {
+      let answer: (otpId: string) => void = () => {};
+      vi.spyOn(pocketbase, "requestOTP")
+        .mockResolvedValueOnce("otp-session-1")
+        .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      const { result } = renderHook(() => useAuthentication());
+      await act(async () => {
+        await result.current.loginWithEmailCode("test@example.com");
+      });
+
+      act(() => void result.current.handleResendOtp());
+      expect(result.current.isLogin).toBe(true);
+      await act(async () => answer("otp-session-2"));
+      expect(result.current.isLogin).toBe(false);
+    });
+
     it("says nothing was sent when the resend fails", async () => {
       const error = new Error("Too many requests");
-      vi.spyOn(pocketbase, "requestOTP").mockRejectedValue(error);
+      vi.spyOn(pocketbase, "requestOTP")
+        .mockResolvedValueOnce("otp-session-1")
+        .mockRejectedValueOnce(error);
 
       const { result } = renderHook(() => useAuthentication());
 
       await act(async () => {
-        await result.current.handleResendOtp("test@example.com");
+        await result.current.loginWithEmailCode("test@example.com");
+      });
+      await act(async () => {
+        await result.current.handleResendOtp();
       });
 
       expect(mockNotifyError).toHaveBeenCalled();
@@ -305,7 +491,7 @@ describe("useAuthentication", () => {
       const { result } = renderHook(() => useAuthentication());
 
       await act(async () => {
-        await result.current.handleResendOtp("test@example.com");
+        await result.current.loginWithEmailCode("test@example.com");
       });
 
       act(() => {

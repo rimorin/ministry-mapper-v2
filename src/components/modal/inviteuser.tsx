@@ -27,6 +27,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import SubmitButton from "../common/submit-button";
@@ -36,6 +37,10 @@ import { UserModalProps } from "../../utils/interface";
 import UserRoleField from "../form/role";
 import GroupsField from "../form/groups";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
+import useMemberInviteEnabled from "../../hooks/useMemberInviteEnabled";
+import useSendInvite from "../../hooks/useSendInvite";
+import { mapPbAuthError } from "../../utils/helpers/pbErrors";
+import normalizeEmail from "../../utils/helpers/normalizeemail";
 import {
   callFunction,
   createData,
@@ -59,6 +64,7 @@ interface FoundUser {
 }
 
 const MIN_SEARCH_LENGTH = 3;
+const FULL_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const { t } = useTranslation();
@@ -77,12 +83,28 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const tooShort = query.trim().length < MIN_SEARCH_LENGTH;
   // The last search's outcome, kept on screen while the next one runs.
   const [answer, setAnswer] = useState<"none" | "found" | "failed">("none");
+  // What the last answer was for: an address typed since has not been looked up.
+  const [answeredQuery, setAnsweredQuery] = useState("");
   const [searchResults, setSearchResults] = React.useState<FoundUser[]>([]);
   const [selectedUser, setSelectedUser] = React.useState<FoundUser | null>(
     null
   );
   const userId = selectedUser?.id ?? "";
   const [personError, setPersonError] = useState("");
+  const [listOpen, setListOpen] = useState(false);
+  const isInviteEnabled = useMemberInviteEnabled();
+  const sendInvite = useSendInvite();
+  const [inviteName, setInviteName] = useState("");
+  // A full address the search found no account for: they can be invited.
+  const inviteEmail =
+    isInviteEnabled &&
+    !selectedUser &&
+    answer === "found" &&
+    answeredQuery === query &&
+    searchResults.length === 0 &&
+    FULL_EMAIL.test(query.trim())
+      ? normalizeEmail(query)
+      : "";
   const [isSearching, setIsSearching] = React.useState(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const searchDebounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -125,8 +147,28 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
     return "";
   };
 
+  const handleInvite = () =>
+    runAction(
+      async () => {
+        await sendInvite({
+          congregation,
+          email: inviteEmail,
+          name: inviteName,
+          role: userRole,
+          groups: chosenGroups
+        });
+        modal.resolve(true);
+        modal.hide();
+      },
+      {
+        setLoading: setIsSaving,
+        onError: (err) => notifyError(mapPbAuthError(err, t) ?? err)
+      }
+    );
+
   const handleUserDetails = async (event: FormEvent<HTMLElement>) => {
     event.preventDefault();
+    if (inviteEmail) return handleInvite();
     await runAction(
       async () => {
         if (!selectedUser) {
@@ -208,6 +250,7 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
       if (controller.signal.aborted) return;
       setSearchResults(users as FoundUser[]);
       setAnswer("found");
+      setAnsweredQuery(inputValue);
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error)) return;
       // Cleared, so nothing from an earlier search can be picked as a match.
@@ -221,9 +264,18 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
 
   const handleInputChange = (
     inputValue: string,
-    { reason }: { reason: string }
+    { reason, cancel }: { reason: string; cancel: () => void }
   ) => {
     if (reason === "item-press") return;
+    // Closing the list with nobody picked empties the box, for both of these
+    // reasons, and what was typed with it.
+    if (
+      !inputValue &&
+      !selectedUser &&
+      (reason === "input-clear" || reason === "none")
+    ) {
+      return cancel();
+    }
     // Typing over a pick drops it.
     if (selectedUser && inputValue !== selectedUser.name) setSelectedUser(null);
 
@@ -255,10 +307,15 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
         <DialogHeader>
           <DialogTitle>{t("user.inviteUser", "Add member")}</DialogTitle>
           <DialogDescription>
-            {t(
-              "user.inviteDescription",
-              "Find someone who has signed in to Ministry Mapper, then choose their access level."
-            )}
+            {isInviteEnabled
+              ? t(
+                  "user.inviteDescriptionInvite",
+                  "Find someone by name, or type their full email to invite them. Then choose their access level."
+                )
+              : t(
+                  "user.inviteDescription",
+                  "Find someone who has signed in to Ministry Mapper, then choose their access level."
+                )}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleUserDetails} className="space-y-4">
@@ -269,6 +326,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
               items={comboboxItems}
               itemToStringLabel={(item: FoundUser) => item.name}
               isItemEqualToValue={(a: FoundUser, b: FoundUser) => a.id === b.id}
+              // With an address to invite, the form below says so, and the
+              // list would cover its name field.
+              open={listOpen && !inviteEmail}
+              onOpenChange={setListOpen}
               onInputValueChange={handleInputChange}
               value={selectedUser}
               onValueChange={(item: FoundUser | null) => {
@@ -310,10 +371,15 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 <ComboboxEmpty className="empty:hidden">
                   {!tooShort &&
                     answer === "found" &&
-                    t(
-                      "user.noAccountFound",
-                      "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
-                    )}
+                    (isInviteEnabled
+                      ? t(
+                          "user.noAccountFoundInvite",
+                          "No one found. Check the spelling, or type their full email to invite them."
+                        )
+                      : t(
+                          "user.noAccountFound",
+                          "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
+                        ))}
                 </ComboboxEmpty>
                 <ComboboxList>
                   {(item: FoundUser) => (
@@ -344,12 +410,33 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 {selectedUser.email}
               </p>
             )}
-            {personError && (
+            {personError && !inviteEmail && (
               <p role="alert" className="text-xs text-destructive">
                 {personError}
               </p>
             )}
           </div>
+          {inviteEmail && (
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-name">
+                {t("user.inviteName", "Their name")}
+              </Label>
+              <Input
+                id="invite-name"
+                value={inviteName}
+                required
+                autoComplete="off"
+                onChange={(event) => setInviteName(event.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "user.inviteHint",
+                  "We'll email {{email}} an invitation. They sign in with Google, Apple or a code by email, with no password to set.",
+                  { email: inviteEmail }
+                )}
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label>{t("user.accessLevel", "Access level")}</Label>
             <UserRoleField
@@ -369,7 +456,9 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
               {t("common.cancel", "Cancel")}
             </Button>
             <SubmitButton pending={isSaving}>
-              {t("user.invite", "Add")}
+              {inviteEmail
+                ? t("user.sendInvite", "Invite")
+                : t("user.invite", "Add")}
             </SubmitButton>
           </DialogFooter>
         </form>

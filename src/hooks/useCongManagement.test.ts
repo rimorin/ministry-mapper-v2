@@ -138,6 +138,7 @@ describe("useCongManagement", () => {
             email: "user1@test.com",
             role: "admin",
             verified: true,
+            pending: false,
             roleId: "role1",
             userId: "user1"
           }
@@ -149,6 +150,7 @@ describe("useCongManagement", () => {
             email: "user2@test.com",
             role: "conductor",
             verified: true,
+            pending: false,
             roleId: "role2",
             userId: "user2"
           }
@@ -186,6 +188,7 @@ describe("useCongManagement", () => {
             email: "user1@test.com",
             role: "publisher",
             verified: true,
+            pending: false,
             roleId: "role1",
             userId: "user1"
           }
@@ -328,6 +331,7 @@ describe("useCongManagement", () => {
             email: "user1@test.com",
             role: "admin",
             verified: true,
+            pending: false,
             roleId: "role1",
             userId: "user1"
           }
