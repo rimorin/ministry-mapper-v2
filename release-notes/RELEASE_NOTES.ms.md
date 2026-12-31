@@ -1,5 +1,29 @@
 # Nota Pelepasan (Bahasa Melayu)
 
+## 2027-01-01-signin
+
+[ANNOUNCEMENT:ADMIN] Kini anda boleh log masuk tanpa kata laluan.
+  Ketik E-melkan kod kepada saya dan masukkan kod 6 digit yang kami hantar. Kami merancang untuk menggantikan kata laluan dengan kod ini, jadi kurang satu perkara untuk anda ingat.
+
+  - Kata laluan anda masih boleh digunakan buat masa ini. Kami akan memberitahu anda sebelum ia berubah.
+  - Log masuk dengan Google atau Apple kekal sama.
+  - Jaga keselamatan akaun e-mel anda, kerana itulah cara anda log masuk.
+  - Setiap kod log masuk kini mempunyai 6 digit dan sah selama 10 minit.
+
+---
+
+## 2027-01-01-invite
+
+[NEW:ADMIN] Jemput seseorang melalui e-mel.
+  Untuk pentadbir: orang itu tidak perlu mendaftar dahulu.
+
+  - Dalam Tambah ahli, taip e-mel penuh dan nama mereka, kemudian pilih tahap akses mereka.
+  - Kami menghantar pautan log masuk kepada mereka, tanpa perlu kata laluan.
+  - Senarai ahli menunjukkan Belum log masuk sehingga mereka berbuat demikian. Buka nama mereka di situ untuk menghantar jemputan sekali lagi.
+  - Jemputan tamat selepas 14 hari jika mereka tidak log masuk.
+
+---
+
 ## 2026-12-13
 
 [NEW:ADMIN] Tambah Ministry Mapper ke Skrin Utama telefon anda.
