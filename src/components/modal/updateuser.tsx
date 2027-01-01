@@ -19,6 +19,8 @@ import SubmitButton from "../common/submit-button";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 import useConfirm from "../../hooks/useConfirm";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
+import useMemberInviteEnabled from "../../hooks/useMemberInviteEnabled";
+import useSendInvite from "../../hooks/useSendInvite";
 import useNotification from "../../hooks/useNotification";
 import { UserModalProps } from "../../utils/interface";
 import UserRoleField from "../form/role";
@@ -35,12 +37,17 @@ const UpdateUser = NiceModal.create(
     name,
     role = USER_ACCESS_LEVELS.NO_ACCESS.CODE,
     congregation,
-    userId
+    userId,
+    email,
+    pending
   }: UserModalProps) => {
     const { t } = useTranslation();
     const { runAction } = useNotification();
+    const [isResending, setIsResending] = useState(false);
     const { confirm } = useConfirm();
     const isPublisherRoleEnabled = usePublisherRoleEnabled();
+    const isInviteEnabled = useMemberInviteEnabled();
+    const sendInvite = useSendInvite();
     const [groups, setGroups] = useState<CongregationGroup[]>();
     const [chosen, setChosen] = useState<string[]>([]);
 
@@ -96,6 +103,19 @@ const UpdateUser = NiceModal.create(
       });
     };
 
+    // The same request as the invitation: for someone who has not signed in
+    // it emails them again and restarts their 14 days. No role is sent, as
+    // another administrator may have changed the one shown here.
+    const handleResend = () =>
+      runAction(
+        async () => {
+          await sendInvite({ congregation, email, name });
+          modal.resolve(role);
+          modal.hide();
+        },
+        { setLoading: setIsResending }
+      );
+
     // Resolves with No Access, which the list takes as gone.
     const handleRemove = async () => {
       const confirmed = await confirm({
@@ -134,6 +154,28 @@ const UpdateUser = NiceModal.create(
             </DialogDescription>
           </DialogHeader>
           <Separator />
+          {pending && (
+            <div className="flex flex-col items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+              <span>
+                {t(
+                  "user.pendingNote",
+                  "{{email}} has not signed in yet. They can be given maps after their first sign-in.",
+                  { email }
+                )}
+              </span>
+              {isInviteEnabled && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isResending}
+                  onClick={handleResend}
+                >
+                  {t("user.resendInvite", "Send invitation again")}
+                </Button>
+              )}
+            </div>
+          )}
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleUserDetails)}

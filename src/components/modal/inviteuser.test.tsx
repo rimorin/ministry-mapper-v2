@@ -20,7 +20,12 @@ const pb = vi.hoisted(() => ({
   notifyWarning: vi.fn(),
   notifyError: vi.fn(),
   captureException: vi.fn(),
-  publisherRole: { on: true }
+  publisherRole: { on: true },
+  memberInvite: { on: false }
+}));
+
+vi.mock("../../hooks/useMemberInviteEnabled", () => ({
+  default: () => pb.memberInvite.on
 }));
 
 vi.mock("@sentry/react", async (importOriginal) => ({
@@ -64,12 +69,14 @@ vi.mock("../../utils/pocketbase", async (importOriginal) => ({
   callFunction: pb.callFunction
 }));
 
+type UserEvent = ReturnType<typeof userEvent.setup>;
+
 const open = () => {
   render(<></>);
   return NiceModal.show(InviteUser, { uid: "me", congregation: "cong1" });
 };
 
-const pickMei = async (user: ReturnType<typeof userEvent.setup>) => {
+const pickMei = async (user: UserEvent) => {
   await user.type(
     await screen.findByPlaceholderText("Name, or their full email"),
     "mei"
@@ -84,6 +91,7 @@ describe("InviteUser", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pb.publisherRole.on = true;
+    pb.memberInvite.on = false;
     pb.createData.mockResolvedValue({});
     pb.updateDataById.mockResolvedValue({});
     pb.getFirstItemOfList.mockResolvedValue(null);
@@ -339,6 +347,153 @@ describe("InviteUser", () => {
       "They're already a member of this congregation."
     );
     expect(pb.createData).not.toHaveBeenCalled();
+  });
+
+  describe("with invitations on", () => {
+    beforeEach(() => {
+      pb.memberInvite.on = true;
+      pb.callFunction.mockImplementation((path: string) =>
+        Promise.resolve(
+          path === "/user/search" ? { users: [] } : { emailed: true }
+        )
+      );
+    });
+
+    it("invites a full email that has no account, with a name, role and groups", async () => {
+      const user = userEvent.setup();
+      const done = open();
+
+      await user.type(
+        await screen.findByPlaceholderText("Name, or their full email"),
+        " John@Example.com"
+      );
+      await user.type(await screen.findByLabelText("Their name"), "John Tan");
+      await user.click(await screen.findByRole("button", { name: "Group 2" }));
+      await user.click(screen.getByRole("button", { name: "Invite" }));
+
+      await expect(done).resolves.toBe(true);
+      expect(pb.callFunction).toHaveBeenCalledWith(
+        "/user/invite",
+        expect.objectContaining({
+          body: {
+            congregation: "cong1",
+            email: "john@example.com",
+            name: "John Tan",
+            role: USER_ACCESS_LEVELS.PUBLISHER.CODE,
+            groups: ["g1"]
+          }
+        })
+      );
+      expect(pb.createData).not.toHaveBeenCalled();
+      expect(pb.notifySuccess).toHaveBeenCalledWith(
+        expect.stringContaining("john@example.com")
+      );
+    });
+
+    it("says so when the invitation was saved but its email was not sent", async () => {
+      pb.callFunction.mockImplementation((path: string) =>
+        Promise.resolve(
+          path === "/user/search" ? { users: [] } : { emailed: false }
+        )
+      );
+      const user = userEvent.setup();
+      const done = open();
+
+      await user.type(
+        await screen.findByPlaceholderText("Name, or their full email"),
+        "john@example.com"
+      );
+      await user.type(await screen.findByLabelText("Their name"), "John Tan");
+      await user.click(screen.getByRole("button", { name: "Invite" }));
+
+      await expect(done).resolves.toBe(true);
+      expect(pb.notifyError).toHaveBeenCalledWith(
+        expect.stringMatching(/email to john@example.com could not be sent/)
+      );
+      expect(pb.notifySuccess).not.toHaveBeenCalled();
+    });
+
+    it("waits for the search of the address as it now reads", async () => {
+      let answer: (value: { users: never[] }) => void = () => {};
+      const user = userEvent.setup();
+      void open();
+      const box = await screen.findByPlaceholderText(
+        "Name, or their full email"
+      );
+
+      await user.type(box, "john@example.co");
+      await screen.findByLabelText("Their name");
+      pb.callFunction.mockImplementation(
+        () => new Promise((resolve) => (answer = resolve))
+      );
+      await user.type(box, "m");
+
+      expect(screen.queryByLabelText("Their name")).not.toBeInTheDocument();
+      await waitFor(() => expect(pb.callFunction).toHaveBeenCalledTimes(2));
+      answer({ users: [] });
+      expect(await screen.findByLabelText("Their name")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["Enter is pressed", (user: UserEvent) => user.keyboard("{Enter}")],
+      [
+        "the form is tapped",
+        (user: UserEvent) => user.click(screen.getByText("Access level"))
+      ]
+    ])(
+      "keeps the address when %s before the search answers",
+      async (_name, act) => {
+        let answer: (value: { users: never[] }) => void = () => {};
+        pb.callFunction.mockImplementation(
+          () => new Promise((resolve) => (answer = resolve))
+        );
+        const user = userEvent.setup();
+        void open();
+        const box = await screen.findByPlaceholderText(
+          "Name, or their full email"
+        );
+
+        await user.type(box, "john@example.com");
+        await act(user);
+        await waitFor(() => expect(pb.callFunction).toHaveBeenCalled());
+        answer({ users: [] });
+
+        expect(await screen.findByLabelText("Their name")).toBeInTheDocument();
+        expect(box).toHaveValue("john@example.com");
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      }
+    );
+
+    it("does not offer to invite a name nobody matched", async () => {
+      const user = userEvent.setup();
+      void open();
+
+      await user.type(
+        await screen.findByPlaceholderText("Name, or their full email"),
+        "zzz"
+      );
+
+      expect(
+        await screen.findByText(/type their full email to invite them/)
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText("Their name")).not.toBeInTheDocument();
+    });
+  });
+
+  it("does not offer to invite where invitations are off", async () => {
+    pb.callFunction.mockResolvedValue({ users: [] });
+    const user = userEvent.setup();
+    void open();
+
+    await user.type(
+      await screen.findByPlaceholderText("Name, or their full email"),
+      "john@example.com"
+    );
+
+    expect(
+      await screen.findByText(/They need to have signed in/)
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Their name")).not.toBeInTheDocument();
   });
 
   it("says why nobody may be found", async () => {

@@ -184,6 +184,11 @@ const TRACKED_ROUTES: Record<string, TrackedRoute> = {
   "/map/territory/update": { event: ANALYTICS_EVENTS.MAP_TERRITORY_CHANGED },
   "/territory/reset": { event: ANALYTICS_EVENTS.TERRITORY_RESET },
   "/territory/delete": { event: ANALYTICS_EVENTS.TERRITORY_DELETED },
+  "/user/invite": {
+    event: ANALYTICS_EVENTS.USER_INVITED,
+    data: (body) =>
+      typeof body.role === "string" ? { role: body.role } : undefined
+  },
   // No leading slash: this is how congoptions.tsx calls it. Paths are matched
   // exactly, so it has to be written the way the call site writes it.
   "options/update": { event: ANALYTICS_EVENTS.CONGREGATION_OPTIONS_UPDATED }

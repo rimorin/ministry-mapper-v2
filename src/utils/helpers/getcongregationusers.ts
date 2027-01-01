@@ -21,6 +21,8 @@ const getCongregationUsers = async (
     userListing.set(key.id, {
       name: user.name,
       verified: user.verified,
+      pending: !user.verified,
+      invited: key.invited,
       email: user.email,
       role: key.role,
       roleId: key.id,

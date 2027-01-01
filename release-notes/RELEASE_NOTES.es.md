@@ -1,5 +1,29 @@
 # Notas de versión (Español)
 
+## 2027-01-01-signin
+
+[ANNOUNCEMENT:ADMIN] Ya puedes iniciar sesión sin contraseña.
+  Toca Enviarme un código e introduce el código de 6 dígitos que te enviamos. Tenemos previsto sustituir las contraseñas por estos códigos, así tendrás una cosa menos que recordar.
+
+  - Tu contraseña sigue funcionando por ahora. Te avisaremos antes de cambiarlo.
+  - El inicio de sesión con Google o Apple sigue igual.
+  - Protege bien tu cuenta de correo, porque es tu forma de entrar.
+  - Todos los códigos de inicio de sesión tienen ahora 6 dígitos y sirven durante 10 minutos.
+
+---
+
+## 2027-01-01-invite
+
+[NEW:ADMIN] Invita a alguien por correo.
+  Para administradores: la persona ya no necesita registrarse antes.
+
+  - En Añadir miembro, escribe su correo completo y su nombre, y elige su nivel de acceso.
+  - Le enviamos un enlace para iniciar sesión, sin crear contraseña.
+  - La lista de miembros muestra Aún no ha iniciado sesión hasta que entre. Ábrelo allí para enviar la invitación de nuevo.
+  - La invitación vence a los 14 días si no inicia sesión.
+
+---
+
 ## 2026-12-13
 
 [NEW:ADMIN] Agrega Ministry Mapper a la pantalla de inicio de tu teléfono.

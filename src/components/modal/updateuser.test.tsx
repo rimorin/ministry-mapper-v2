@@ -7,8 +7,14 @@ import { USER_ACCESS_LEVELS } from "../../utils/constants";
 const pb = vi.hoisted(() => ({
   updateDataById: vi.fn(),
   deleteDataById: vi.fn(),
+  callFunction: vi.fn(),
   groups: vi.fn(),
-  publisherRole: { on: false }
+  publisherRole: { on: false },
+  memberInvite: { on: true }
+}));
+
+vi.mock("../../hooks/useMemberInviteEnabled", () => ({
+  default: () => pb.memberInvite.on
 }));
 
 vi.mock("../../hooks/usePublisherRoleEnabled", () => ({
@@ -28,17 +34,19 @@ vi.mock(
 vi.mock("../../utils/pocketbase", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../utils/pocketbase")>()),
   updateDataById: pb.updateDataById,
-  deleteDataById: pb.deleteDataById
+  deleteDataById: pb.deleteDataById,
+  callFunction: pb.callFunction
 }));
 
-const open = () => {
+const open = (extra: { email?: string; pending?: boolean } = {}) => {
   render(<></>);
   return NiceModal.show(UpdateUser, {
     uid: "role1",
     name: "Aileen Tan",
     role: USER_ACCESS_LEVELS.CONDUCTOR.CODE,
     congregation: "cong1",
-    userId: "u1"
+    userId: "u1",
+    ...extra
   });
 };
 
@@ -46,12 +54,60 @@ describe("UpdateUser", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pb.publisherRole.on = false;
+    pb.memberInvite.on = true;
     pb.updateDataById.mockResolvedValue({});
     pb.deleteDataById.mockResolvedValue(true);
     pb.groups.mockResolvedValue([
       { id: "g1", name: "Group 2", members: ["u1"] },
       { id: "g2", name: "Group 4", members: [] }
     ]);
+  });
+
+  it("offers no invitation where inviting by email is off", async () => {
+    pb.memberInvite.on = false;
+    void open({ email: "aileen@example.com", pending: true });
+
+    expect(
+      await screen.findByText(/aileen@example.com has not signed in yet/)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Send invitation again" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("sends the invitation again to someone who has not signed in", async () => {
+    pb.callFunction.mockResolvedValue({ emailed: true });
+    const user = userEvent.setup();
+    void open({ email: "aileen@example.com", pending: true });
+
+    expect(
+      await screen.findByText(/aileen@example.com has not signed in yet/)
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Send invitation again" })
+    );
+
+    await waitFor(() =>
+      expect(pb.callFunction).toHaveBeenCalledWith(
+        "/user/invite",
+        expect.objectContaining({
+          body: {
+            congregation: "cong1",
+            email: "aileen@example.com",
+            name: "Aileen Tan"
+          }
+        })
+      )
+    );
+  });
+
+  it("offers no invitation for someone who has signed in", async () => {
+    void open({ email: "aileen@example.com" });
+
+    await screen.findByText("Aileen Tan");
+    expect(
+      screen.queryByRole("button", { name: "Send invitation again" })
+    ).not.toBeInTheDocument();
   });
 
   it("moves them between groups, changing only those", async () => {

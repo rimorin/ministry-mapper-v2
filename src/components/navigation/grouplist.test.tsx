@@ -47,7 +47,8 @@ const listed = roster.map((member) => ({
   role: member.role,
   roleId: `role-${member.id}`,
   userId: member.id,
-  verified: true
+  verified: true,
+  pending: false
 }));
 
 describe("GroupList", () => {

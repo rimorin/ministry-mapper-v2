@@ -120,6 +120,32 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 
 ---
 
+## 2027-01-01-signin
+
+[ANNOUNCEMENT:ADMIN] You can now sign in without a password.
+  Tap Email me a code instead and enter the 6-digit code we send you. We plan to replace passwords with these codes, so you'll have one less thing to remember.
+
+  - Your password still works for now. We'll tell you before that changes.
+  - Signing in with Google or Apple stays the same.
+  - Keep your email account safe, because it's how you get in.
+  - Every sign-in code now has 6 digits and works for 10 minutes.
+
+---
+
+## 2027-01-01-invite
+
+[NEW:ADMIN] Invite someone by email.
+  For administrators: the person no longer needs to sign up first.
+
+  - In Add member, type their full email and their name, then choose their access level.
+  - We email them a link to sign in, with no password to set.
+  - The member list shows Not signed in yet until they do. Open them there to send the invitation again.
+  - An invitation ends after 14 days if they don't sign in.
+
+![Invite someone by email](https://assets.ministry-mapper.com/release-notes/2026-12-30/invite.png)
+
+---
+
 ## 2026-12-13
 
 [NEW:ADMIN] Add Ministry Mapper to your phone's Home Screen.

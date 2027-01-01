@@ -302,6 +302,10 @@ export interface SignInDifferentProps {
 export interface userDetails extends nameInterface {
   email: string;
   verified: boolean;
+  // Not signed in yet, and when they were invited: an invitation lapses 14
+  // days on. A role the assistant's Undo gave back carries no date.
+  pending: boolean;
+  invited?: string;
   role: string;
   roleId: string;
   userId: string;
@@ -350,6 +354,8 @@ export interface UserModalProps
   role?: string | undefined;
   // The account, for the groups it is in; uid is its role.
   userId?: string;
+  // Invited and not signed in yet: the invitation can be sent again.
+  pending?: boolean;
 }
 
 export interface SelectProps {

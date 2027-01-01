@@ -390,8 +390,12 @@ function Admin({ user }: adminProps) {
       footerSaveAcl: userAccessLevel,
       name: details.name,
       role: details.role,
-      userId: details.userId
+      userId: details.userId,
+      email: details.email,
+      pending: details.pending
     });
+    // An invitation sent again has new days left.
+    if (details.pending) void reloadUsers();
 
     setCongregationUsers((existingUsers) => {
       if (updatedRole === USER_ACCESS_LEVELS.NO_ACCESS.CODE) {

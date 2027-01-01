@@ -1,5 +1,29 @@
 # Catatan Rilis (Bahasa Indonesia)
 
+## 2027-01-01-signin
+
+[ANNOUNCEMENT:ADMIN] Kini Anda bisa masuk tanpa kata sandi.
+  Ketuk Kirimi saya kode, lalu masukkan kode 6 digit yang kami kirim. Kami berencana mengganti kata sandi dengan kode ini, jadi ada satu hal lebih sedikit yang perlu Anda ingat.
+
+  - Kata sandi Anda masih berlaku untuk saat ini. Kami akan memberi tahu Anda sebelum itu berubah.
+  - Masuk dengan Google atau Apple tetap sama.
+  - Jaga keamanan akun email Anda, karena itulah cara Anda masuk.
+  - Setiap kode masuk kini terdiri dari 6 digit dan berlaku selama 10 menit.
+
+---
+
+## 2027-01-01-invite
+
+[NEW:ADMIN] Undang seseorang lewat email.
+  Untuk administrator: orang tersebut tidak perlu mendaftar dulu.
+
+  - Di Tambah anggota, ketik email lengkap dan nama mereka, lalu pilih tingkat akses mereka.
+  - Kami mengirimi mereka tautan untuk masuk, tanpa membuat kata sandi.
+  - Daftar anggota menampilkan Belum pernah masuk sampai mereka masuk. Buka nama mereka di sana untuk mengirim undangan lagi.
+  - Undangan berakhir setelah 14 hari jika mereka belum masuk.
+
+---
+
 ## 2026-12-13
 
 [NEW:ADMIN] Tambahkan Ministry Mapper ke Layar Utama ponsel Anda.
