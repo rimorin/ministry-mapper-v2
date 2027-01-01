@@ -1,3 +1,9 @@
+## [2.25.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.7...v2.25.0) (2027-01-01)
+
+### Features
+
+* invite a member by email and sign in with an emailed code ([6ad295e](https://github.com/rimorin/ministry-mapper-v2/commit/6ad295e54f7ef914b86c3ba2eaa5372ae26e8795))
+
 ## [2.24.7](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.6...v2.24.7) (2026-12-26)
 
 ### Bug Fixes
