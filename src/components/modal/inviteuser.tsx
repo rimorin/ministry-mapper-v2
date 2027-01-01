@@ -37,7 +37,6 @@ import { UserModalProps } from "../../utils/interface";
 import UserRoleField from "../form/role";
 import GroupsField from "../form/groups";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
-import useMemberInviteEnabled from "../../hooks/useMemberInviteEnabled";
 import useSendInvite from "../../hooks/useSendInvite";
 import { mapPbAuthError } from "../../utils/helpers/pbErrors";
 import normalizeEmail from "../../utils/helpers/normalizeemail";
@@ -92,12 +91,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
   const userId = selectedUser?.id ?? "";
   const [personError, setPersonError] = useState("");
   const [listOpen, setListOpen] = useState(false);
-  const isInviteEnabled = useMemberInviteEnabled();
   const sendInvite = useSendInvite();
   const [inviteName, setInviteName] = useState("");
   // A full address the search found no account for: they can be invited.
   const inviteEmail =
-    isInviteEnabled &&
     !selectedUser &&
     answer === "found" &&
     answeredQuery === query &&
@@ -307,15 +304,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
         <DialogHeader>
           <DialogTitle>{t("user.inviteUser", "Add member")}</DialogTitle>
           <DialogDescription>
-            {isInviteEnabled
-              ? t(
-                  "user.inviteDescriptionInvite",
-                  "Find someone by name, or type their full email to invite them. Then choose their access level."
-                )
-              : t(
-                  "user.inviteDescription",
-                  "Find someone who has signed in to Ministry Mapper, then choose their access level."
-                )}
+            {t(
+              "user.inviteDescription",
+              "Find someone by name, or type their full email to invite them. Then choose their access level."
+            )}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleUserDetails} className="space-y-4">
@@ -371,15 +363,10 @@ const InviteUser = NiceModal.create(({ congregation }: UserModalProps) => {
                 <ComboboxEmpty className="empty:hidden">
                   {!tooShort &&
                     answer === "found" &&
-                    (isInviteEnabled
-                      ? t(
-                          "user.noAccountFoundInvite",
-                          "No one found. Check the spelling, or type their full email to invite them."
-                        )
-                      : t(
-                          "user.noAccountFound",
-                          "No one found. Check the spelling or type their full email. They need to have signed in to Ministry Mapper once."
-                        ))}
+                    t(
+                      "user.noAccountFound",
+                      "No one found. Check the spelling, or type their full email to invite them."
+                    )}
                 </ComboboxEmpty>
                 <ComboboxList>
                   {(item: FoundUser) => (

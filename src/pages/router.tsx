@@ -7,7 +7,7 @@ import {
   useEffect
 } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { Route, Switch, useLocation, useRoute } from "wouter";
+import { Redirect, Route, Switch, useLocation, useRoute } from "wouter";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { fadeIn } from "@/lib/motion";
@@ -48,8 +48,6 @@ openingFrontPage?.catch(() => {});
 
 const Map = lazy(() => openingMap ?? import("./map"));
 const FrontPage = lazy(() => openingFrontPage ?? import("./frontpage"));
-const SignupPage = lazy(() => import("./signup"));
-const ForgotPage = lazy(() => import("./forgot"));
 const UserManagement = lazy(() => import("./usrmgmt"));
 const OAuthCallback = lazy(() => import("./oauthcallback"));
 const NotFoundPage = lazy(() => import("../components/statics/notfound"));
@@ -80,8 +78,10 @@ const Router: FC = () => {
           >
             <Switch location={location}>
               <Route path="/">{LazyLoad(FrontPage, "FrontPage")}</Route>
-              <Route path="/signup">{LazyLoad(SignupPage, "Signup")}</Route>
-              <Route path="/forgot">{LazyLoad(ForgotPage, "Forgot")}</Route>
+              {/* Sign-up is gone, but links to it are not. */}
+              <Route path="/signup">
+                <Redirect to="/" replace />
+              </Route>
               <Route path={MAP_ROUTE}>{LazyLoad(Map, "Map")}</Route>
               <Route path="/usermgmt">
                 {LazyLoad(UserManagement, "UserManagement")}

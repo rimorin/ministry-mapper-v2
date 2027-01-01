@@ -20,6 +20,8 @@ vi.mock("pocketbase", async (importOriginal) => {
       autoClearAuthStore: vi.fn(),
       listAuthMethods: vi.fn(),
       authWithOAuth2Code: vi.fn(),
+      authWithOTP: vi.fn(),
+      authRefresh: vi.fn(),
       subscribe: vi.fn()
     };
   };
@@ -30,6 +32,8 @@ vi.mock("pocketbase", async (importOriginal) => {
 });
 
 import {
+  authenticateOTP,
+  refreshAuth,
   withRetry,
   pb,
   startOAuth2Flow,
@@ -231,6 +235,34 @@ describe("withRetry", () => {
       // retries=3 → 3 attempts → 2 inter-attempt delays, NOT 3
       expect(delays).toHaveLength(2);
     });
+  });
+});
+
+describe("the device's sign-in mark", () => {
+  const users = pb as unknown as Record<
+    "authWithOTP" | "authRefresh",
+    ReturnType<typeof vi.fn>
+  >;
+  const sentDevice = () => users.authWithOTP.mock.lastCall?.[2].body.device;
+
+  beforeEach(() => localStorage.clear());
+
+  it("is kept from a refresh or a sign-in and sent with the next code", async () => {
+    users.authRefresh.mockResolvedValue({ meta: { device: "first" } });
+    users.authWithOTP.mockResolvedValue({ meta: { device: "second" } });
+
+    await refreshAuth();
+    await authenticateOTP("otp-1", "123456");
+    expect(sentDevice()).toBe("first");
+    await authenticateOTP("otp-2", "123456");
+    expect(sentDevice()).toBe("second");
+  });
+
+  it("is not needed, as a backend not yet updated sends none", async () => {
+    users.authWithOTP.mockResolvedValue({});
+    await authenticateOTP("otp-1", "123456");
+    await authenticateOTP("otp-2", "123456");
+    expect(sentDevice()).toBeNull();
   });
 });
 

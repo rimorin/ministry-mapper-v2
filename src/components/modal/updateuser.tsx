@@ -19,7 +19,6 @@ import SubmitButton from "../common/submit-button";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 import useConfirm from "../../hooks/useConfirm";
 import usePublisherRoleEnabled from "../../hooks/usePublisherRoleEnabled";
-import useMemberInviteEnabled from "../../hooks/useMemberInviteEnabled";
 import useSendInvite from "../../hooks/useSendInvite";
 import useNotification from "../../hooks/useNotification";
 import { UserModalProps } from "../../utils/interface";
@@ -46,7 +45,6 @@ const UpdateUser = NiceModal.create(
     const [isResending, setIsResending] = useState(false);
     const { confirm } = useConfirm();
     const isPublisherRoleEnabled = usePublisherRoleEnabled();
-    const isInviteEnabled = useMemberInviteEnabled();
     const sendInvite = useSendInvite();
     const [groups, setGroups] = useState<CongregationGroup[]>();
     const [chosen, setChosen] = useState<string[]>([]);
@@ -163,17 +161,15 @@ const UpdateUser = NiceModal.create(
                   { email }
                 )}
               </span>
-              {isInviteEnabled && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isResending}
-                  onClick={handleResend}
-                >
-                  {t("user.resendInvite", "Send invitation again")}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isResending}
+                onClick={handleResend}
+              >
+                {t("user.resendInvite", "Send invitation again")}
+              </Button>
             </div>
           )}
           <Form {...form}>

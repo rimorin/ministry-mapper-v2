@@ -131,8 +131,6 @@ export interface valuesDetails extends floorInterface, nameInterface {
   sequence: string;
   unitlength?: number;
   territoryType?: number;
-  password?: string;
-  cpassword?: string;
   propertyPostal?: string;
   instructions?: string;
   linkid?: string;

@@ -52,7 +52,7 @@ import CongListing from "../../components/navigation/conglist";
 import { ReleaseNotifier } from "../../components/statics/releasenotifier";
 import LanguageSelector from "../../i18n/LanguageSelector";
 import { LanguageContext } from "../../i18n/LanguageContext";
-import { getList, getUser, requestPasswordReset } from "../../utils/pocketbase";
+import { getList, getUser } from "../../utils/pocketbase";
 import signOut from "../../utils/signOut";
 import useOnSSEReconnect from "../../hooks/useOnSSEReconnect";
 import useOnTabFocus from "../../hooks/useOnTabFocus";
@@ -595,13 +595,6 @@ function Admin({ user }: adminProps) {
     getAssignments(congregationCode, getUser("id") as string);
   };
 
-  const handlePasswordReset = async () => {
-    await requestPasswordReset();
-    notifyWarning(
-      t("auth.passwordResetConfirmation", "Password reset email sent.")
-    );
-  };
-
   const boundariesExcept = (territoryId?: string) =>
     [...territories.values()]
       .filter(
@@ -985,7 +978,6 @@ function Admin({ user }: adminProps) {
           onShowProfile: handleShowProfile,
           onShowMyLinks: handleShowMyLinks,
           onShowAssignments: handleShowAssignments,
-          onPasswordReset: handlePasswordReset,
           onLogout: logoutUser
         }}
         assistantOpen={assistantOpen && !isMobile}

@@ -34,7 +34,7 @@ A congregation has territories, a territory has maps (a street or a multi-storey
 - **Admin tools.** Manage territories, maps, members and groups; reset a territory for a new round; generate Excel reports.
 - **Assistant.** Ask about your territories, or ask for a change in your own words. Nothing changes until you confirm.
 - **For everyone.** Installable on phones and desktops, light and dark colour themes, and 8 languages (EN, ES, ID, JA, KO, MS, TA, ZH).
-- **Sign-in.** Google, Apple, or email and password with a one-time code.
+- **Sign-in.** Google, Apple, or a code sent by email. There are no passwords, and an administrator invites new people.
 
 ## How it works
 

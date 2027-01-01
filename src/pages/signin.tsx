@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
+import { useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,23 +10,19 @@ import {
   FieldSeparator
 } from "@/components/ui/field";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput
-} from "@/components/ui/input-group";
-import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot
 } from "@/components/ui/input-otp";
-import { ClipboardPaste, Eye, EyeOff, Mail } from "lucide-react";
+import { ClipboardPaste, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import AuthContainer from "../components/form/authcontainer";
 import OAuthButtons from "../components/form/oauth-buttons";
 import useAuthentication, { emailFromLink } from "../hooks/useAuthentication";
 import useNotification from "../hooks/useNotification";
+
+const { VITE_PRIVACY_URL, VITE_TERMS_URL } = import.meta.env;
 
 const OTP_LENGTH = 6;
 // A backend not yet updated still sends 4 digits, which the button accepts.
@@ -45,10 +40,6 @@ const LoginComponent = () => {
   const { t } = useTranslation();
   const { notifyInfo } = useNotification();
   const [invited] = useState(invitedEmail);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const [loginPassword, setLoginPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [withPassword, setWithPassword] = useState(false);
   const [validated, setValidated] = useState(false);
 
   const {
@@ -59,7 +50,6 @@ const LoginComponent = () => {
     otpEmail,
     otpCode,
     setOtpCode,
-    loginInWithEmailAndPassword,
     loginWithEmailCode,
     handleOtpSubmit: submitOtp,
     handleResendOtp,
@@ -76,11 +66,6 @@ const LoginComponent = () => {
       window.location.pathname + window.location.search
     );
   }, [invited]);
-
-  const handleEmailCode = async () => {
-    if (!emailRef.current?.reportValidity()) return;
-    await loginWithEmailCode(loginEmail);
-  };
 
   // The boxes sign in by themselves once the last digit lands, so only a
   // clipboard with one clear code is used: a phone number must not be sent.
@@ -109,8 +94,7 @@ const LoginComponent = () => {
     setValidated(false);
     requestAnimationFrame(() => setValidated(true));
     if (!form.checkValidity()) return;
-    if (!withPassword) return loginWithEmailCode(loginEmail);
-    await loginInWithEmailAndPassword(loginEmail, loginPassword);
+    await loginWithEmailCode(loginEmail);
   };
 
   const handleBackToSignIn = () => {
@@ -147,7 +131,6 @@ const LoginComponent = () => {
                 {t("auth.emailAddress", "Email address")}
               </FieldLabel>
               <Input
-                ref={emailRef}
                 id="login-email"
                 type="email"
                 placeholder={t("auth.enterEmail", "Enter email")}
@@ -168,94 +151,44 @@ const LoginComponent = () => {
               )}
             </Field>
 
-            {withPassword && (
-              <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="login-password">
-                    {t("auth.password", "Password")}
-                  </FieldLabel>
-                  <Link
-                    href="/forgot"
-                    className="ml-auto text-sm underline underline-offset-4"
-                  >
-                    {t("auth.forgotPassword", "Forgot password?")}
-                  </Link>
-                </div>
-                <InputGroup>
-                  <InputGroupInput
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder={t("auth.password", "Password")}
-                    value={loginPassword}
-                    required
-                    aria-required="true"
-                    autoComplete="current-password"
-                    autoFocus={!!loginEmail}
-                    disabled={isDisabled}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      size="icon-xs"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={
-                        showPassword
-                          ? t("auth.hidePassword", "Hide password")
-                          : t("auth.showPassword", "Show password")
-                      }
-                      disabled={isDisabled}
-                    >
-                      {showPassword ? <EyeOff /> : <Eye />}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-              </Field>
-            )}
-
             <Field>
               <Button type="submit" disabled={isDisabled}>
-                {isLogin && (
+                {isLogin ? (
                   <Spinner data-icon="inline-start" aria-hidden="true" />
-                )}
-                {withPassword ? (
-                  t("auth.signIn", "Sign in")
                 ) : (
-                  <>
-                    {!isLogin && <Mail aria-hidden="true" />}
-                    {t("auth.emailCode", "Email me a code")}
-                  </>
-                )}
-              </Button>
-              {withPassword ? (
-                <Button
-                  key="code"
-                  type="button"
-                  variant="outline"
-                  disabled={isDisabled}
-                  onClick={handleEmailCode}
-                >
                   <Mail aria-hidden="true" />
-                  {t("auth.emailMeCode", "Email me a code instead")}
-                </Button>
-              ) : (
-                <Button
-                  key="password"
-                  type="button"
-                  variant="link"
-                  className="h-auto self-center p-0 text-muted-foreground hover:text-foreground"
-                  disabled={isDisabled}
-                  onClick={() => setWithPassword(true)}
-                >
-                  {t("auth.usePassword", "Use a password instead")}
-                </Button>
-              )}
+                )}
+                {t("auth.emailCode", "Email me a code")}
+              </Button>
               {!invited && (
                 <FieldDescription className="text-center">
-                  {t("auth.noAccountQuestion", "Don't have an account?")}{" "}
-                  <Link href="/signup">{t("auth.signUp", "Sign up")}</Link>
+                  {t(
+                    "auth.newHere",
+                    "New here? Ask your congregation's administrator to invite you."
+                  )}
                 </FieldDescription>
               )}
             </Field>
+
+            <FieldDescription className="text-center text-xs">
+              {t("auth.termsSignIn", "By signing in, you agree to our")}{" "}
+              <a
+                href={VITE_PRIVACY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("auth.privacyPolicy", "privacy policy")}
+              </a>{" "}
+              {t("auth.andOur", "and our")}{" "}
+              <a
+                href={VITE_TERMS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("auth.termsOfService", "terms of service")}
+              </a>
+              .
+            </FieldDescription>
           </FieldGroup>
         </AuthContainer>
       ) : (

@@ -1050,7 +1050,7 @@ describe("AssistantProposalCard for onboarding", () => {
     ).toBeInTheDocument();
     expect(
       screen.getAllByText(
-        "No account found. They need to sign up in the app first."
+        "No account found. Invite them from the members list first."
       )
     ).toHaveLength(1);
   });
@@ -1075,7 +1075,7 @@ describe("AssistantProposalCard for onboarding", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "No account found. They need to sign up in the app first."
+        "No account found. Invite them from the members list first."
       )
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: /Bob Ong/ }));

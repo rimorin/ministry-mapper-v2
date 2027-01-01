@@ -10,7 +10,6 @@ import {
   Link2,
   FilePlus,
   Home,
-  KeyRound,
   LogOut,
   Map,
   MapPin,
@@ -200,7 +199,6 @@ interface AppSidebarProps {
     onShowProfile: () => void;
     onShowMyLinks: () => void;
     onShowAssignments: () => void;
-    onPasswordReset: () => void;
     onLogout: () => void;
   };
   pendingCount?: number;
@@ -744,16 +742,6 @@ export function AppSidebar({
                                 )}
                               />
                             </ComponentAuthorizer>
-                            <SubAction
-                              icon={KeyRound}
-                              label={t(
-                                "auth.changePassword",
-                                "Change Password"
-                              )}
-                              onClick={handleAction(
-                                onAccountActions.onPasswordReset
-                              )}
-                            />
                             <SubAction
                               icon={LogOut}
                               label={t("auth.logout", "Logout")}

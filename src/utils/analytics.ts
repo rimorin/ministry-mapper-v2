@@ -28,8 +28,6 @@ declare global {
 }
 
 const ANALYTICS_EVENTS = {
-  SIGNUP: "signup",
-  LOGIN: "login",
   LOGIN_OAUTH: "login-oauth",
   OTP_VERIFIED: "otp-verified",
   REPORT_GENERATED: "report-generated",
@@ -226,7 +224,7 @@ function initAnalytics(): void {
   script.src = srcUrl;
   script.dataset.websiteId = siteId;
   script.dataset.performance = "true";
-  // The OAuth callback and the password-reset screen both carry single-use
+  // The OAuth callback and the email-link screen both carry single-use
   // codes in the query string. Those must not be recorded as pageview URLs.
   script.dataset.excludeSearch = "true";
   // Several screens share the "/" URL, so pageviews are reported by the app

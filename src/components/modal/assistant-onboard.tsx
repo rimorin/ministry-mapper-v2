@@ -79,7 +79,7 @@ const AssistantOnboard = ({
                   : !person.candidates.length
                     ? t(
                         "assistant.onboard.noAccount",
-                        "No account found. They need to sign up in the app first."
+                        "No account found. Invite them from the members list first."
                       )
                     : account?.role
                       ? groups.length > 0

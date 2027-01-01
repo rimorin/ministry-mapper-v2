@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  authenticateEmailAndPassword,
   authenticateOTP,
   startOAuth2Flow,
   requestOTP
@@ -14,8 +13,6 @@ import { safeStorage } from "../utils/safeStorage";
 
 const OAUTH_RELEASE_MS = 4_000;
 
-type MfaError = { status?: number; response?: { mfaId?: string } };
-
 const PENDING_CODE_KEY = "pendingSignInCode";
 // As long as the backend's codes last.
 const CODE_LIFE_MS = 10 * 60_000;
@@ -23,8 +20,6 @@ const CODE_LIFE_MS = 10 * 60_000;
 type PendingCode = {
   otpId: string;
   email: string;
-  // Set when a password came first and the code is the second step.
-  mfaId: string;
   sentAt: number;
 };
 
@@ -60,7 +55,6 @@ export default function useAuthentication() {
   const [oauthProvider, setOAuthProvider] = useState("");
   const [pendingCode, setPendingCode] = useState(readPendingCode);
   const [otpCode, setOtpCode] = useState("");
-  const mfaId = pendingCode?.mfaId ?? "";
 
   const savePendingCode = (pending: PendingCode | null) => {
     setPendingCode(pending);
@@ -72,12 +66,12 @@ export default function useAuthentication() {
     notifyError(mapPbAuthError(err, t) ?? err);
 
   // runAction reports a failure itself, so this only says whether it sent.
-  const handleOtpRequest = async (email: string, mfaId = "") => {
+  const handleOtpRequest = async (email: string) => {
     let sent = false;
     await runAction(
       async () => {
         const otpId = await requestOTP(email);
-        savePendingCode({ otpId, email, mfaId, sentAt: Date.now() });
+        savePendingCode({ otpId, email, sentAt: Date.now() });
         sent = true;
       },
       { onError: notifyAuthError }
@@ -85,38 +79,6 @@ export default function useAuthentication() {
     return sent;
   };
 
-  const loginInWithEmailAndPassword = async (
-    email: string,
-    password: string
-  ) => {
-    const processedEmail = normalizeEmail(email);
-    try {
-      setIsLogin(true);
-      await authenticateEmailAndPassword(processedEmail, password);
-      trackEvent(ANALYTICS_EVENTS.LOGIN);
-    } catch (err: unknown) {
-      const mfaId = (err as MfaError)?.response?.mfaId;
-      if (!mfaId) {
-        // An invited account has no password its owner knows.
-        if ((err as MfaError)?.status === 400) {
-          notifyError(
-            t(
-              "auth.wrongPassword",
-              "Incorrect email or password. No password? Use “Email me a code instead”."
-            )
-          );
-        } else {
-          notifyAuthError(err);
-        }
-        return;
-      }
-      await handleOtpRequest(processedEmail, mfaId);
-    } finally {
-      setIsLogin(false);
-    }
-  };
-
-  // The code alone signs in: no password was given, so there is no second step.
   const loginWithEmailCode = async (email: string) => {
     setIsLogin(true);
     await handleOtpRequest(normalizeEmail(email));
@@ -126,7 +88,7 @@ export default function useAuthentication() {
   const handleOtpSubmit = async (otpSessionId: string, otpCode: string) => {
     await runAction(
       async () => {
-        await authenticateOTP(otpSessionId, otpCode, mfaId);
+        await authenticateOTP(otpSessionId, otpCode);
         savePendingCode(null);
         trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED);
       },
@@ -135,18 +97,7 @@ export default function useAuthentication() {
         onError: (err) => {
           // A refused code left in the boxes swallows the next one typed or
           // pasted. With no answer from the server it stays, to send again.
-          if ((err as MfaError)?.status) setOtpCode("");
-          // A backend not yet updated wants a password as well as the code.
-          if (!mfaId && (err as MfaError)?.response?.mfaId) {
-            savePendingCode(null);
-            notifyError(
-              t(
-                "auth.codeNeedsPassword",
-                "A code can't sign you in on its own yet. Sign in with your password."
-              )
-            );
-            return;
-          }
+          if ((err as { status?: number }).status) setOtpCode("");
           notifyAuthError(err);
         }
       }
@@ -156,7 +107,7 @@ export default function useAuthentication() {
   const handleResendOtp = async () => {
     if (!pendingCode) return;
     setIsLogin(true);
-    const sent = await handleOtpRequest(pendingCode.email, mfaId);
+    const sent = await handleOtpRequest(pendingCode.email);
     setIsLogin(false);
     if (!sent) return;
     setOtpCode("");
@@ -200,7 +151,6 @@ export default function useAuthentication() {
     otpEmail: pendingCode?.email ?? "",
     otpCode,
     setOtpCode,
-    loginInWithEmailAndPassword,
     loginWithEmailCode,
     handleOtpSubmit,
     handleResendOtp,

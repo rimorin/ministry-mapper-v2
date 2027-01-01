@@ -1,6 +1,7 @@
 import PocketBase, {
   AuthRecord,
   ClientResponseError,
+  RecordAuthResponse,
   RecordListOptions,
   RecordModel,
   RecordOptions,
@@ -15,6 +16,7 @@ import {
   PB_SECURITY_HEADER_KEY
 } from "./constants";
 import { trackRoute } from "./analytics";
+import { safeStorage } from "./safeStorage";
 import { clearSavedMaps } from "./smartsync";
 
 const { VITE_POCKETBASE_URL } = import.meta.env;
@@ -128,15 +130,6 @@ const ignoreAbort =
     }
   };
 
-const authenticateEmailAndPassword = async (
-  email: string,
-  password: string
-) => {
-  return pb.collection("users").authWithPassword(email, password, {
-    requestKey: `login-${email}`
-  });
-};
-
 /**
  * Returns null when there is no valid auth session; otherwise returns either the
  * full auth record or the requested string field.
@@ -154,26 +147,30 @@ const getUser = (
   return user;
 };
 
-/**
- * Uses the provided email, or falls back to the current user's email.
- */
-const requestPasswordReset = async (email?: string) => {
-  const requestEmail = email || (getUser("email") as string);
-  return pb.collection("users").requestPasswordReset(requestEmail, {
-    requestKey: `reset-password-${requestEmail}`
-  });
-};
-
 const cleanupSession = () => {
   pb.authStore.clear();
+};
+
+const DEVICE_KEY = "signInDevice";
+
+/**
+ * Keeps the backend's mark that this account signed in here. Sent with the next
+ * code, it gives this device its own count of tries, so a stranger using up the
+ * account's does not lock its owner out. Sign-out leaves it, as that is when it
+ * is needed.
+ */
+const rememberDevice = ({ meta }: RecordAuthResponse) => {
+  if (meta?.device) safeStorage.set(DEVICE_KEY, meta.device);
 };
 
 /**
  * Refreshes auth so returning admins get a rolling session window instead of a
  * fixed expiry counted from their last login.
  */
-const refreshAuth = () => {
-  return pb.collection("users").authRefresh();
+const refreshAuth = async () => {
+  const auth = await pb.collection("users").authRefresh();
+  rememberDevice(auth);
+  return auth;
 };
 
 const verifyEmail = async (email: string) => {
@@ -192,33 +189,23 @@ const requestOTP = async (email: string) => {
   return result.otpId;
 };
 
-const confirmPasswordReset = async (
-  actionCode: string,
-  newPassword: string,
-  confirmPassword: string
-) => {
-  return pb
-    .collection("users")
-    .confirmPasswordReset(actionCode, newPassword, confirmPassword, {
-      requestKey: `reset-password-${actionCode}`
-    });
-};
-
 const confirmVerification = async (actionCode: string) => {
   return pb.collection("users").confirmVerification(actionCode, {
     requestKey: `verify-email-${actionCode}`
   });
 };
 
-const authenticateOTP = async (
-  otpSessionId: string,
-  otpCode: string,
-  mfaId: string
-) => {
-  return pb.collection("users").authWithOTP(otpSessionId, otpCode, {
-    mfaId: mfaId,
+const authenticateOTP = async (otpSessionId: string, otpCode: string) => {
+  const auth = await pb.collection("users").authWithOTP(otpSessionId, otpCode, {
+    body: {
+      otpId: otpSessionId,
+      password: otpCode,
+      device: safeStorage.get(DEVICE_KEY)
+    },
     requestKey: `otp-auth-${otpSessionId}`
   });
+  rememberDevice(auth);
+  return auth;
 };
 
 /**
@@ -464,7 +451,6 @@ export {
   pb,
   withRetry,
   getUser,
-  requestPasswordReset,
   cleanupSession,
   refreshAuth,
   verifyEmail,
@@ -485,8 +471,6 @@ export {
   setupRealtimeListener,
   updateDataById,
   getFirstItemOfList,
-  authenticateEmailAndPassword,
-  confirmPasswordReset,
   isAbortError,
   isUnauthorizedError,
   ignoreAbort

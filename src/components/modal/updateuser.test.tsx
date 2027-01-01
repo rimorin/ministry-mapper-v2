@@ -9,12 +9,7 @@ const pb = vi.hoisted(() => ({
   deleteDataById: vi.fn(),
   callFunction: vi.fn(),
   groups: vi.fn(),
-  publisherRole: { on: false },
-  memberInvite: { on: true }
-}));
-
-vi.mock("../../hooks/useMemberInviteEnabled", () => ({
-  default: () => pb.memberInvite.on
+  publisherRole: { on: false }
 }));
 
 vi.mock("../../hooks/usePublisherRoleEnabled", () => ({
@@ -54,25 +49,12 @@ describe("UpdateUser", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pb.publisherRole.on = false;
-    pb.memberInvite.on = true;
     pb.updateDataById.mockResolvedValue({});
     pb.deleteDataById.mockResolvedValue(true);
     pb.groups.mockResolvedValue([
       { id: "g1", name: "Group 2", members: ["u1"] },
       { id: "g2", name: "Group 4", members: [] }
     ]);
-  });
-
-  it("offers no invitation where inviting by email is off", async () => {
-    pb.memberInvite.on = false;
-    void open({ email: "aileen@example.com", pending: true });
-
-    expect(
-      await screen.findByText(/aileen@example.com has not signed in yet/)
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Send invitation again" })
-    ).not.toBeInTheDocument();
   });
 
   it("sends the invitation again to someone who has not signed in", async () => {

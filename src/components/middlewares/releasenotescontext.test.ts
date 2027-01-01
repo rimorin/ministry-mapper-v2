@@ -6,7 +6,7 @@ describe("isPublisherRoute", () => {
     expect(isPublisherRoute("/map/abc123")).toBe(true);
   });
 
-  it.each(["/", "/signup", "/forgot", "/usermgmt", "/something-else"])(
+  it.each(["/", "/usermgmt", "/something-else"])(
     "treats %s as the admin audience",
     (path) => {
       expect(isPublisherRoute(path)).toBe(false);

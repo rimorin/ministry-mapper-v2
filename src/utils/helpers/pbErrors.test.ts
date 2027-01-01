@@ -48,11 +48,11 @@ describe("mapPbAuthError", () => {
     expect(
       mapPbAuthError(
         forbidden(
-          "The collection is not configured to allow password authentication."
+          "The collection is not configured to allow OTP authentication."
         ),
         t
       )
-    ).toBe("Password sign-in is not enabled for this account.");
+    ).toBe("One-time password sign-in is not available.");
     expect(mapPbAuthError(forbidden("Something else."), t)).toBe(
       "Access denied. You are not allowed to perform this action."
     );

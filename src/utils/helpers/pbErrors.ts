@@ -34,18 +34,6 @@ const FIELD_CODE_MAP: Record<
       t("auth.nameTooShort", "Name must be at least 2 characters."),
     validation_max_text_constraint: (t) =>
       t("auth.nameTooLong", "Name must be no more than 50 characters.")
-  },
-  password: {
-    validation_required: (t) =>
-      t("auth.passwordRequired", "Password is required."),
-    validation_min_text_constraint: (t) =>
-      t("auth.passwordTooShort", "Password must be at least 6 characters.")
-  },
-  passwordConfirm: {
-    validation_required: (t) =>
-      t("auth.confirmPasswordRequired", "Please confirm your password."),
-    validation_values_mismatch: (t) =>
-      t("auth.passwordsMismatch", "Passwords do not match.")
   }
 };
 
@@ -83,11 +71,6 @@ export function mapPbAuthError(err: unknown, t: TFunction): string | null {
 
   // 2. Non-validation HTTP errors (data is empty {})
 
-  // 400 — wrong credentials (login)
-  if (status === 400 && /authenticate/i.test(message)) {
-    return t("auth.invalidCredentials", "Incorrect email or password.");
-  }
-
   // 400 — invalid/expired OTP or MFA session
   if (status === 400 && /otp|mfa session/i.test(message)) {
     return t(
@@ -120,12 +103,6 @@ export function mapPbAuthError(err: unknown, t: TFunction): string | null {
       return t(
         "auth.accountDisabled",
         "This account has been disabled. Ask an administrator of your congregation to turn it back on."
-      );
-    }
-    if (/password authentication/i.test(message)) {
-      return t(
-        "auth.passwordAuthDisabled",
-        "Password sign-in is not enabled for this account."
       );
     }
     if (/oauth2/i.test(message)) {

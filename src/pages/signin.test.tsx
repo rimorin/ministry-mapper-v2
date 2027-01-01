@@ -29,18 +29,18 @@ describe("sign-in page", () => {
     requestOTP.mockReset().mockResolvedValue("otp-1");
   });
 
-  it("offers a code first and shows the password box when asked", async () => {
+  it("says how to join instead of offering a sign-up", () => {
+    render(<LoginComponent />);
+    expect(screen.getByText(/administrator to invite you/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "privacy policy" })).toBeVisible();
+    expect(screen.queryByText(/password|sign up/i)).toBeNull();
+  });
+
+  it("asks for an email address before sending a code", async () => {
     const user = userEvent.setup();
     render(<LoginComponent />);
-    expect(screen.queryByLabelText("Password")).toBeNull();
-
-    await user.type(screen.getByLabelText("Email address"), "sam@example.com");
-    await user.click(
-      screen.getByRole("button", { name: "Use a password instead" })
-    );
-
-    expect(screen.getByLabelText("Password")).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Email me a code" }));
+    expect(requestOTP).not.toHaveBeenCalled();
   });
 
   it("tells a member to check the spam folder when no code arrives", async () => {

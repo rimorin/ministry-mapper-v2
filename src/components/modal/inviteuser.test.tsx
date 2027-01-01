@@ -20,12 +20,7 @@ const pb = vi.hoisted(() => ({
   notifyWarning: vi.fn(),
   notifyError: vi.fn(),
   captureException: vi.fn(),
-  publisherRole: { on: true },
-  memberInvite: { on: false }
-}));
-
-vi.mock("../../hooks/useMemberInviteEnabled", () => ({
-  default: () => pb.memberInvite.on
+  publisherRole: { on: true }
 }));
 
 vi.mock("@sentry/react", async (importOriginal) => ({
@@ -91,7 +86,6 @@ describe("InviteUser", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pb.publisherRole.on = true;
-    pb.memberInvite.on = false;
     pb.createData.mockResolvedValue({});
     pb.updateDataById.mockResolvedValue({});
     pb.getFirstItemOfList.mockResolvedValue(null);
@@ -349,9 +343,8 @@ describe("InviteUser", () => {
     expect(pb.createData).not.toHaveBeenCalled();
   });
 
-  describe("with invitations on", () => {
+  describe("someone with no account", () => {
     beforeEach(() => {
-      pb.memberInvite.on = true;
       pb.callFunction.mockImplementation((path: string) =>
         Promise.resolve(
           path === "/user/search" ? { users: [] } : { emailed: true }
@@ -478,22 +471,6 @@ describe("InviteUser", () => {
       ).toBeInTheDocument();
       expect(screen.queryByLabelText("Their name")).not.toBeInTheDocument();
     });
-  });
-
-  it("does not offer to invite where invitations are off", async () => {
-    pb.callFunction.mockResolvedValue({ users: [] });
-    const user = userEvent.setup();
-    void open();
-
-    await user.type(
-      await screen.findByPlaceholderText("Name, or their full email"),
-      "john@example.com"
-    );
-
-    expect(
-      await screen.findByText(/They need to have signed in/)
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText("Their name")).not.toBeInTheDocument();
   });
 
   it("says why nobody may be found", async () => {

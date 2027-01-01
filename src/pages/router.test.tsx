@@ -15,8 +15,6 @@ vi.mock("../utils/analytics", () => ({
 const stub = (name: string) => ({ default: () => <div>{name}</div> });
 vi.mock("./map", () => stub("map"));
 vi.mock("./frontpage", () => stub("frontpage"));
-vi.mock("./signup", () => stub("signup"));
-vi.mock("./forgot", () => stub("forgot"));
 vi.mock("./usrmgmt", () => stub("usrmgmt"));
 vi.mock("./oauthcallback", () => stub("oauthcallback"));
 vi.mock("../components/statics/notfound", () => stub("notfound"));
@@ -46,9 +44,9 @@ describe("Router pageviews", () => {
   });
 
   it("reports static routes as they are", () => {
-    renderAt("/signup");
+    renderAt("/usermgmt");
 
-    expect(mocks.trackPageview).toHaveBeenCalledWith("/signup");
+    expect(mocks.trackPageview).toHaveBeenCalledWith("/usermgmt");
   });
 
   it("does not report the front page, which reports its own screens", () => {
@@ -61,6 +59,14 @@ describe("Router pageviews", () => {
     renderAt("/maps/abc");
 
     expect(mocks.trackPageview).toHaveBeenCalledWith("/maps/abc");
+  });
+});
+
+describe("Router sign-up links", () => {
+  it("open the sign-in page", async () => {
+    renderAt("/signup");
+
+    expect(await screen.findByText("frontpage")).toBeInTheDocument();
   });
 });
 
@@ -77,10 +83,10 @@ describe("Router transitions", () => {
     );
     await screen.findByText("frontpage");
 
-    act(() => navigate("/signup"));
+    act(() => navigate("/usermgmt"));
 
     expect(screen.getByText("frontpage")).toBeInTheDocument();
-    expect(await screen.findByText("signup")).toBeInTheDocument();
+    expect(await screen.findByText("usrmgmt")).toBeInTheDocument();
   });
 });
 

@@ -31,7 +31,7 @@ describe("trackEvent", () => {
   });
 
   it("is a no-op when umami has not loaded", () => {
-    expect(() => trackEvent(ANALYTICS_EVENTS.LOGIN)).not.toThrow();
+    expect(() => trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED)).not.toThrow();
     expect(mockTrack).not.toHaveBeenCalled();
   });
 
@@ -41,7 +41,7 @@ describe("trackEvent", () => {
       throw new Error("tracker blew up");
     });
 
-    expect(() => trackEvent(ANALYTICS_EVENTS.LOGIN)).not.toThrow();
+    expect(() => trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED)).not.toThrow();
     mockTrack.mockReset();
   });
 });
@@ -236,16 +236,16 @@ describe("initAnalytics", () => {
     const { initAnalytics, trackEvent } = await loadModule();
     initAnalytics();
 
-    trackEvent(ANALYTICS_EVENTS.LOGIN);
-    trackEvent(ANALYTICS_EVENTS.SIGNUP);
+    trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED);
+    trackEvent(ANALYTICS_EVENTS.LOGIN_OAUTH);
 
     withUmami();
     injectedScript()?.dispatchEvent(new Event("load"));
     injectedScript()?.dispatchEvent(new Event("load"));
 
     expect(mockTrack.mock.calls.map((call) => call[0])).toEqual([
-      ANALYTICS_EVENTS.LOGIN,
-      ANALYTICS_EVENTS.SIGNUP
+      ANALYTICS_EVENTS.OTP_VERIFIED,
+      ANALYTICS_EVENTS.LOGIN_OAUTH
     ]);
   });
 
@@ -253,21 +253,24 @@ describe("initAnalytics", () => {
     const { initAnalytics, trackEvent } = await loadModule();
     initAnalytics();
 
-    trackEvent(ANALYTICS_EVENTS.LOGIN);
+    trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED);
     injectedScript()?.dispatchEvent(new Event("error"));
 
     withUmami();
-    trackEvent(ANALYTICS_EVENTS.SIGNUP);
+    trackEvent(ANALYTICS_EVENTS.LOGIN_OAUTH);
 
     expect(mockTrack).toHaveBeenCalledTimes(1);
-    expect(mockTrack).toHaveBeenCalledWith(ANALYTICS_EVENTS.SIGNUP, undefined);
+    expect(mockTrack).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.LOGIN_OAUTH,
+      undefined
+    );
   });
 
   it("bounds the queue so an unloaded script cannot grow it forever", async () => {
     const { initAnalytics, trackEvent } = await loadModule();
     initAnalytics();
 
-    for (let i = 0; i < 50; i++) trackEvent(ANALYTICS_EVENTS.LOGIN);
+    for (let i = 0; i < 50; i++) trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED);
 
     withUmami();
     injectedScript()?.dispatchEvent(new Event("load"));
@@ -279,10 +282,10 @@ describe("initAnalytics", () => {
     vi.resetModules();
     const { trackEvent } = await import("./analytics");
 
-    trackEvent(ANALYTICS_EVENTS.LOGIN);
+    trackEvent(ANALYTICS_EVENTS.OTP_VERIFIED);
 
     withUmami();
-    trackEvent(ANALYTICS_EVENTS.SIGNUP);
+    trackEvent(ANALYTICS_EVENTS.LOGIN_OAUTH);
 
     expect(mockTrack).toHaveBeenCalledTimes(1);
   });

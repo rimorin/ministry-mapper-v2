@@ -54,119 +54,8 @@ describe("useAuthentication", () => {
     });
   });
 
-  describe("loginInWithEmailAndPassword", () => {
-    it("should successfully login with email and password", async () => {
-      const mockAuthResponse: RecordAuthResponse<RecordModel> = {
-        record: { id: "user123" } as RecordModel,
-        token: "mock-token"
-      };
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockResolvedValue(
-        mockAuthResponse
-      );
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "test@example.com",
-          "password123"
-        );
-      });
-
-      expect(pocketbase.authenticateEmailAndPassword).toHaveBeenCalledWith(
-        "test@example.com",
-        "password123"
-      );
-      expect(result.current.isLogin).toBe(false);
-    });
-
-    it("should trim and lowercase email before authentication", async () => {
-      const mockAuthResponse: RecordAuthResponse<RecordModel> = {
-        record: { id: "user123" } as RecordModel,
-        token: "mock-token"
-      };
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockResolvedValue(
-        mockAuthResponse
-      );
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          " Test@Example.COM ",
-          "password123"
-        );
-      });
-
-      expect(pocketbase.authenticateEmailAndPassword).toHaveBeenCalledWith(
-        "test@example.com",
-        "password123"
-      );
-    });
-
-    it("points a wrong password to the emailed code", async () => {
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue({
-        status: 400,
-        response: {}
-      });
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "test@example.com",
-          "wrong"
-        );
-      });
-
-      expect(mockNotifyError).toHaveBeenCalledWith(
-        expect.stringContaining("Email me a code instead")
-      );
-      expect(result.current.otpSessionId).toBe("");
-    });
-
-    it("should handle MFA requirement and request OTP", async () => {
-      const mfaError = {
-        response: { mfaId: "mfa-123" }
-      };
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue(
-        mfaError
-      );
-      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-123");
-
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "test@example.com",
-          "password123"
-        );
-      });
-
-      await waitFor(() => {
-        expect(result.current.otpSessionId).toBe("otp-session-123");
-      });
-    });
-
-    it("should handle authentication errors without MFA", async () => {
-      const error = new Error("Invalid credentials");
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue(
-        error
-      );
-
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "test@example.com",
-          "wrongpassword"
-        );
-      });
-
-      expect(result.current.isLogin).toBe(false);
-      expect(result.current.otpSessionId).toBe("");
-    });
-  });
-
   describe("loginWithEmailCode", () => {
-    it("asks for a code, which then signs in with no second step", async () => {
+    it("asks for a code, which then signs in", async () => {
       vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
       vi.spyOn(pocketbase, "authenticateOTP").mockResolvedValue({
         record: { id: "user123" } as RecordModel,
@@ -188,32 +77,8 @@ describe("useAuthentication", () => {
 
       expect(pocketbase.authenticateOTP).toHaveBeenCalledWith(
         "otp-session-9",
-        "123456",
-        ""
+        "123456"
       );
-    });
-  });
-
-  describe("a code alone on a backend that still wants a password", () => {
-    it("says to use the password and returns to the sign-in form", async () => {
-      vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
-      vi.spyOn(pocketbase, "authenticateOTP").mockRejectedValue({
-        status: 401,
-        response: { mfaId: "mfa-1" }
-      });
-      const { result } = renderHook(() => useAuthentication());
-
-      await act(async () => {
-        await result.current.loginWithEmailCode("john@example.com");
-      });
-      await act(async () => {
-        await result.current.handleOtpSubmit("otp-session-9", "1234");
-      });
-
-      expect(mockNotifyError).toHaveBeenCalledWith(
-        expect.stringContaining("password")
-      );
-      expect(result.current.otpSessionId).toBe("");
     });
   });
 
@@ -228,14 +93,6 @@ describe("useAuthentication", () => {
       );
 
       const { result } = renderHook(() => useAuthentication());
-
-      // Simulate having MFA state set
-      await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "test@example.com",
-          "pass"
-        );
-      });
 
       await act(async () => {
         await result.current.handleOtpSubmit("otp-session-123", "1234");
@@ -291,16 +148,10 @@ describe("useAuthentication", () => {
 
   describe("a page dropped while the person fetches the code", () => {
     const askForCode = async () => {
-      vi.spyOn(pocketbase, "authenticateEmailAndPassword").mockRejectedValue({
-        response: { mfaId: "mfa-1" }
-      });
       vi.spyOn(pocketbase, "requestOTP").mockResolvedValue("otp-session-9");
       const { result, unmount } = renderHook(() => useAuthentication());
       await act(async () => {
-        await result.current.loginInWithEmailAndPassword(
-          "john@example.com",
-          "password123"
-        );
+        await result.current.loginWithEmailCode("john@example.com");
       });
       unmount();
     };
@@ -309,7 +160,7 @@ describe("useAuthentication", () => {
       vi.useRealTimers();
     });
 
-    it("opens again on the same request, password step included", async () => {
+    it("opens again on the same request", async () => {
       await askForCode();
       const { result } = renderHook(() => useAuthentication());
 
@@ -322,8 +173,7 @@ describe("useAuthentication", () => {
       });
       expect(pocketbase.authenticateOTP).toHaveBeenCalledWith(
         "otp-session-9",
-        "123456",
-        "mfa-1"
+        "123456"
       );
     });
 
