@@ -14,32 +14,18 @@ interface AuthContainerProps {
   title: string;
   subtitle?: string;
   icon?: ReactNode;
-  iconPlain?: boolean;
-  noValidate?: boolean;
-  validated?: boolean;
-  onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
 const AuthContainer: FC<AuthContainerProps> = ({
   children,
   title,
   subtitle,
-  icon,
-  iconPlain = false,
-  noValidate = true,
-  validated = false,
-  onSubmit
+  icon
 }) => (
   <Card className={authCardClass}>
     <CardHeader className="text-center pb-2">
       {icon && (
-        <div
-          className={
-            iconPlain
-              ? "mx-auto mb-2 flex size-12 items-center justify-center"
-              : "mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-muted text-2xl"
-          }
-        >
+        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-muted text-2xl">
           {icon}
         </div>
       )}
@@ -50,16 +36,7 @@ const AuthContainer: FC<AuthContainerProps> = ({
         <CardDescription className="mt-1 text-sm">{subtitle}</CardDescription>
       )}
     </CardHeader>
-    <CardContent>
-      <form
-        noValidate={noValidate}
-        data-validated={validated}
-        onSubmit={onSubmit}
-        className="space-y-4"
-      >
-        {children}
-      </form>
-    </CardContent>
+    <CardContent>{children}</CardContent>
   </Card>
 );
 

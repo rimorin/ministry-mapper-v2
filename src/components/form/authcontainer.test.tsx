@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "../../utils/test";
 import AuthContainer from "./authcontainer";
 
@@ -71,64 +71,6 @@ describe("AuthContainer", () => {
     });
   });
 
-  describe("form attributes", () => {
-    it("should have noValidate by default", () => {
-      const { container } = render(<AuthContainer {...defaultProps} />);
-
-      expect(container.querySelector("form")).toHaveAttribute("novalidate");
-    });
-
-    it("should allow validation when noValidate is false", () => {
-      const { container } = render(
-        <AuthContainer {...defaultProps} noValidate={false} />
-      );
-
-      expect(container.querySelector("form")).not.toHaveAttribute("novalidate");
-    });
-
-    it("should not be validated by default", () => {
-      const { container } = render(<AuthContainer {...defaultProps} />);
-
-      expect(container.querySelector("form")).toHaveAttribute(
-        "data-validated",
-        "false"
-      );
-    });
-
-    it("should expose validated state through data-validated", () => {
-      const { container } = render(
-        <AuthContainer {...defaultProps} validated={true} />
-      );
-
-      expect(container.querySelector("form")).toHaveAttribute(
-        "data-validated",
-        "true"
-      );
-    });
-  });
-
-  describe("form submission", () => {
-    it("should call onSubmit when form is submitted", () => {
-      const handleSubmit = vi.fn((e) => e.preventDefault());
-
-      const { container } = render(
-        <AuthContainer {...defaultProps} onSubmit={handleSubmit} />
-      );
-
-      container
-        .querySelector("form")
-        ?.dispatchEvent(new Event("submit", { bubbles: true }));
-
-      expect(handleSubmit).toHaveBeenCalled();
-    });
-
-    it("should work without onSubmit handler", () => {
-      expect(() => {
-        render(<AuthContainer {...defaultProps} />);
-      }).not.toThrow();
-    });
-  });
-
   describe("styling", () => {
     it("should have responsive width classes on the card", () => {
       const { container } = render(<AuthContainer {...defaultProps} />);
@@ -161,16 +103,11 @@ describe("AuthContainer", () => {
 
   describe("comprehensive rendering", () => {
     it("should render all props together", () => {
-      const handleSubmit = vi.fn((e) => e.preventDefault());
-
       render(
         <AuthContainer
           title="Register"
           subtitle="Create your account"
           icon="📝"
-          noValidate={false}
-          validated={true}
-          onSubmit={handleSubmit}
         >
           <input type="text" placeholder="Username" />
           <button type="submit">Submit</button>

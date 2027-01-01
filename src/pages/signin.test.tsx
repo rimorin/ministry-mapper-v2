@@ -43,6 +43,17 @@ describe("sign-in page", () => {
     expect(requestOTP).not.toHaveBeenCalled();
   });
 
+  it("keeps the Google and Apple buttons out of the email form", () => {
+    render(<LoginComponent />);
+    const form = screen.getByLabelText("Email address").closest("form");
+    expect(form).toContainElement(
+      screen.getByRole("button", { name: "Email me a code" })
+    );
+    expect(form).not.toContainElement(
+      screen.getByText("Or use your email").closest("div")
+    );
+  });
+
   it("tells a member to check the spam folder when no code arrives", async () => {
     await signInWithCode();
     expect(requestOTP).toHaveBeenCalledWith("sam@example.com");

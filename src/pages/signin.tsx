@@ -110,8 +110,6 @@ const LoginComponent = () => {
         <AuthContainer
           title={t("auth.signIn", "Sign in")}
           subtitle={t("auth.signInWelcome", "Welcome! Choose how to sign in.")}
-          validated={validated}
-          onSubmit={handleLoginSubmit}
         >
           <FieldGroup className="gap-5">
             <Field>
@@ -126,49 +124,58 @@ const LoginComponent = () => {
               {t("auth.orUseEmail", "Or use your email")}
             </FieldSeparator>
 
-            <Field>
-              <FieldLabel htmlFor="login-email">
-                {t("auth.emailAddress", "Email address")}
-              </FieldLabel>
-              <Input
-                id="login-email"
-                type="email"
-                placeholder={t("auth.enterEmail", "Enter email")}
-                value={loginEmail}
-                required
-                aria-required="true"
-                autoComplete="email"
-                disabled={isDisabled}
-                onChange={(e) => setLoginEmail(e.target.value)}
-              />
-              {invited && (
-                <FieldDescription>
-                  {t(
-                    "auth.invitedHint",
-                    "You were invited with this address. Use it above, or get a code by email."
-                  )}
-                </FieldDescription>
-              )}
-            </Field>
-
-            <Field>
-              <Button type="submit" disabled={isDisabled}>
-                {isLogin ? (
-                  <Spinner data-icon="inline-start" aria-hidden="true" />
-                ) : (
-                  <Mail aria-hidden="true" />
+            {/* Only the email part: around the Google and Apple buttons too,
+                Safari on iPhone leaves the field behind the keyboard. */}
+            <form
+              noValidate
+              data-validated={validated}
+              onSubmit={handleLoginSubmit}
+              className="flex flex-col gap-5"
+            >
+              <Field>
+                <FieldLabel htmlFor="login-email">
+                  {t("auth.emailAddress", "Email address")}
+                </FieldLabel>
+                <Input
+                  id="login-email"
+                  type="email"
+                  placeholder={t("auth.enterEmail", "Enter email")}
+                  value={loginEmail}
+                  required
+                  aria-required="true"
+                  autoComplete="email"
+                  disabled={isDisabled}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
+                {invited && (
+                  <FieldDescription>
+                    {t(
+                      "auth.invitedHint",
+                      "You were invited with this address. Use it above, or get a code by email."
+                    )}
+                  </FieldDescription>
                 )}
-                {t("auth.emailCode", "Email me a code")}
-              </Button>
-              {!invited && (
-                <FieldDescription className="text-center">
-                  {t(
-                    "auth.newHere",
-                    "New here? Ask your congregation's administrator to invite you."
+              </Field>
+
+              <Field>
+                <Button type="submit" disabled={isDisabled}>
+                  {isLogin ? (
+                    <Spinner data-icon="inline-start" aria-hidden="true" />
+                  ) : (
+                    <Mail aria-hidden="true" />
                   )}
-                </FieldDescription>
-              )}
-            </Field>
+                  {t("auth.emailCode", "Email me a code")}
+                </Button>
+                {!invited && (
+                  <FieldDescription className="text-center">
+                    {t(
+                      "auth.newHere",
+                      "New here? Ask your congregation's administrator to invite you."
+                    )}
+                  </FieldDescription>
+                )}
+              </Field>
+            </form>
 
             <FieldDescription className="text-center text-xs">
               {t("auth.termsSignIn", "By signing in, you agree to our")}{" "}
@@ -198,83 +205,87 @@ const LoginComponent = () => {
             email: otpEmail
           })}
           icon={<Mail className="size-6" aria-hidden="true" />}
-          onSubmit={handleOtpFormSubmit}
         >
-          <FieldGroup className="gap-5">
-            <Field>
-              <FieldLabel htmlFor="otp-code" className="sr-only">
-                {t("auth.oneTimePassword", "One-time code")}
-              </FieldLabel>
-              <InputOTP
-                id="otp-code"
-                maxLength={OTP_LENGTH}
-                value={otpCode}
-                onChange={(value) => setOtpCode(value)}
-                onComplete={(code) => submitOtp(otpSessionId, code)}
-                disabled={isLogin}
-                autoFocus
-                containerClassName="justify-center"
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </Field>
+          <form noValidate onSubmit={handleOtpFormSubmit}>
+            <FieldGroup className="gap-5">
+              <Field>
+                <FieldLabel htmlFor="otp-code" className="sr-only">
+                  {t("auth.oneTimePassword", "One-time code")}
+                </FieldLabel>
+                <InputOTP
+                  id="otp-code"
+                  maxLength={OTP_LENGTH}
+                  value={otpCode}
+                  onChange={(value) => setOtpCode(value)}
+                  onComplete={(code) => submitOtp(otpSessionId, code)}
+                  disabled={isLogin}
+                  autoFocus
+                  containerClassName="justify-center"
+                >
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </Field>
 
-            <Field>
-              <Button
-                type="submit"
-                disabled={isLogin || otpCode.length < OTP_MIN_LENGTH}
-              >
-                {isLogin && (
-                  <Spinner data-icon="inline-start" aria-hidden="true" />
+              <Field>
+                <Button
+                  type="submit"
+                  disabled={isLogin || otpCode.length < OTP_MIN_LENGTH}
+                >
+                  {isLogin && (
+                    <Spinner data-icon="inline-start" aria-hidden="true" />
+                  )}
+                  {t("auth.verify", "Verify")}
+                </Button>
+                {!!navigator.clipboard?.readText && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isLogin}
+                    onClick={handlePasteCode}
+                  >
+                    <ClipboardPaste aria-hidden="true" />
+                    {t("auth.pasteCode", "Paste code")}
+                  </Button>
                 )}
-                {t("auth.verify", "Verify")}
-              </Button>
-              {!!navigator.clipboard?.readText && (
+                <FieldDescription className="text-center">
+                  {invited
+                    ? t(
+                        "auth.noCodeInvited",
+                        "Didn't get it? Check your spam folder or ask your administrator."
+                      )
+                    : t(
+                        "auth.noCode",
+                        "Didn't get it? Check your spam folder."
+                      )}
+                </FieldDescription>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="link"
+                  className="h-auto self-center p-0 underline"
                   disabled={isLogin}
-                  onClick={handlePasteCode}
+                  onClick={handleResendOtp}
                 >
-                  <ClipboardPaste aria-hidden="true" />
-                  {t("auth.pasteCode", "Paste code")}
+                  {t("auth.resendOTP", "Send a new code")}
                 </Button>
-              )}
-              <FieldDescription className="text-center">
-                {invited
-                  ? t(
-                      "auth.noCodeInvited",
-                      "Didn't get it? Check your spam folder or ask your administrator."
-                    )
-                  : t("auth.noCode", "Didn't get it? Check your spam folder.")}
-              </FieldDescription>
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto self-center p-0 underline"
-                disabled={isLogin}
-                onClick={handleResendOtp}
-              >
-                {t("auth.resendOTP", "Send a new code")}
-              </Button>
-            </Field>
+              </Field>
 
-            <Button
-              variant="link"
-              className="h-auto self-center p-0 text-muted-foreground hover:text-foreground"
-              disabled={isLogin}
-              onClick={handleBackToSignIn}
-            >
-              {t("auth.backToSignIn", "Back to sign in")}
-            </Button>
-          </FieldGroup>
+              <Button
+                variant="link"
+                className="h-auto self-center p-0 text-muted-foreground hover:text-foreground"
+                disabled={isLogin}
+                onClick={handleBackToSignIn}
+              >
+                {t("auth.backToSignIn", "Back to sign in")}
+              </Button>
+            </FieldGroup>
+          </form>
         </AuthContainer>
       )}
     </>
