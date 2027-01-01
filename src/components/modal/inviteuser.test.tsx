@@ -8,6 +8,7 @@ import {
   waitFor
 } from "../../utils/test";
 import InviteUser from "./inviteuser";
+import { formatErrorMessage } from "../../hooks/useNotification";
 import { USER_ACCESS_LEVELS } from "../../utils/constants";
 
 const pb = vi.hoisted(() => ({
@@ -404,6 +405,33 @@ describe("InviteUser", () => {
         expect.stringMatching(/email to john@example.com could not be sent/)
       );
       expect(pb.notifySuccess).not.toHaveBeenCalled();
+    });
+
+    it("stays open with the reason when the server refuses", async () => {
+      pb.callFunction.mockImplementation((path: string) =>
+        path === "/user/search"
+          ? Promise.resolve({ users: [] })
+          : Promise.reject({
+              status: 400,
+              response: { message: "This account is disabled.", data: {} }
+            })
+      );
+      const user = userEvent.setup();
+      void open();
+
+      await user.type(
+        await screen.findByPlaceholderText("Name, or their full email"),
+        "john@example.com"
+      );
+      await user.type(await screen.findByLabelText("Their name"), "John Tan");
+      await user.click(screen.getByRole("button", { name: "Invite" }));
+
+      await waitFor(() => expect(pb.notifyError).toHaveBeenCalledOnce());
+      expect(formatErrorMessage(pb.notifyError.mock.lastCall![0])).toMatch(
+        /This account is disabled/
+      );
+      expect(screen.getByLabelText("Their name")).toHaveValue("John Tan");
+      expect(screen.getByRole("button", { name: "Invite" })).toBeEnabled();
     });
 
     it("waits for the search of the address as it now reads", async () => {

@@ -57,4 +57,36 @@ describe("mapPbAuthError", () => {
       "Access denied. You are not allowed to perform this action."
     );
   });
+
+  it.each([
+    [
+      "a refused code",
+      { status: 400, response: { message: "Invalid or expired OTP" } },
+      "Invalid or expired code. Please request a new one."
+    ],
+    [
+      "too many tries",
+      {
+        status: 429,
+        response: { message: "Too many tries. Please try again later." }
+      },
+      "Too many attempts. Please try again later."
+    ],
+    [
+      "an address the server would not take",
+      {
+        status: 400,
+        response: { data: { email: { code: "validation_invalid_format" } } }
+      },
+      "Please enter a valid email address."
+    ],
+    [
+      "a server error",
+      { status: 502 },
+      "A server error occurred. Please try again later."
+    ],
+    ["no answer from the server", { status: 0 }, null]
+  ])("explains %s", (_name, error, message) => {
+    expect(mapPbAuthError(error, t)).toBe(message);
+  });
 });

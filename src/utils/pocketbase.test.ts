@@ -33,6 +33,7 @@ vi.mock("pocketbase", async (importOriginal) => {
 
 import {
   authenticateOTP,
+  cleanupSession,
   refreshAuth,
   withRetry,
   pb,
@@ -256,6 +257,14 @@ describe("the device's sign-in mark", () => {
     expect(sentDevice()).toBe("first");
     await authenticateOTP("otp-2", "123456");
     expect(sentDevice()).toBe("second");
+  });
+
+  it("outlives a sign-out, so a stranger's tries do not lock this phone", async () => {
+    users.authWithOTP.mockResolvedValue({ meta: { device: "first" } });
+    await authenticateOTP("otp-1", "123456");
+    cleanupSession();
+    await authenticateOTP("otp-2", "123456");
+    expect(sentDevice()).toBe("first");
   });
 
   it("is not needed, as a backend not yet updated sends none", async () => {

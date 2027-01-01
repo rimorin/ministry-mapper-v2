@@ -44,6 +44,13 @@ describe("signOut", () => {
     );
   });
 
+  it("keeps the phone known, so a stranger's tries do not lock it out", async () => {
+    turnOffPush.mockResolvedValue(undefined);
+    localStorage.setItem("signInDevice", "mark");
+    await signOut();
+    expect(localStorage.getItem("signInDevice")).toBe("mark");
+  });
+
   it("does not wait long on a backend that cannot be reached", async () => {
     vi.useFakeTimers();
     turnOffPush.mockReturnValue(new Promise(() => {}));
