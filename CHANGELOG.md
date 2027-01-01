@@ -1,3 +1,9 @@
+## [2.26.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.25.0...v2.26.0) (2027-01-01)
+
+### Features
+
+* offer an emailed code first on the sign-in page ([91ccd27](https://github.com/rimorin/ministry-mapper-v2/commit/91ccd277f36d204da424754a95e6d818de5dd30e))
+
 ## [2.25.0](https://github.com/rimorin/ministry-mapper-v2/compare/v2.24.7...v2.25.0) (2027-01-01)
 
 ### Features
