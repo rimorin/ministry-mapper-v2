@@ -5,7 +5,7 @@
 [ANNOUNCEMENT:ADMIN] Kini anda boleh log masuk tanpa kata laluan.
   Ketik E-melkan kod kepada saya dan masukkan kod 6 digit yang kami hantar. Kami merancang untuk menggantikan kata laluan dengan kod ini, jadi kurang satu perkara untuk anda ingat.
 
-  - Kata laluan anda masih boleh digunakan buat masa ini. Kami akan memberitahu anda sebelum ia berubah.
+  - Kata laluan anda masih boleh digunakan buat masa ini: ketik Guna kata laluan. Kami akan memberitahu anda sebelum ia berubah.
   - Log masuk dengan Google atau Apple kekal sama.
   - Jaga keselamatan akaun e-mel anda, kerana itulah cara anda log masuk.
   - Setiap kod log masuk kini mempunyai 6 digit dan sah selama 10 minit.

@@ -123,9 +123,9 @@ Add a `>` line anywhere in the release block to show a warning banner at the top
 ## 2027-01-01-signin
 
 [ANNOUNCEMENT:ADMIN] You can now sign in without a password.
-  Tap Email me a code instead and enter the 6-digit code we send you. We plan to replace passwords with these codes, so you'll have one less thing to remember.
+  Enter your email, tap Email me a code and enter the 6-digit code we send you. We plan to replace passwords with these codes, so you'll have one less thing to remember.
 
-  - Your password still works for now. We'll tell you before that changes.
+  - Your password still works for now: tap Use a password instead. We'll tell you before that changes.
   - Signing in with Google or Apple stays the same.
   - Keep your email account safe, because it's how you get in.
   - Every sign-in code now has 6 digits and works for 10 minutes.

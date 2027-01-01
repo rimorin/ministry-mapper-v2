@@ -33,8 +33,8 @@ const OTP_LENGTH = 6;
 // A backend not yet updated still sends 4 digits, which the button accepts.
 const OTP_MIN_LENGTH = 4;
 
-// Kept for the tab, as a reload would otherwise bring back the password box
-// for someone who has no password.
+// Kept for the tab, as the address leaves the URL and a reload would otherwise
+// drop the help meant for someone invited.
 const invitedEmail = () => {
   const fromLink = emailFromLink();
   if (fromLink) sessionStorage.setItem("invitedEmail", fromLink);
@@ -48,8 +48,7 @@ const LoginComponent = () => {
   const emailRef = useRef<HTMLInputElement>(null);
   const [loginPassword, setLoginPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  // Someone invited has no password, so the box stays away until asked for.
-  const [withPassword, setWithPassword] = useState(!invited);
+  const [withPassword, setWithPassword] = useState(false);
   const [validated, setValidated] = useState(false);
 
   const {
@@ -58,7 +57,6 @@ const LoginComponent = () => {
     oauthProvider,
     otpSessionId,
     otpEmail,
-    mfaId,
     otpCode,
     setOtpCode,
     loginInWithEmailAndPassword,
@@ -192,6 +190,7 @@ const LoginComponent = () => {
                     required
                     aria-required="true"
                     autoComplete="current-password"
+                    autoFocus={!!loginEmail}
                     disabled={isDisabled}
                     onChange={(e) => setLoginPassword(e.target.value)}
                   />
@@ -316,25 +315,22 @@ const LoginComponent = () => {
                 </Button>
               )}
               <FieldDescription className="text-center">
-                {t("auth.noCode", "Didn't get it?")}{" "}
-                <Button
-                  variant="link"
-                  className="h-auto p-0 underline"
-                  disabled={isLogin}
-                  onClick={handleResendOtp}
-                >
-                  {t("auth.resendOTP", "Send a new code")}
-                </Button>
+                {invited
+                  ? t(
+                      "auth.noCodeInvited",
+                      "Didn't get it? Check your spam folder or ask your administrator."
+                    )
+                  : t("auth.noCode", "Didn't get it? Check your spam folder.")}
               </FieldDescription>
-              {/* With a password given first, the account is known to exist. */}
-              {!mfaId && (
-                <FieldDescription className="text-center">
-                  {t(
-                    "auth.codeHelp",
-                    "Use the newest email. If nothing arrives, ask your administrator to invite you again."
-                  )}
-                </FieldDescription>
-              )}
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto self-center p-0 underline"
+                disabled={isLogin}
+                onClick={handleResendOtp}
+              >
+                {t("auth.resendOTP", "Send a new code")}
+              </Button>
             </Field>
 
             <Button

@@ -5,7 +5,7 @@
 [ANNOUNCEMENT:ADMIN] Ya puedes iniciar sesión sin contraseña.
   Toca Enviarme un código e introduce el código de 6 dígitos que te enviamos. Tenemos previsto sustituir las contraseñas por estos códigos, así tendrás una cosa menos que recordar.
 
-  - Tu contraseña sigue funcionando por ahora. Te avisaremos antes de cambiarlo.
+  - Tu contraseña sigue funcionando por ahora: toca Usar una contraseña. Te avisaremos antes de cambiarlo.
   - El inicio de sesión con Google o Apple sigue igual.
   - Protege bien tu cuenta de correo, porque es tu forma de entrar.
   - Todos los códigos de inicio de sesión tienen ahora 6 dígitos y sirven durante 10 minutos.
