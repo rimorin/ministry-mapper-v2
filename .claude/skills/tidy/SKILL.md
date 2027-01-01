@@ -30,4 +30,4 @@ Check each removal with a search (`grep -rn`) before deleting.
 Run `npm run typecheck`, `npm run lint` and the tests for the touched folders, then the `code-review` skill at medium on the scope, and fix what it confirms.
 
 ## 5. Report
-A short list by file: what was removed or simplified, and lines saved. Commit as `refactor:` (or fold into the work's own commit when it isn't pushed yet). Rewriting pushed history needs a force-push: ask first.
+A short list by file: what was removed or simplified, and lines saved. Commit as `refactor:` (or fold into the work's own commit when it isn't pushed yet). During `/release`, commit but don't push: its fold step takes the clean-up in. Rewriting pushed history needs a force-push: ask first.

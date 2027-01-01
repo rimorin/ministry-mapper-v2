@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import LoginComponent from "./signin";
+
+const { requestOTP } = vi.hoisted(() => ({ requestOTP: vi.fn() }));
+vi.mock("../utils/pocketbase", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestOTP
+}));
+
+const signInWithCode = async () => {
+  const user = userEvent.setup();
+  render(<LoginComponent />);
+  const email = screen.getByLabelText("Email address");
+  await user.clear(email);
+  await user.type(email, "sam@example.com");
+  await user.click(screen.getByRole("button", { name: "Email me a code" }));
+  await screen.findByText("Check your email");
+};
+
+describe("sign-in page", () => {
+  beforeEach(() => {
+    // jsdom has no layout, and the code boxes ask for it.
+    document.elementFromPoint = () => null;
+    localStorage.clear();
+    sessionStorage.clear();
+    window.location.hash = "";
+    requestOTP.mockReset().mockResolvedValue("otp-1");
+  });
+
+  it("offers a code first and shows the password box when asked", async () => {
+    const user = userEvent.setup();
+    render(<LoginComponent />);
+    expect(screen.queryByLabelText("Password")).toBeNull();
+
+    await user.type(screen.getByLabelText("Email address"), "sam@example.com");
+    await user.click(
+      screen.getByRole("button", { name: "Use a password instead" })
+    );
+
+    expect(screen.getByLabelText("Password")).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+  });
+
+  it("tells a member to check the spam folder when no code arrives", async () => {
+    await signInWithCode();
+    expect(requestOTP).toHaveBeenCalledWith("sam@example.com");
+    expect(screen.getByText(/spam folder/)).toBeVisible();
+    expect(screen.queryByText(/administrator/)).toBeNull();
+  });
+
+  it("sends someone invited back to their administrator", async () => {
+    window.location.hash = "email=sam@example.com";
+    await signInWithCode();
+    expect(screen.getByText(/ask your administrator/)).toBeVisible();
+  });
+});

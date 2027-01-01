@@ -51,7 +51,6 @@ describe("useAuthentication", () => {
       expect(result.current.isOAuthLoading).toBe(false);
       expect(result.current.otpSessionId).toBe("");
       expect(result.current.otpCode).toBe("");
-      expect(result.current.mfaId).toBe("");
     });
   });
 
@@ -143,7 +142,6 @@ describe("useAuthentication", () => {
 
       await waitFor(() => {
         expect(result.current.otpSessionId).toBe("otp-session-123");
-        expect(result.current.mfaId).toBe("mfa-123");
       });
     });
 
@@ -317,7 +315,16 @@ describe("useAuthentication", () => {
 
       expect(result.current.otpSessionId).toBe("otp-session-9");
       expect(result.current.otpEmail).toBe("john@example.com");
-      expect(result.current.mfaId).toBe("mfa-1");
+
+      vi.spyOn(pocketbase, "authenticateOTP").mockResolvedValue({} as never);
+      await act(async () => {
+        await result.current.handleOtpSubmit("otp-session-9", "123456");
+      });
+      expect(pocketbase.authenticateOTP).toHaveBeenCalledWith(
+        "otp-session-9",
+        "123456",
+        "mfa-1"
+      );
     });
 
     it.each([
@@ -371,6 +378,7 @@ describe("useAuthentication", () => {
       await act(async () => {
         await result.current.loginWithEmailCode(" Test@Example.COM ");
       });
+      act(() => result.current.setOtpCode("123"));
       await act(async () => {
         await result.current.handleResendOtp();
       });
@@ -381,7 +389,10 @@ describe("useAuthentication", () => {
       await waitFor(() => {
         expect(result.current.otpSessionId).toBe("new-otp-session");
       });
-      expect(mockNotifyInfo).toHaveBeenCalledWith("A new code is on its way.");
+      expect(mockNotifyInfo).toHaveBeenCalledWith(
+        "New code sent. Use the newest email."
+      );
+      expect(result.current.otpCode).toBe("");
     });
 
     it("holds the screen until the new code is asked for", async () => {
@@ -508,7 +519,6 @@ describe("useAuthentication", () => {
 
       expect(result.current.otpSessionId).toBe("");
       expect(result.current.otpCode).toBe("");
-      expect(result.current.mfaId).toBe("");
     });
   });
 

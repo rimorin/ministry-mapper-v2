@@ -158,7 +158,9 @@ export default function useAuthentication() {
     setIsLogin(true);
     const sent = await handleOtpRequest(pendingCode.email, mfaId);
     setIsLogin(false);
-    if (sent) notifyInfo(t("auth.codeSent", "A new code is on its way."));
+    if (!sent) return;
+    setOtpCode("");
+    notifyInfo(t("auth.codeSent", "New code sent. Use the newest email."));
   };
 
   const handleOAuthSignIn = (provider: string) => {
@@ -198,7 +200,6 @@ export default function useAuthentication() {
     otpEmail: pendingCode?.email ?? "",
     otpCode,
     setOtpCode,
-    mfaId,
     loginInWithEmailAndPassword,
     loginWithEmailCode,
     handleOtpSubmit,

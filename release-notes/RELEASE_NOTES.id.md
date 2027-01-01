@@ -5,7 +5,7 @@
 [ANNOUNCEMENT:ADMIN] Kini Anda bisa masuk tanpa kata sandi.
   Ketuk Kirimi saya kode, lalu masukkan kode 6 digit yang kami kirim. Kami berencana mengganti kata sandi dengan kode ini, jadi ada satu hal lebih sedikit yang perlu Anda ingat.
 
-  - Kata sandi Anda masih berlaku untuk saat ini. Kami akan memberi tahu Anda sebelum itu berubah.
+  - Kata sandi Anda masih berlaku untuk saat ini: ketuk Pakai kata sandi. Kami akan memberi tahu Anda sebelum itu berubah.
   - Masuk dengan Google atau Apple tetap sama.
   - Jaga keamanan akun email Anda, karena itulah cara Anda masuk.
   - Setiap kode masuk kini terdiri dari 6 digit dan berlaku selama 10 menit.
