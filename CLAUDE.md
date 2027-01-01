@@ -71,6 +71,7 @@ Summarised from Andrej Karpathy's guidelines (github.com/multica-ai/andrej-karpa
 
 ## Conventions
 - Conventional Commits enforced by commitlint. No AI co-author trailers. Keep messages simple.
+- One commit per feature or fix a user would name. Put follow-ups (review fixes, tests, wording) into that commit with `--amend` while it is unpushed. Once it is on `staging`, add a normal commit; `/release` folds similar commits together before the PR.
 - Oxfmt owns formatting (Prettier-compatible): double quotes, no trailing commas, 2-space indent, 80 columns.
 - Release-notes conventions load from `.claude/rules/` when you touch `release-notes/`.
 
