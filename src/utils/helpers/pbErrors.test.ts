@@ -52,7 +52,7 @@ describe("mapPbAuthError", () => {
         ),
         t
       )
-    ).toBe("One-time password sign-in is not available.");
+    ).toBe("Signing in with an emailed code is not available.");
     expect(mapPbAuthError(forbidden("Something else."), t)).toBe(
       "Access denied. You are not allowed to perform this action."
     );
@@ -76,7 +76,7 @@ describe("mapPbAuthError", () => {
       "an address the server would not take",
       {
         status: 400,
-        response: { data: { email: { code: "validation_invalid_format" } } }
+        response: { data: { email: { code: "validation_is_email" } } }
       },
       "Please enter a valid email address."
     ],

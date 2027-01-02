@@ -19,14 +19,13 @@ import { useTranslation } from "react-i18next";
 
 import AuthContainer from "../components/form/authcontainer";
 import OAuthButtons from "../components/form/oauth-buttons";
+import SubmitButton from "../components/common/submit-button";
 import useAuthentication, { emailFromLink } from "../hooks/useAuthentication";
 import useNotification from "../hooks/useNotification";
 
 const { VITE_PRIVACY_URL, VITE_TERMS_URL } = import.meta.env;
 
 const OTP_LENGTH = 6;
-// A backend not yet updated still sends 4 digits, which the button accepts.
-const OTP_MIN_LENGTH = 4;
 
 // Kept for the tab, as the address leaves the URL and a reload would otherwise
 // drop the help meant for someone invited.
@@ -234,15 +233,12 @@ const LoginComponent = () => {
               </Field>
 
               <Field>
-                <Button
-                  type="submit"
-                  disabled={isLogin || otpCode.length < OTP_MIN_LENGTH}
+                <SubmitButton
+                  pending={isLogin}
+                  disabled={otpCode.length < OTP_LENGTH}
                 >
-                  {isLogin && (
-                    <Spinner data-icon="inline-start" aria-hidden="true" />
-                  )}
                   {t("auth.verify", "Verify")}
-                </Button>
+                </SubmitButton>
                 {!!navigator.clipboard?.readText && (
                   <Button
                     type="button"

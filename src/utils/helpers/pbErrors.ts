@@ -17,8 +17,7 @@ const FIELD_CODE_MAP: Record<
 > = {
   email: {
     validation_required: (t) => t("auth.emailRequired", "Email is required."),
-    validation_not_unique: (t) => t("auth.duplicateEmail"),
-    validation_invalid_format: (t) =>
+    validation_is_email: (t) =>
       t("auth.invalidEmail", "Please enter a valid email address."),
     validation_email_domain_not_allowed: (t) =>
       t("auth.emailDomainNotAllowed", "This email domain is not allowed.")
@@ -71,8 +70,8 @@ export function mapPbAuthError(err: unknown, t: TFunction): string | null {
 
   // 2. Non-validation HTTP errors (data is empty {})
 
-  // 400 — invalid/expired OTP or MFA session
-  if (status === 400 && /otp|mfa session/i.test(message)) {
+  // 400 — invalid/expired OTP
+  if (status === 400 && /otp/i.test(message)) {
     return t(
       "auth.invalidOtp",
       "Invalid or expired code. Please request a new one."
@@ -114,7 +113,7 @@ export function mapPbAuthError(err: unknown, t: TFunction): string | null {
     if (/otp/i.test(message)) {
       return t(
         "auth.otpDisabled",
-        "One-time password sign-in is not available."
+        "Signing in with an emailed code is not available."
       );
     }
     return t(

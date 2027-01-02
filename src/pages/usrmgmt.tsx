@@ -11,13 +11,11 @@ import { formatErrorMessage } from "../hooks/useNotification";
 import { mapPbAuthError } from "../utils/helpers/pbErrors";
 import { cleanupSession, confirmVerification } from "../utils/pocketbase";
 
-const MODE_VERIFY_EMAIL = "verifyEmail";
-
 const UserManagementComponent = () => {
   const { t } = useTranslation();
   const [, navigate] = useLocation();
   const searchParams = new URLSearchParams(useSearch());
-  const isVerifying = searchParams.get("mode") === MODE_VERIFY_EMAIL;
+  const isVerifying = searchParams.get("mode") === "verifyEmail";
   const oobCode = searchParams.get("oobCode") || "";
   const [isVerified, setIsVerified] = useState(false);
   const [failure, setFailure] = useState(
@@ -65,7 +63,7 @@ const UserManagementComponent = () => {
             )}
           </div>
           <Button className="w-full" onClick={() => navigate("/")}>
-            {t("auth.backToLogin", "Back to sign in")}
+            {t("auth.backToSignIn", "Back to sign in")}
           </Button>
         </CardContent>
       </Card>
