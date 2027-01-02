@@ -101,7 +101,7 @@ export function mapPbAuthError(err: unknown, t: TFunction): string | null {
     if (/requirements to authenticate/i.test(message)) {
       return t(
         "auth.accountDisabled",
-        "This account has been disabled. Ask an administrator of your congregation to turn it back on."
+        "This account has been disabled. Email rimorin@gmail.com to turn it back on."
       );
     }
     if (/oauth2/i.test(message)) {

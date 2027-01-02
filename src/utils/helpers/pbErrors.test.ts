@@ -20,7 +20,7 @@ describe("mapPbAuthError", () => {
         t
       )
     ).toBe(
-      "This account has been disabled. Ask an administrator of your congregation to turn it back on."
+      "This account has been disabled. Email rimorin@gmail.com to turn it back on."
     );
   });
 

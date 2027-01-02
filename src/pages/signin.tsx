@@ -258,7 +258,7 @@ const LoginComponent = () => {
                       )
                     : t(
                         "auth.noCode",
-                        "Didn't get it? Check your spam folder."
+                        "Didn't get it? Check your spam folder, and that this is the email you joined with."
                       )}
                 </FieldDescription>
                 <Button
