@@ -93,12 +93,20 @@ const UnauthorizedPage = ({ handleClick }: SignInDifferentProps) => {
               <p className="text-sm break-all select-all">{email}</p>
             </div>
           )}
-          <p className="text-sm">
-            {t(
-              "auth.waitingMessage",
-              "Ask your congregation administrator to add you with this email. This page moves on by itself once they do."
-            )}
-          </p>
+          <div className="space-y-2 text-sm">
+            <p>
+              {t(
+                "auth.wrongEmailHint",
+                "Were you invited? Use the email your invitation was sent to."
+              )}
+            </p>
+            <p>
+              {t(
+                "auth.waitingMessage",
+                "Or ask your congregation administrator to add you with this email. This page moves on by itself once they do."
+              )}
+            </p>
+          </div>
           <div className="flex w-full flex-col gap-2">
             {email && (
               <Button
