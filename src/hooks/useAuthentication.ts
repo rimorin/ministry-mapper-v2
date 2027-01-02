@@ -111,7 +111,7 @@ export default function useAuthentication() {
     setIsLogin(false);
     if (!sent) return;
     setOtpCode("");
-    notifyInfo(t("auth.codeSent", "New code sent. Use the newest email."));
+    notifyInfo(t("auth.codeSent", "New code requested. Use the newest email."));
   };
 
   const handleOAuthSignIn = (provider: string) => {

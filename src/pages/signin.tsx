@@ -200,9 +200,13 @@ const LoginComponent = () => {
       ) : (
         <AuthContainer
           title={t("auth.otpVerification", "Check your email")}
-          subtitle={t("auth.otpSent", "We sent a code to {{email}}.", {
-            email: otpEmail
-          })}
+          subtitle={t(
+            "auth.otpSent",
+            "If {{email}} has an account, we've sent it a code.",
+            {
+              email: otpEmail
+            }
+          )}
           icon={<Mail className="size-6" aria-hidden="true" />}
         >
           <form noValidate onSubmit={handleOtpFormSubmit}>

@@ -240,7 +240,7 @@ describe("useAuthentication", () => {
         expect(result.current.otpSessionId).toBe("new-otp-session");
       });
       expect(mockNotifyInfo).toHaveBeenCalledWith(
-        "New code sent. Use the newest email."
+        "New code requested. Use the newest email."
       );
       expect(result.current.otpCode).toBe("");
     });
